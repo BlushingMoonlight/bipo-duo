@@ -39,7 +39,7 @@ export function bicho(o) {
   return {n: nomeLimpo(o.n) ? o.n : 'PALU', f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
     s: inteiro(o.s, 1, 5) ? o.s : 2, a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
-export const lugar = (x, y) => inteiro(x, 0, 43) && inteiro(y, 0, 147);
+export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
 
 const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora'];
 /** A casa por dentro: os cômodos e os móveis no lugar. */
