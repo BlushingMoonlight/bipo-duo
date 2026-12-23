@@ -23,7 +23,7 @@ export async function bancoVazio() {
 }
 export async function navegador(tresD) {
   const {chromium} = await import('playwright');
-  return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']});
+  return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessChecks']});
 }
 export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false} = {}) {
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}, locale: 'pt-BR'}), pg = await ctx.newPage(), erros = [];
