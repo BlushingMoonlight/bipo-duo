@@ -1,0 +1,54 @@
+# Fluxo: o online
+
+Outros jogadores na praça. É opcional: sem ele, o jogo é o mesmo. Tudo começa no Menu › Online ou ao chegar perto de alguém e apertar A.
+
+## Entrar e sair
+
+```mermaid
+flowchart TD
+  menu[Menu, Online] --> tem{O servidor responde?}
+  tem -- não --> sem[Agora não há conexão]
+  tem -- sim --> idade[Entrar no online: o que os outros veem, 13 anos ou mais]
+  idade -->|Tenho 13 anos ou mais| conta[Conta automática: chave no aparelho] --> praca[Praça com mais amigos, até 24]
+  idade -->|Agora não| volta[Jogo sozinho]
+  praca -->|voltar ao aparelho| sai[Sai da praça e manda a cópia do jogo]
+  sai -->|voltar à cidade| praca
+  praca -->|a conexão cai| tenta[Tenta de novo sozinho] --> praca
+```
+
+## Com outra pessoa
+
+```mermaid
+flowchart LR
+  perto[Perto de alguém, A] --> perfil[A ficha dela]
+  perfil --> oi[Cumprimentar e frases prontas]
+  perfil --> amizade[Pedir amizade] -->|a outra aceita| amigo[Amigos]
+  amigo --> visita[Tocar a campainha] -->|o dono abre| casa[Os dois na casa dele]
+  amigo --> carta[Carta, com presente da mochila] --> guardada[(Espera quem está fora)]
+  amigo --> casar[Pedido de casamento] -->|a outra aceita| festa[Cada um tem a festa e o bebê no seu aparelho]
+  amigo --> doar[Doar a Casa da rua] -->|a outra aceita| mora[Ela se muda, com os móveis]
+  doar -->|não, ou 14 dias| devolve[A casa volta]
+  perfil --> bloqueia[Bloquear ou denunciar] --> some[Um some para o outro]
+```
+
+## O que passa e o que fica
+
+| O quê | Quem vê | O servidor guarda |
+| --- | --- | --- |
+| Nome, forma e roupa do bichinho | Quem está na praça e os amigos | A última versão |
+| Onde ele está | Quem está na mesma praça | Não |
+| Frases, carinhas e o teclado (desligado) | Quem está na praça ou na casa | Só as últimas 20 falas de quem é denunciado |
+| A casa por dentro | Quem o dono deixa entrar | Só a casa doada, até ela ser aceita |
+| Cartas | Quem recebe | Até 30 dias depois de lida |
+| Amigos e bloqueios | Os dois | Até desfazer |
+| A cópia do jogo | Ninguém | A última, para o código de recuperação |
+
+## Limites
+
+20 cartas por dia, 3 para a mesma pessoa e um presente por amigo; uma casa doada por semana; 100 amigos; 3 visitas ao mesmo tempo. Quem abre a
+conta em outro aparelho sai do primeiro. Conta parada há 18 meses é apagada.
+
+## Minha conta
+
+Ver o código de recuperação (cada código novo cancela o anterior), usar um código para trazer o bichinho guardado e apagar a conta. Apagar
+também funciona em `/privacidade.html`, só com o código.

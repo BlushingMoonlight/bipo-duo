@@ -28,6 +28,10 @@ O Bipo Duo é um bichinho virtual com uma cidade para passear. Um repositório s
 - **Todo texto do jogo nasce em português** e entra nos 8 arquivos de `idiomas/`, na mesma posição. Depois rode
   `node scripts/textos.mjs`, que monta o `jogo/textos.js`.
 - **Jogo salvo não se perde:** campo novo tem valor padrão no `Z()` do `jogo/praca.js`; o teste apaga cada campo e confere.
-- **Sem dependência** no jogo (fora o three.js, guardado aqui) e nenhuma no que o servidor roda. O jogo não pede nada de fora.
+- **Sem dependência** no jogo (fora o three.js, guardado aqui) e só `ws` e `pg` no servidor (DEC-006). O jogo não pede nada de fora.
+- **O servidor não acredita no aparelho:** tudo o que chega passa pelo `servidor/regras.mjs` antes de ir para outra pessoa ou para o banco. Dado
+  novo guardado muda também a `jogo/privacidade.html`, no mesmo PR.
+- **Banco:** migração nova é arquivo novo em `servidor/sql/`, numerado; arquivo que já entrou não muda.
 - Mudou o comportamento: atualize o `docs/fluxo/` no mesmo PR. Decisão local entra no topo do `docs/decisoes.md`.
-- Antes do push: `npm ci`, `node scripts/verificar.mjs` e, se mexeu em jogo, servidor ou imagem, `npm run teste`.
+- Antes do push: `npm ci`, `node scripts/verificar.mjs` e, se mexeu em jogo, servidor ou imagem, `npm run teste` (o online
+  precisa de um Postgres de teste em `BANCO_TESTE`).
