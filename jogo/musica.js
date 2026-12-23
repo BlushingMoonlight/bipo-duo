@@ -1,0 +1,35 @@
+/* Jukebox: oito músicas originais, escritas para o jogo. Cada letra é um grau da escala; "-" sustenta e "." é pausa. */
+window.BipoMusica=function(getAC,isOn){
+"use strict";
+const MA=[0,2,4,5,7,9,11],ME=[0,2,3,5,7,8,10],DO=[0,2,3,5,7,9,10];
+/* nome, estilo, batidas por minuto, tônica, escala, passos por compasso, melodia A, melodia B, acordes A, acordes B, baixo, bateria (k bumbo, s caixa, h chimbal) */
+const SG=[
+["Bossa do elevador","Bossa",132,60,MA,16,["4--6..5-4..2..4.","3--5..4-3..1..--","2--4..3-2..6..5.","4-----..2.3.4.--"],["7--6..5-7..9..7.","8--7..6-5..4..--","6--5..4-3..5..6.","4-----..2.1.0.--"],[0,5,1,4],[3,2,1,4],"0..00..00..00.4.","k..hs.h.k.shh.s."],
+["Varanda às seis","Calma",84,57,DO,16,["4---..2.3---..1.","2---..4.6---....","5---..4.3---..2.","4-------..0.1.2."],["7---..6.4---..5.","6---..4.2---....","3---..5.4---..1.","0-------..2.4.6."],[0,3,5,4],[5,3,1,4],"0-----..4---..2.","k...s..hk.k.s..h"],
+["Forró da laje","Forró",116,62,MA,16,["0.2.4.4.5.4.2.4.","3.3.5.3.2.--1.--","1.3.5.5.6.5.3.1.","2.4.2.1.0.--..4."],["7.7.6.4.5.5.4.2.","3.5.3.1.2.--4.--","7.6.5.4.5.4.3.1.","2.1.0.1.0.--..--"],[0,3,4,0],[5,3,4,0],"0..0..4.0..0..4.","k..k..s.k..k..sh"],
+["Néon azul","Disco",122,57,ME,16,["0.0.2.0.4.4.2.--","3.3.5.3.4.2.0.--","5.5.6.5.4.4.6.--","4.4.3.2.1.1.4.--"],["7-..7.6.4-..4.6.","5-..5.4.2-..2.4.","6-..6.5.3-..5.6.","4-..6.4.8-..6.4."],[0,3,5,4],[5,3,6,4],"0.7.0.7.0.7.0.7.","k.h.sh..k.h.s.hh"],
+["Valsa das luzinhas","Valsa",150,60,MA,12,["4---2-4-5-4-","3-----1-2-3-","5---3-5-6-5-","4-----..2-3-"],["7---6-4-6-7-","5-----3-4-5-","6---5-3-1-3-","2-----0-----"],[0,3,1,4],[5,3,4,0],"0...4...4...","k...h...h..."],
+["Guitarra de brinquedo","Rock",138,52,ME,16,["0.0.0.2.3.--2.0.","0.0.0.2.4.--3.2.","5.5.5.4.3.--2.3.","4.4.3.2.1.--4.--"],["7.--6.4.7.--6.4.","5.--4.2.5.--4.2.","3.3.4.5.6.6.5.4.","7.--7.--4.--..--"],[0,0,5,4],[5,3,2,4],"0.0.0.0.0.0.0.0.","k.h.s.h.k.k.s.h."],
+["Robô dançarino","Eletrônica",128,55,DO,16,["0..0..2.4..4..2.","0..0..2.5..4..2.","6..6..4.5..5..3.","4..2..1.0..1..2."],["7.4.7.4.8.4.7.4.","6.3.6.3.7.3.6.3.","5.2.5.2.6.2.5.2.","4.1.4.1.6.4.2.1."],[0,3,5,4],[0,6,5,4],"0.0.0.0.0.0.0.0.","k.hhk.hhk.hhk.sh"],
+["Samba do terraço","Samba",108,60,MA,16,["4.45.4.2.45.4.2.","3.34.3.1.34.3.1.","2.24.2.0.24.5.4.","4.3.2.1.4---..--"],["7.76.4.5.76.4.--","6.65.3.4.65.3.--","5.54.2.3.54.2.4.","4.3.1.2.0---..--"],[0,1,3,4],[5,1,3,4],"0..00.4.0..00.4.","k.hks.hsk.hks.hs"]
+].map(a=>({n:a[0],g:a[1],bpm:a[2],k:a[3],sc:a[4],st:a[5],A:a[6],B:a[7],ca:a[8],cb:a[9],bs:a[10],dr:a[11]}));
+const hz=m=>440*Math.pow(2,(m-69)/12),dg=(s,d,o=0)=>s.k+12*o+s.sc[((d%7)+7)%7]+12*Math.floor(d/7);
+/* A A B A, com volta: a lista de notas serve ao som e ao karaokê */
+function score(i){const s=SG[i],dt=60/s.bpm/4,L=[],B=[],P=[],form=[["A","ca"],["A","ca"],["B","cb"],["A","ca"]];let n=0;
+ for(const[m,c]of form)for(let b=0;b<4;b++){const ld=s[m][b],ch=s[c][b];for(let q=0;q<s.st;q++,n++){const t=n*dt,x=ld[q]||".";if(x!=="-"&&x!=="."){let e=1;while(ld[q+e]==="-")e++;L.push({t,d:e*dt,f:hz(dg(s,parseInt(x,16),1)),q})}const y=s.bs[q];if(y&&/\d/.test(y)){let e=1;while(e<4&&/[.\-]/.test(s.bs[q+e]||"x"))e++;B.push({t,d:e*dt*.9,f:hz(dg(s,ch+(+y),-1))})}if(s.st===12?q===4||q===8:q%8===4)P.push({t,d:dt*2.4,f:hz(dg(s,ch+2,0)),f2:hz(dg(s,ch+4,0))})}}
+ const D=[];for(let q=0;q<n;q++){const c=s.dr[q%s.st];if(c&&c!==".")D.push({t:q*dt,c})}return{L,B,P,D,len:n*dt,dt}}
+const memo={},get=i=>memo[i]||(memo[i]=score(i));
+let T00=null,out=null,nodes=[],noise=null;
+function stop(){T00=null;if(!out)return;const ac=getAC();try{out.gain.cancelScheduledValues(0);out.gain.setValueAtTime(0,ac.currentTime);nodes.forEach(o=>{try{o.stop()}catch{}});out.disconnect()}catch{}out=null;nodes=[]}
+function voice(ac,type,l,vol,k="f"){const o=ac.createOscillator(),v=ac.createGain(),T=ac.currentTime+.06;o.type=type;v.gain.setValueAtTime(0,T-.05);for(const q of l){const a=T+q.t;o.frequency.setValueAtTime(q[k],a);v.gain.setValueAtTime(vol,a);v.gain.setValueAtTime(vol*.75,a+Math.min(.06,q.d*.4));v.gain.linearRampToValueAtTime(0,a+q.d*.92)}o.connect(v);v.connect(out);o.start(T-.05);o.stop(T+l.at(-1).t+l.at(-1).d+.2);nodes.push(o)}
+function play(i){stop();const ac=getAC(),s=get(i);if(!ac)return s.len;out=ac.createGain();out.gain.value=isOn()?1:0;out.connect(ac.destination);voice(ac,"square",s.L,.032);voice(ac,"triangle",s.B,.085);voice(ac,"triangle",s.P,.03);voice(ac,"triangle",s.P,.03,"f2");
+ if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.2|0,ac.sampleRate);const d=noise.getChannelData(0);for(let q=0;q<d.length;q++)d[q]=Math.random()*2-1}
+ T00=ac.currentTime+.06;const T=T00,nb=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),ko=ac.createOscillator(),kv=ac.createGain();nb.buffer=noise;nb.loop=true;f.type="highpass";f.frequency.value=3000;v.gain.setValueAtTime(0,T-.05);kv.gain.setValueAtTime(0,T-.05);
+ for(const q of s.D){const a=T+q.t;if(q.c==="k"){ko.frequency.setValueAtTime(130,a);ko.frequency.exponentialRampToValueAtTime(45,a+.09);kv.gain.setValueAtTime(.12,a);kv.gain.linearRampToValueAtTime(0,a+.1)}else{const w=q.c==="s"?.035:.012,e=q.c==="s"?.09:.03;v.gain.setValueAtTime(w,a);v.gain.linearRampToValueAtTime(0,a+e)}}
+ nb.connect(f);f.connect(v);v.connect(out);ko.connect(kv);kv.connect(out);nb.start(T-.05);ko.start(T-.05);nb.stop(T+s.len+.3);ko.stop(T+s.len+.3);nodes.push(nb,ko);return s.len}
+/* chuva: ruído filtrado, abafado dentro de casa e aberto na sacada */
+let ch=null,cv=0;function chuva(v){if(v===cv)return;cv=v;const ac=getAC();if(!v){if(ch){try{ch.v.gain.setTargetAtTime(0,ac.currentTime,.2);ch.b.stop(ac.currentTime+1)}catch{}ch=null}return}if(!ac){cv=0;return}if(!ch){const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();b.buffer=n;b.loop=true;f.type="lowpass";g.gain.value=0;b.connect(f);f.connect(g);g.connect(ac.destination);b.start();ch={b,f,v:g}}ch.f.frequency.setTargetAtTime(v>1?2600:600,ac.currentTime,.15);ch.v.gain.setTargetAtTime(isOn()?v>1?.03:.022:0,ac.currentTime,.25)}
+/* sonzinhos do lugar: grilo e estalo de fogueira */
+const pio=(fs,vol)=>{const ac=getAC();if(!ac||!isOn()||ac.state!=="running")return;const o=ac.createOscillator(),v=ac.createGain(),T=ac.currentTime+.02;o.type="sine";v.gain.value=0;for(const[f,a,b]of fs){o.frequency.setValueAtTime(f,T+a);v.gain.setValueAtTime(vol,T+a);v.gain.linearRampToValueAtTime(0,T+a+b)}o.connect(v);v.connect(ac.destination);o.start(T);o.stop(T+fs.at(-1)[1]+fs.at(-1)[2]+.05)};
+const grilo=()=>{const f=3900+Math.random()*500;pio([0,.07,.14,.21].map(a=>[f,a,.045]),.008)},estalo=()=>pio([[900+Math.random()*1800,0,.012],[500,.014,.01]],.014);
+return{SG,get,play,grilo,estalo,chuva,stop,pos(){const ac=getAC();return out&&ac&&ac.state==="running"&&T00!=null?ac.currentTime-T00:null},sync(){const ac=getAC();if(ch&&ac)ch.v.gain.setTargetAtTime(isOn()?cv>1?.03:.022:0,ac.currentTime,.1);if(out&&ac)out.gain.setValueAtTime(isOn()?1:0,ac.currentTime)}}};

@@ -1,0 +1,25 @@
+# Dependabot: só os alertas e as atualizações de segurança (ADR 0016 do saas-standards, Actions econômico).
+# A atualização de versão fica desligada (open-pull-requests-limit: 0); as de segurança saem juntas, num pull request só, que segue
+# a regra de sempre: revisão e Merge pelo orquestrador.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 0
+    labels: []
+    commit-message: { prefix: "Segurança" }
+    groups: { seguranca: { applies-to: security-updates, patterns: ["*"] } }
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 0
+    labels: []
+    commit-message: { prefix: "Segurança" }
+    groups: { seguranca: { applies-to: security-updates, patterns: ["*"] } }
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 0
+    labels: []
+    commit-message: { prefix: "Segurança" }

@@ -1,0 +1,27 @@
+name: Conferir
+
+# A conferência leve, em todo PR: a sintaxe, os textos e as traduções, nada de fora, nenhuma marca de terceiro, nenhum segredo e o
+# servidor respondendo. Leva menos de um minuto e não usa segredo nenhum.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/verificar.mjs
+      - run: node testes/servidor.mjs

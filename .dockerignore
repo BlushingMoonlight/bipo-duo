@@ -1,0 +1,8 @@
+.git
+.github
+docs
+testes
+scripts
+idiomas
+node_modules
+*.md
