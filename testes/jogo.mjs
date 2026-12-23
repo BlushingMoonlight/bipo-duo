@@ -28,6 +28,63 @@ const casos = {
     await j.foto('aparelho-3d');
     return j;
   },
+  async 'o menu do aparelho: idioma, som, pausa e fundo'({abre}) {
+    const j = await abre(), q = (f, a) => j.pg.evaluate(f, a);
+    await q(() => [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Astro').click());
+    await j.jogo(({S}) => { S.pts = 800; });
+    await j.pg.click('#mn'); await j.pg.click('#snd'); await j.pg.click('#pau');
+    assert.deepEqual(await j.jogo(({S}) => [S.sound, S.paused]), [false, true]);
+    await j.pg.click('#pau'); await j.pg.click('[data-p=idioma]'); await j.pg.click('#idiomas button:nth-child(2)');
+    assert.equal(await q(() => document.documentElement.lang + document.querySelector('#ft').textContent), 'enLanguage');
+    await q(() => MopaluLang.set('pt')); await j.pg.click('#fv'); await j.pg.click('[data-p=fundos]');
+    const toca = n => j.pg.click(`#fundos button:nth-child(${n})`);
+    await toca(2); assert.equal(await j.jogo(({S}) => S.pts), 800, 'o primeiro toque só pergunta');
+    await toca(2); assert.deepEqual(await j.jogo(({S}) => [S.pts, S.pz.fu, S.pz.fus]), [500, 'menta', ['ceu', 'menta']]);
+    await toca(12); await toca(12); assert.equal(await j.jogo(({S}) => S.pts), 500, 'sem pontos não compra');
+    await toca(1); await j.pg.waitForTimeout(100); assert.equal(await j.jogo(({S}) => S.pz.fu), 'ceu');
+    await j.foto('fundos'); await j.pg.click('#fx'); assert.equal(await q(() => document.querySelector('#folha').open), false);
+    return j;
+  },
+  async 'Select, Start e a ficha dele'({abre}) {
+    const j = await abre(); await j.cidade();
+    await j.pg.click('#bsel'); assert.ok(await j.jogo(({T}) => !!T.menu?.ficha));
+    for (let i = 0; i < 4; i++) { await j.jogo(({P}) => P.nav([1, 0])); await j.pg.waitForTimeout(60); }
+    await j.foto('ficha'); await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu), null);
+    await j.pg.click('#bbag'); assert.ok(await j.jogo(({T}) => T.menu.title === 'Menu' && T.menu.opts.every(o => o[4])), 'todo item do Menu tem desenho');
+    // as setas passam por todos os quadros, para qualquer lado, sem sair da lista
+    assert.deepEqual(await j.jogo(({P, T}) => { const v = new Set(), n = T.menu.opts.length; for (const d of [[1, 0], [0, 1], [0, -1], [-1, 0]]) for (let i = 0; i < 30; i++) { P.nav(d); v.add(T.menu.cur); } return [v.size === n, Math.max(...v) < n]; }), [true, true]);
+    await j.pg.click('#bbag'); await j.pg.click('#bsay'); assert.equal(await j.jogo(({T}) => T.menu.opts[0][0]), 'Escrever');
+    await j.jogo(({P}) => P.key('A')); assert.ok(await j.pg.locator('#ty').isVisible());
+    return j;
+  },
+  async 'o catálogo de móveis: olhar, experimentar, comprar e usar'({abre}) {
+    const j = await abre(); await j.cidade();
+    const r = await j.jogo(({P, T, S}) => {
+      P.CASA.meus(); S.pts = 99999; const I = P.MAIS.I, M = I.MOV, ruins = [], c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 120; c.height = 100;
+      for (const f of M.FU) { x.clearRect(0, 0, 120, 100); for (const e of [0, 1, 3]) I.drawF(x, f.id, 20, 62, e); if (!x.getImageData(0, 0, 120, 100).data.some(v => v)) ruins.push(f.id); if (f.id.length > 12) ruins.push('nome ' + f.id); if (f.u && !I.USE[f.id]) ruins.push('uso ' + f.id); }
+      // experimentar não cobra; desistir devolve tudo como estava
+      P.CASA.room(); const sc = T.scene, n = () => Object.values(S.pz.cs).reduce((a, q) => a + q.rm.length, 0), antes = [S.pts, n()];
+      let voltou = 0; sc.prova('mopufe3', () => { voltou = 1; }); sc.key('B'); const desistiu = [S.pts === antes[0], n() === antes[1], voltou];
+      sc.prova('mopufe3', () => {}); sc.key('A'); P.key('A'); const comprou = [S.pts < antes[0], n() - antes[1], S.pz.fur.mopufe3];
+      return {total: M.FU.length, modelos: new Set(M.FU.map(f => f.b)).size, ruins, desistiu, comprou};
+    });
+    assert.deepEqual(r.ruins, []); assert.ok(r.total > 1500 && r.modelos > 190); assert.deepEqual(r.desistiu, [true, true, 1]); assert.deepEqual(r.comprou, [true, 1, 1]);
+    // cada peça que se usa é usada de verdade: ele chega perto e aperta A
+    const usos = await j.jogo(({P, T, S}) => {
+      const I = P.MAIS.I, z = S.pz, vistos = {}, falhas = [];
+      for (const f of I.MOV.FU.filter(f => f.u && !f.c)) {
+        if (vistos[f.u + f.k]) continue; vistos[f.u + f.k] = 1; T.shut(); z.cs.sala.rm = [{i: f.id, x: 5, y: f.l === 1 ? -1 : 1}]; z.fur[f.id] = 1; T.scene = null; P.CASA.room(); const s = T.scene, me = s.me;
+        me.x += 28 + f.w * 10 - 8; me.y = f.l === 1 ? 50 : f.l === 2 ? 80 : 90; me.dir = [0, -1]; const k = s.look();
+        if (!k || k[0] !== I.USE[f.id]) { falhas.push(`${f.id}: ${k?.[0]}`); continue; } try { k[2](); s.tick(.05); s.draw(); s.over(); } catch (e) { falhas.push(`${f.id}: ${e.message}`); }
+        T.shut();
+      }
+      return {n: Object.keys(vistos).length, falhas, apagada: Object.values(z.off).includes(2)};
+    });
+    assert.deepEqual(usos.falhas, []); assert.ok(usos.n > 55); assert.ok(usos.apagada, 'a luz desce um nível por toque');
+    await j.jogo(({P, T}) => { T.scene = null; T.shut(); P.MAIS.furni(); T.menu.opts[3][1](); }); await j.pg.waitForTimeout(150); await j.foto('catalogo');
+    await j.jogo(({T, P}) => { P.key('A'); P.nav([1, 0]); P.nav([0, 1]); }); await j.pg.waitForTimeout(150); await j.foto('catalogo-peca');
+    return j;
+  },
   async 'os 8 idiomas'({abre}) {
     const j = await abre();
     await j.cidade();

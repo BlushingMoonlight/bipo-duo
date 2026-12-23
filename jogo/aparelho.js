@@ -24,11 +24,12 @@ const planeja=()=>manda({t:"avisos",canal:TR("Avisos"),l:cel.avisos?preve():[]})
 const guarda=()=>{copia();planeja()};
 function mostra(){const b=$("avb");b.textContent=TR(cel.avisos?"Avisos ligados":"Avisos desligados");b.setAttribute("aria-pressed",cel.avisos)}
 /* a pergunta vem uma vez só, com ele já nascido e a tela parada */
-function pergunta(){const u=J.ui();if(cel.perguntou||document.hidden||J.S().st!=="on"||!J.S().P?.name||u.mode!=="main"||u.ic||J.cena())return;cel.perguntou=true;
+function pergunta(){const u=J.ui();if(cel.perguntou||J.folha.aberta||document.hidden||J.S().st!=="on"||!J.S().P?.name||u.mode!=="main"||u.ic||J.cena())return;cel.perguntou=true;
  manda({t:"perguntar",titulo:TR("Quer que o celular avise?"),texto:TR("O celular avisa quando ele estiver com fome, triste, doente, com sono ou quando crescer. São no máximo três avisos por saída, nunca das 22h às 8h."),sim:TR("Quero"),nao:TR("Agora não")})}
 /* ---------- botão Voltar ---------- */
 /* o Voltar é o B da cidade e o C do aparelho, onde o B confirma. Devolve o texto do aviso de saída quando não há o que fechar. */
 function voltar(){const u=J.ui(),m=u.mode,sair=TR("Aperte voltar de novo para sair.");
+ if(J.folha.aberta)return J.folha.volta(),"";
  if(J.digita())return J.fecha(),"";
  if(m==="praca"&&!J.cena()){if(!J.PZ.busy())return sair;J.PZ.key("B");return""}
  if(J.S().paused||["play","name","set"].includes(m))return sair;

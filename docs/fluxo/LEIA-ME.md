@@ -10,13 +10,18 @@ flowchart TD
   salvo -- não --> hora[Acertar data, hora e aniversário] --> ovo[Ovo]
   salvo -- sim --> passou[Conta o tempo que passou] --> aparelho
   ovo --> nome[Nasce e ganha nome] --> aparelho[Aparelho]
-  aparelho <-->|botão Praça e botão Casa| cidade[Cidade]
+  aparelho <-->|botão Cidade e botão Casa| cidade[Cidade]
   aparelho --> cuidar[Comer, banheiro, remédio, luz, disciplina]
   aparelho --> jogos[Seis jogos, loja, senha do dia]
   cidade --> praca[Praça e rua]
   cidade --> casa[Casa, prédio e terraço]
   cidade --> praia[Praia e ilha]
   cidade --> montanha[Montanha, termas e mina]
+  aparelho -->|botão do menu| folha[Folha: fundo, idioma, som, pausa, hora, ajuda]
+  cidade -->|Start| menu[Menu]
+  cidade -->|Select| ficha[Ficha dele]
+  menu --> ficha
+  folha --> salvar
   cuidar --> salvar[(Salvo no aparelho)]
   jogos --> salvar
   cidade --> salvar
@@ -45,7 +50,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Parte | Entra por | Lê | Grava | Sai para |
 | --- | --- | --- | --- | --- |
 | Aparelho (`game.js`) | Abrir a página | O jogo salvo e a hora do aparelho | O estado inteiro | Cidade |
-| Cidade (`praca.js`, `praca2.js`, `mapa.js`) | Botão Praça; dormindo, só se tiver casa, bebê ou família | Hora, clima e estação | Lugar, mochila, amizades, álbum | Aparelho, pelo botão Casa |
+| Cidade (`praca.js`, `praca2.js`, `mapa.js`) | Botão Cidade; dormindo, só se tiver casa, bebê ou família | Hora, clima e estação | Lugar, mochila, amizades, álbum | Aparelho, pelo botão Casa |
 | Casa (`casa.js`, `lar.js`, `terraco.js`) | A Cora, no prédio; depois, o botão Casa | Móveis e pontos | A casa escolhida e a arrumação | Rua ou aparelho |
 | Cuidados (`cuidar.js`) | Menu › Cuidar | Fome, peso, saúde, sono | Os mesmos medidores do aparelho | Onde ele estava |
 | Jogos (`jogos.js`) | Parque de jogos | Peso e saúde | Pontos, felicidade, peso, recorde | Onde ele estava |
@@ -54,7 +59,31 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
 | Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas e casas, no servidor | A praça |
-| Idiomas (`lingua.js`) | A lista no topo da página | `textos.js` | O idioma escolhido | Toda a tela |
+| Menu e ficha (`painel.js`) | Start e Select | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |
+| Lojas (`loja.js`, `moveis.js`) | A loja, ou Casa › Comprar móveis | Pontos e o que ele já tem | Pontos, móveis, roupas e itens | A casa, com a peça na mão |
+| Folha do aparelho (`index.html`, `game.js`) | O botão do menu | O estado do jogo | Som, pausa, hora e fundo | O aparelho |
+| Fundos (`fundos.js`) | Folha › Fundo da tela; na cidade, a loja ou as Opções | Pontos | O fundo em uso e os comprados | Atrás do aparelho |
+| Idiomas (`lingua.js`) | Folha › Idioma; na cidade, as Opções | `textos.js` | O idioma escolhido | Toda a tela |
+
+## Comprar um móvel
+
+```mermaid
+flowchart TD
+  loja[Catálogo] --> linha[Uma linha ou um assunto] --> peca[A peça: cores, tamanho, ligada e apagada]
+  peca -->|Comprar| paga{Tem pontos?}
+  paga -- não --> peca
+  paga -- sim --> onde{Colocar agora?}
+  onde -- sim --> casa[Escolhe o lugar em casa]
+  onde -- não --> guardado[(Móveis guardados)] --> casa
+  peca -->|Experimentar em casa| prova[Escolhe o lugar, sem pagar]
+  prova -->|B, desiste| peca
+  prova -->|A, num lugar que cabe| paga2{Comprar?}
+  paga2 -- sim --> fica[Fica ali]
+  paga2 -- não --> prova
+```
+
+Em casa, o A usa a peça: senta, deita, liga, toca, joga ou desce um nível da luz. O Painel de luz muda a força e a cor da luz do cômodo
+inteiro. Dois Teletransportes levam de um para o outro.
 
 ## No aplicativo de Android
 
@@ -73,7 +102,7 @@ flowchart TD
   hora -- não --> manha[Espera as 8h; o do sono é descartado] --> toca
 ```
 
-Os avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na página, em "Avisos no celular". O botão Voltar é o B
+Os avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular". O botão Voltar fecha a folha; depois é o B
 na cidade e o C no aparelho; sem nada para fechar, avisa, e o segundo toque sai. Em pausa, antes de nascer e depois da despedida não há
 aviso.
 
