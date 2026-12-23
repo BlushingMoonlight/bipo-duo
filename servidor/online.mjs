@@ -24,13 +24,13 @@ class PorRede {
 export function criarOnline(banco, {chat = false} = {}) {
   const {q} = banco, sal = crypto.randomBytes(16);
   const rede = p => resumo(Buffer.concat([sal, Buffer.from(String(p.headers['x-forwarded-for'] ?? p.socket.remoteAddress).split(',').at(-1).trim())])).toString('base64url').slice(0, 16);
-  const novas = new PorRede(5 / 3600, 8), codigos = new PorRede(10 / 3600, 10), envios = new PorRede(1 / 20, 15), falhas = new PorRede(1 / 10, 10), usos = new PorRede(1 / 10, 10);
+  const novas = new PorRede(20 / 3600, 20), codigos = new PorRede(10 / 3600, 10), envios = new PorRede(1 / 20, 15), falhas = new PorRede(1 / 10, 10), usos = new PorRede(1 / 10, 10);
 
   // ---------- pedidos comuns ----------
   const corpo = (p, max) => new Promise((ok, nao) => {
     let n = 0; const l = [];
     p.on('data', d => { n += d.length; if (n > max) { nao(Object.assign(new Error('grande demais'), {st: 413})); p.destroy(); } else l.push(d); });
-    p.on('end', () => { try { ok(l.length ? JSON.parse(Buffer.concat(l).toString('utf8')) : {}); } catch { nao(Object.assign(new Error('não entendi'), {st: 400})); } });
+    p.on('end', () => { try { const o = l.length ? JSON.parse(Buffer.concat(l).toString('utf8')) : {}; ok(o && typeof o === 'object' ? o : {}); } catch { nao(Object.assign(new Error('não entendi'), {st: 400})); } });
     p.on('error', nao);
   });
   const erro = (st, m) => Object.assign(new Error(m), {st});
@@ -62,8 +62,8 @@ export function criarOnline(banco, {chat = false} = {}) {
     },
     'POST /api/apagar': async p => {
       const {codigo} = await corpo(p, 200); if (!codigos.usa(rede(p))) throw erro(429, 'devagar');
-      const c = String(codigo ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), [r] = c.length === 16 ? await q('DELETE FROM conta WHERE codigo = $1 RETURNING id', [resumo(c)]) : [];
-      if (!r) throw erro(404, 'codigo'); porId.get(r.id)?.fecha(4002); return {ok: 1};
+      const c = String(codigo ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), [r] = c.length === 16 ? await q('SELECT id FROM conta WHERE codigo = $1', [resumo(c)]) : [];
+      if (!r) throw erro(404, 'codigo'); porId.get(r.id)?.fecha(4002); await apaga(r.id); return {ok: 1};
     },
     'PUT /api/jogo': async p => {
       const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar');
@@ -71,7 +71,7 @@ export function criarOnline(banco, {chat = false} = {}) {
       if (typeof jogo !== 'string' || jogo.length > R.LIMITE.jogo || jogo[0] !== '{') throw erro(400, 'jogo');
       await q('UPDATE conta SET jogo = $2, jogo_em = now(), vista = now() WHERE id = $1', [id, jogo.replaceAll('\u0000', '')]); return {ok: 1};
     },
-    'DELETE /api/conta': async p => { const id = await dono(p); porId.get(id)?.fecha(4002); await q('DELETE FROM conta WHERE id = $1', [id]); return {ok: 1}; },
+    'DELETE /api/conta': async p => { const id = await dono(p); porId.get(id)?.fecha(4002); await apaga(id); return {ok: 1}; },
     'POST /api/opiniao': async p => { if (!falhas.usa(rede(p), 3)) throw erro(429, 'devagar'); const o = await corpo(p, 8000), t = R.texto(o.texto, 1000); if (t.length < 3) throw erro(400, 'vazia'); await q('INSERT INTO opiniao (texto, versao, idioma) VALUES ($1, $2, $3)', [t, R.texto(o.versao, 20), R.texto(o.idioma, 5)]); return {ok: 1}; },
     'POST /api/falha': async p => {
       if (!falhas.usa(rede(p))) throw erro(429, 'devagar');
@@ -86,6 +86,11 @@ export function criarOnline(banco, {chat = false} = {}) {
       return {ok: 1};
     }
   };
+  /** Apaga a conta; a casa que ela ainda não tinha aceitado volta para o dono. */
+  async function apaga(id) {
+    const l = await q("UPDATE doacao SET estado = 'volta' WHERE para = $1 AND estado = 'espera' RETURNING de", [id]); await q('DELETE FROM conta WHERE id = $1', [id]);
+    for (const {de} of l) if (on(de)) await mandaCorreio(on(de));
+  }
   const conta = (evento, n = 1) => q("INSERT INTO uso (dia, evento, vezes) VALUES ((now() AT TIME ZONE 'America/Sao_Paulo')::date, $1, $2) ON CONFLICT (dia, evento) DO UPDATE SET vezes = uso.vezes + $2", [evento, n]);
   const origemBoa = p => { const o = p.headers.origin; if (!o || o === APP) return true; try { return new URL(o).host === p.headers.host; } catch { return false; } };
   /** Atende /api/...; devolve [código, cabeçalhos, corpo]. */
@@ -104,6 +109,7 @@ export function criarOnline(banco, {chat = false} = {}) {
   const ve = (a, b) => !a.bloq.has(b.id) && !b.bloq.has(a.id);
   const ficha = p => [p.id, p.eu, p.x, p.y, p.m, p.cena ? 1 : 0];
   const paraSala = (p, m, eu) => { for (const o of p.sala?.gente ?? []) if ((eu || o !== p) && ve(p, o)) o.manda(m); };
+  const viu = (a, b) => { if (a.viu.size < 3000) a.viu.add(b.id); };
   const calado = p => p.silencio > Date.now();
   const on = id => porId.get(id);
 
@@ -117,7 +123,7 @@ export function criarOnline(banco, {chat = false} = {}) {
   }
   function entra(p, alvo) {
     sai(p); const s = p.sala = escolhe(p, alvo);
-    s.gente.add(p);
+    s.gente.add(p); for (const o of s.gente) if (o !== p) { viu(p, o); viu(o, p); }
     p.manda(['sala', s.n, [...s.gente].filter(o => o !== p && ve(p, o)).map(ficha)]);
     paraSala(p, ['entra', ficha(p)]);
   }
@@ -126,7 +132,7 @@ export function criarOnline(banco, {chat = false} = {}) {
 
   // ---------- as visitas: o dono abre a porta, e quem está dentro se vê ----------
   const dentro = p => (p.casa ? [p.casa.dono, ...p.casa.gente] : []);
-  const paraCasa = (p, m) => { for (const o of dentro(p)) if (o !== p) o.manda(m); };
+  const paraCasa = (p, m) => { for (const o of dentro(p)) if (o !== p && ve(p, o)) o.manda(m); };
   function saiCasa(p) {
     const c = p.casa; if (!c) return;
     if (c.dono === p) { for (const o of c.gente) { o.casa = null; o.manda(['casaFim', p.id]); } p.casa = null; }
@@ -138,13 +144,14 @@ export function criarOnline(banco, {chat = false} = {}) {
   async function mandaAmigos(p) { const l = await pares(p); p.amigos = new Map(l.map(o => [o.id, o.aceita])); p.manda(['amigos', l.filter(o => !p.bloq.has(o.id)).map(o => amigoDe(o, p))]); }
   async function mandaCorreio(p) {
     const cartas = await q('SELECT k.id, k.de, c.eu, k.frase, k.presente FROM carta k JOIN conta c ON c.id = k.de WHERE k.para = $1 AND k.lida IS NULL ORDER BY k.id LIMIT 30', [p.id]);
-    const doa = await q(`SELECT d.id, d.de, d.para, d.estado, c.eu, CASE WHEN d.estado <> 'espera' THEN d.casa END AS casa FROM doacao d JOIN conta c ON c.id = CASE WHEN d.de = $1 THEN d.para ELSE d.de END
+    const doa = await q(`SELECT d.id, d.de, d.para, d.estado, c.eu, CASE WHEN d.estado <> 'espera' THEN d.casa END AS casa FROM doacao d LEFT JOIN conta c ON c.id = CASE WHEN d.de = $1 THEN d.para ELSE d.de END
       WHERE (d.para = $1 AND d.estado IN ('espera', 'aceita')) OR (d.de = $1 AND d.estado = 'volta') OR (d.de = $1 AND d.estado = 'espera') ORDER BY d.id LIMIT 10`, [p.id]);
     p.manda(['correio', cartas.map(c => [Number(c.id), c.de, c.eu, c.frase, c.presente]), doa.map(d => ({id: Number(d.id), de: d.de, minha: d.de === p.id, estado: d.estado, eu: d.eu, casa: d.casa}))]);
   }
   const amigos = (p, id) => p.amigos.get(id) === true;
   const avisaAmigos = (p, m) => { for (const [id, ok] of p.amigos) if (ok) { const o = on(id); if (o && ve(p, o)) o.manda(m); } };
 
+  const pesos = new Map();                                         // conta denunciada -> redes que pesam, com a hora; só na memória
   const fazer = {
     anda(p, x, y, m) { if (!R.lugar(x, y)) return; if (Math.abs(x - p.x) + Math.abs(y - p.y) > 4 && !p.salto.usa()) return; p.x = x; p.y = y; p.m = Number.isInteger(m) && m >= 0 && m < 16 ? m : 0; p.mexeu = true; },
     cena(p, v) { p.cena = !!v; paraSala(p, ['cena', p.id, p.cena ? 1 : 0]); },
@@ -165,7 +172,7 @@ export function criarOnline(banco, {chat = false} = {}) {
         if (p.amigos.has(id)) { if (!p.amigos.get(id)) return fazer.amigo(p, 'aceita', id); return; }
         await q('INSERT INTO amizade (de, para) VALUES ($1, $2) ON CONFLICT DO NOTHING', [p.id, id]);
       } else if (acao === 'aceita') { if (!(await q('UPDATE amizade SET aceita = true WHERE de = $2 AND para = $1 RETURNING 1', [p.id, id])).length) return; o?.manda(['novoAmigo', p.id, p.eu]); }
-      else if (acao === 'desfaz') await q('DELETE FROM amizade WHERE (de = $1 AND para = $2) OR (de = $2 AND para = $1)', [p.id, id]);
+      else if (acao === 'desfaz') { if (!(await q('DELETE FROM amizade WHERE (de = $1 AND para = $2) OR (de = $2 AND para = $1) RETURNING 1', [p.id, id])).length) return; }
       else return;
       await mandaAmigos(p); if (o) await mandaAmigos(o);
     },
@@ -174,8 +181,8 @@ export function criarOnline(banco, {chat = false} = {}) {
     porta(p, id, ok, casa) {
       const o = on(id), t = p.toc.get(id); p.toc.delete(id); if (!o || !t || Date.now() - t > 40_000 || !ve(p, o)) return;
       if (!ok) return o.manda(['nao', 'ocupado']);
-      const c = R.casa(casa); if (!c || p.casa && p.casa.dono !== p || p.casa?.gente.size >= 3) return o.manda(['nao', 'ocupado']);
-      saiCasa(o); p.casa ??= {dono: p, gente: new Set()}; p.casa.gente.add(o); o.casa = p.casa;
+      const c = R.casa(casa); if (!c || p.casa && p.casa.dono !== p || p.casa?.gente.size >= 3 || p.casa && [...p.casa.gente].some(k => !ve(k, o))) return o.manda(['nao', 'ocupado']);
+      saiCasa(o); p.casa ??= {dono: p, gente: new Set()}; p.casa.gente.add(o); o.casa = p.casa; for (const k of dentro(o)) if (k !== o) { viu(o, k); viu(k, o); }
       o.manda(['entrou', p.id, p.eu, c, [...p.casa.gente].filter(k => k !== o).map(k => [k.id, k.eu])]); paraCasa(o, ['chegou', o.id, o.eu]); conta('visita').catch(() => {});
     },
     casa(p, x, y, f) { if (p.casa && Number.isInteger(x) && Number.isInteger(y) && x >= -20 && x < 1200 && y >= 0 && y < 200) paraCasa(p, ['casa', p.id, x, y, f ? 1 : 0]); },
@@ -213,9 +220,11 @@ export function criarOnline(banco, {chat = false} = {}) {
       if (typeof id !== 'string' || id === p.id || !R.MOTIVOS.includes(motivo) || !p.pede.usa(2)) return; const o = on(id);
       const [ja] = await q("SELECT 1 FROM denuncia WHERE de = $1 AND contra = $2 AND criada > now() - interval '24 hours'", [p.id, id]);
       if (!ja) await q('INSERT INTO denuncia (de, contra, motivo, falas) SELECT $1, id, $3, $4 FROM conta WHERE id = $2', [p.id, id, motivo, JSON.stringify([...(o ? [o.eu?.n] : []), ...(o?.falas ?? [])])]);
-      // Três pessoas diferentes em um dia: a conta fica um dia sem falar, até alguém olhar.
-      const [n] = await q("SELECT count(DISTINCT de)::int AS n FROM denuncia WHERE contra = $1 AND criada > now() - interval '24 hours'", [id]);
-      if (n.n >= 3) { const [c] = await q("UPDATE conta SET silencio_ate = greatest(silencio_ate, now() + interval '24 hours') WHERE id = $1 RETURNING silencio_ate", [id]); if (o && c) { o.silencio = +c.silencio_ate; o.manda(['calado']); } }
+      // Três pessoas em um dia: a conta fica um dia sem falar, até alguém olhar. Só pesa quem esteve com ela, tem conta há mais de um dia e
+      // está em outra rede: uma pessoa com três contas não cala ninguém. A denúncia fica guardada de qualquer jeito.
+      const [eu] = await q("SELECT 1 FROM conta WHERE id = $1 AND criada < now() - interval '1 day'", [p.id]);
+      if (eu && p.viu.has(id)) { const m = pesos.get(id) ?? new Map(); m.set(p.rede, Date.now()); for (const [r, t] of m) if (t < Date.now() - 864e5) m.delete(r); pesos.set(id, m); if (pesos.size > 5000) pesos.delete(pesos.keys().next().value); }
+      if ((pesos.get(id)?.size ?? 0) >= 3) { pesos.delete(id); const [c] = await q("UPDATE conta SET silencio_ate = greatest(silencio_ate, now() + interval '24 hours') WHERE id = $1 RETURNING silencio_ate", [id]); if (o && c) { o.silencio = +c.silencio_ate; o.manda(['calado']); } }
       await fazer.bloqueia(p, id); p.manda(['denunciou']);
     }
   };
@@ -227,9 +236,9 @@ export function criarOnline(banco, {chat = false} = {}) {
     const k = rede(pedido);
     if (pedido.url.split('?')[0] !== '/online' || !origemBoa(pedido)) return soquete.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     if (wss.clients.size >= R.LIMITE.ligacoes || (redes.get(k) ?? 0) >= R.LIMITE.porRede) return soquete.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
-    wss.handleUpgrade(pedido, soquete, cabeca, ws => { redes.set(k, (redes.get(k) ?? 0) + 1); ws.on('close', () => { const n = redes.get(k) - 1; n ? redes.set(k, n) : redes.delete(k); }); liga(ws); });
+    wss.handleUpgrade(pedido, soquete, cabeca, ws => { redes.set(k, (redes.get(k) ?? 0) + 1); ws.on('close', () => { const n = redes.get(k) - 1; n ? redes.set(k, n) : redes.delete(k); }); liga(ws, k); });
   }
-  function liga(ws) {
+  function liga(ws, minhaRede) {
     let p = null, fila = Promise.resolve(), espera = 0; const ritmo = new Balde(25, 60), prazo = setTimeout(() => ws.close(4000), 8000);
     ws.vivo = true; ws.on('pong', () => { ws.vivo = true; }); ws.on('error', () => {});
     ws.on('message', (d, binario) => {
@@ -239,17 +248,21 @@ export function criarOnline(banco, {chat = false} = {}) {
       espera++; fila = fila.then(async () => { if (!p) { if (m[0] === 'ola') p = await chega(ws, m[1]); return; } if (Object.hasOwn(fazer, m[0]) && porId.get(p.id) === p) await fazer[m[0]](p, ...m.slice(1, 6)); }).catch(e => console.error('online:', m[0], e.message)).finally(() => { espera--; });
     });
     ws.abuso = 0;
-    ws.on('close', () => { clearTimeout(prazo); fila = fila.then(() => { if (!p || porId.get(p.id) !== p) return; saiCasa(p); sai(p); porId.delete(p.id); avisaAmigos(p, ['amigoOff', p.id]); return q('UPDATE conta SET vista = now() WHERE id = $1', [p.id]); }).catch(() => {}); });
+    ws.on('close', () => { clearTimeout(prazo); fila = fila.then(() => { if (!p) return; saiCasa(p); sai(p); if (porId.get(p.id) !== p) return; porId.delete(p.id); avisaAmigos(p, ['amigoOff', p.id]); return q('UPDATE conta SET vista = now() WHERE id = $1', [p.id]); }).catch(() => {}); });
     async function chega(ws, o) {
       const eu = R.bicho(o?.eu), c = await quem(o?.id, o?.chave);
       if (!c) return void ws.close(4401); if (!eu || !R.lugar(o.x, o.y) || o.v !== 1) return void ws.close(4400);
-      clearTimeout(prazo); if (ws.readyState !== 1) return null;
-      const velho = porId.get(c.id); if (velho) { saiCasa(velho); sai(velho); porId.delete(c.id); velho.fecha(4001); }
-      const p = {id: c.id, eu, x: o.x, y: o.y, m: 0, cena: !!o.cena, mexeu: false, sala: null, casa: null, noivo: null, toc: new Map(), falas: [], silencio: +(c.silencio_ate ?? 0), amigos: new Map(), bloq: new Set(),
+      const p = {id: c.id, eu, x: o.x, y: o.y, m: 0, cena: !!o.cena, mexeu: false, sala: null, casa: null, noivo: null, rede: minhaRede, viu: new Set(), toc: new Map(), falas: [], silencio: +(c.silencio_ate ?? 0), amigos: new Map(), bloq: new Set(),
         fala: new Balde(.8, 4), pede: new Balde(1 / 6, 6), salto: new Balde(1, 4), disse(s) { this.falas.push(s); if (this.falas.length > 20) this.falas.shift(); },
         manda(m) { if (ws.readyState === 1 && ws.bufferedAmount < 500_000) ws.send(JSON.stringify(m)); }, fecha: k => ws.close(k)};
-      p.bloq = new Set((await q('SELECT para FROM bloqueio WHERE de = $1', [p.id])).map(r => r.para)); porId.set(p.id, p);
-      await q('UPDATE conta SET eu = $2, vista = now() WHERE id = $1', [p.id, eu]); p.manda(['oi', {id: p.id, chat}]); await mandaAmigos(p); entra(p); await mandaCorreio(p); avisaAmigos(p, ['amigoOn', p.id, p.eu, p.sala?.n ?? 0]); if (calado(p)) p.manda(['calado']); return p;
+      // Primeiro tudo o que depende do banco; a troca de lugar, depois, é de uma vez só: a mesma conta nunca fica duas vezes na praça.
+      p.bloq = new Set((await q('SELECT para FROM bloqueio WHERE de = $1', [p.id])).map(r => r.para)); p.amigos = new Map((await pares(p)).map(a => [a.id, a.aceita]));
+      await q('UPDATE conta SET eu = $2, vista = now() WHERE id = $1', [p.id, eu]);
+      clearTimeout(prazo); if (ws.readyState !== 1) return null;
+      const velho = porId.get(p.id); if (velho) { saiCasa(velho); sai(velho); velho.fecha(4001); }
+      porId.set(p.id, p); p.manda(['oi', {id: p.id, chat}]); entra(p); avisaAmigos(p, ['amigoOn', p.id, p.eu, p.sala.n]); if (calado(p)) p.manda(['calado']);
+      Promise.all([mandaAmigos(p), mandaCorreio(p)]).catch(e => { console.error('chegada:', e.message); ws.close(1011); });
+      return p;
     }
   }
   setInterval(() => { for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); } }, 30_000).unref();

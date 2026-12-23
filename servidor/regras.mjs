@@ -1,19 +1,21 @@
 // O que o servidor aceita de um aparelho. Tudo o que chega é conferido aqui antes de ir para outra pessoa ou para o banco.
-export const LIMITE = {sala: 24, salaAmigo: 30, ligacoes: 600, porRede: 12, amigos: 100, jogo: 400_000};
+export const LIMITE = {sala: 24, salaAmigo: 30, ligacoes: 600, porRede: 30, amigos: 100, jogo: 400_000};
 export const MOTIVOS = ['nome', 'fala', 'incomoda', 'outro'];
-export const EVENTOS = ['abriu', 'nasceu', 'cidade', 'online', 'visita', 'carta', 'casamento', 'doacao', 'jogo'];
+export const EVENTOS = ['abriu', 'cidade', 'online', 'visita', 'carta', 'casamento', 'doacao'];
 export const FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
 
 const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const curto = (v, n = 12) => typeof v === 'string' && v.length > 0 && v.length <= n && /^[A-Za-z0-9_-]+$/.test(v);
 const nomeia = v => typeof v === 'string' && v.length > 0 && v.length <= 24 && /^[\p{L}\p{N} _.'-]+$/u.test(v);
 
-const plano = s => s.normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, '').toLowerCase();
+const plano = s => s.normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/ł/g, 'l');
 // Trocas comuns de letra por número ou sinal, para o filtro não ser driblado com "0" no lugar de "o".
 const solto = s => plano(s).replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/[5$]/g, 's').replace(/7/g, 't');
-const FEIO = /\b(porra|caralho|merda|fod(a|e|i|er|ase|ido|ida)\w*|buceta|cu|cuzao|put[ao]s?|putaria|viad\w*|bicha|arrombad\w*|piroca|pau no|xota|fdp|vsf|vtnc|pqp|nazi\w*|hitler|estupr\w*|suicid\w*|se mata|kys|kill yourself|fuck\w*|shit\w*|bitch\w*|cunt|dick\w*|cock|pussy|nigg\w*|fag\w*|whore|slut\w*|rape\w*|rapist|porn\w*|sexo?|sexy|nudes?|mierda|pendej\w*|cabron\w*|polla|co[nñ]o|maricon\w*|putain|salope|encul\w*|connard|connasse|bite|scheisse|scheiss\w*|fotze|hure\w*|arschloch|wichs\w*|cazzo|stronz\w*|puttan\w*|troia|frocio|vaffanculo|minchia|kut\w*|hoer\w*|kanker\w*|lul|flikker|kurw\w*|chuj\w*|pizd\w*|jeba\w*|pierdol\w*|cipa)\b/;
-const FEIO5 = /^(porra|merda|foda|bucet|puta|puto|viado|bicha|piroc|xota|nazi|fuck|shit|bitch|cunt|pussy|nigg|niger|whore|slut|porn|cuzao|hitl|polla|hure|cazzo|hoer|chuj|pizd)|^(cu|fuk|fck|fdp|pqp|dick|dicks|cock|cocks|fag|fags|rape|sex|sexo|sexy|nude|nudes|bite|troia|kut|lul|cipa|kys)$/;
-const CONTATO = /https?:|www\.|\b[\w-]+\s*(\.|\(?dot\)?|\(?ponto\)?)\s*(com|net|org|br|gg|io|me|tv|app|link)\b|[@#]\w|\S+@\S+|(whats|zap|insta|tele|face|disc|snap|tik)\w*/;
+// Letra repetida conta uma vez ("fuuuck"), sem estragar palavra com letra dobrada de verdade: vale comparar os dois jeitos.
+const unica = s => s.replace(/([a-z])\1+/g, '$1');
+const FEIO = /\b(porra\w*|caralh\w*|merda\w*|fod(a|e|i|er|ase|ido|ida)(-?se)?|foda\w*|buceta\w*|cu|cuzao|put[ao]s?|putaria|viad(o|os|inho|agem)|bicha|vadias?|arrombad\w*|piroca|pau no|xota|xoxota|fdp|vsf|vtnc|pqp|nazis?|nazista\w*|hitler|estupr\w*|suicid\w*|se mata|kys|kill yourself|(mother)?fuc?k\w*|f\*+c?k\w*|shit\w*|bitch\w*|cunts?|dick(head|s)?|cocks?|pussy|asshole\w*|nigg\w*|fag(s|got|gots)?|whores?|sluts?|rap(e|ed|ist)|porn\w*|sexo?|sexy|nudes?|penis|vagina|anus|mierda\w*|jod(er|ete|ido)|gilipollas|pendej\w*|cabron\w*|polla|maricon\w*|putain|putes?|merdes?|salope|encul\w*|connards?|connasse|scheiss\w*|fotze|hure|huren\w*|arschloch|wichs\w*|cazzo|stronz\w*|puttan\w*|frocio|vaffanculo|minchia|kut(wijf)?|hoer|hoeren|kanker\w*|flikker|kurw\w*|chuj\w*|pizd\w*|jeba\w*|pierdol\w*|cipa)\b/;
+const FEIO5 = /^(porra|merda|merde|foda|bucet|puta|puto|putas|putes?|viado|vadia|bicha|piroc|xota|nazis?|fuck|shit|bitch|cunts?|pussy|nigg|niger|whore|sluts?|porno?|cuzao|hitl|polla|joder|hure|cazzo|hoer|chuj|pizd|kurw|penis|anus)$|^(fuck|nigg|kurw|chuj|pizd|porn|shit|hitl)|^(cu|fuk|fck|fdp|pqp|ass|dick|dicks|cock|cocks|fag|fags|rape|sex|sexo|sexy|nude|nudes|troia|kut|lul|cipa|kys)$/;
+const CONTATO = /https?:|www\.|\b[\w-]{2,}(\.|\s*\(?(dot|ponto|punto|punkt)\)?\s*)(com|net|org|br|gg|io|me|tv|app|link)\b|[@#]\w|\S+@\S+|\b(whats(app)?|wpp|zap(zap)?|insta(gram)?|telegram|facebook|discord|snap(chat)?|tik ?tok)\b/;
 
 export const nomeLimpo = n => !FEIO5.test(solto(n).replace(/\./g, ''));
 /** A fala do teclado: devolve {texto} para mandar, ou {nao: motivo}. */
@@ -23,7 +25,7 @@ export function fala(s) {
   if (!s) return {nao: 'vazia'};
   const p = plano(s);
   if (CONTATO.test(p) || (p.match(/\d/g) ?? []).length >= 6) return {nao: 'contato'};
-  if (FEIO.test(p) || FEIO.test(solto(s)) || FEIO.test(p.replace(/(?<=\b\w)[\s.*_-]+(?=\w\b)/g, ''))) return {nao: 'feia'};
+  if (FEIO.test(p) || FEIO.test(unica(p)) || FEIO.test(solto(s)) || FEIO.test(unica(solto(s))) || FEIO.test(p.replace(/(?<=\b\w)[\s.*_-]+(?=\w\b)/g, ''))) return {nao: 'feia'};
   return {texto: s};
 }
 

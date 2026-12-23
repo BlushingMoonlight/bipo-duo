@@ -13,15 +13,17 @@ ligue um ao outro. A contagem é só um total por dia. Dá para desligar em Opç
 ## DEC-010 — O online é uma escolha, a partir dos 13 anos
 
 23/12/2026. Ninguém entra no online sem tocar em "Entrar no online" e dizer que tem 13 anos ou mais. O jogo sozinho continua inteiro e sem
-servidor. Motivo: as regras da Play Store para jogo com contato entre pessoas, e a proteção de criança. Regras e privacidade ficam em
+servidor. Quem tem menos de 18 é avisado de pedir a um
+responsável. Motivo: as regras da Play Store para jogo com contato entre pessoas e o ECA Digital (Lei 15.211/2025), que pede interação
+limitada por padrão em jogo que criança pode acessar. Se isso basta, é avaliação do Jean antes de divulgar. Regras e privacidade ficam em
 `/privacidade.html`, nos 8 idiomas, com o pedido de apagar a conta sem precisar do jogo.
 
 ## DEC-009 — O teclado livre nasce desligado
 
 23/12/2026. Entre jogadores, a conversa é por 24 frases prontas e 6 carinhas, traduzidas em cada aparelho. O teclado livre, na praça e só
 entre amigos, está pronto e testado, e só liga com `CHAT_LIVRE=sim` no servidor. O filtro barra palavrão, contato e link, e vale no
-servidor, não no aparelho. Bloquear e denunciar funcionam desde o começo; três denúncias de pessoas diferentes em um dia calam a conta por
-24 horas. Ligar o teclado é decisão do Jean.
+servidor, não no aparelho. Bloquear e denunciar funcionam desde o começo; três denúncias em um dia calam a conta por
+24 horas, e só pesa a de quem esteve com ela, tem conta há mais de um dia e está em outra rede, para ninguém calar os outros com contas falsas. Ligar o teclado é decisão do Jean.
 
 ## DEC-008 — Na praça só vale o que os dois aceitam
 

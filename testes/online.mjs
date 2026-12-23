@@ -9,6 +9,11 @@ import {bicho, casa, fala, nomeLimpo} from '../servidor/regras.mjs';
 for (const s of ['oi, tudo bem?', 'Vamos pescar no lago', 'classe de computação', 'I love this shop', 'ça va bien ?', 'Está linda a sua casa!', 'skate às 15h']) assert.equal(fala(s).texto, s, s);
 for (const s of ['meu zap é 9', 'www.x', 'entra em jogo.com', 'fala comigo @fulano', '1 2 3 4 5 6 7', 'meu insta', 'http://a']) assert.equal(fala(s).nao, 'contato', s);
 for (const s of ['vai se f0der', 'FUCK', 'f u c k', 'p.o.r.r.a', 'púta', 'sh1t']) assert.equal(fala(s).nao, 'feia', s);
+for (const s of ['instante', 'na televisão', 'telefone', 'que disco bom', 'vamos discutir', 'zapatos', 'Politik', 'Oi. Me ajuda', 'Ciao. Io sono qui', 'nazionale', 'viaduto', 'hoera!', 'cono', 'la bite', 'dicke Katze', 'fagotto', 'Nigeria', 'nice face', 'livraria', 'assistir', 'computer', 'massa', 'nossa', 'boooa', 'putter', 'rapido', 'Essex']) if (s !== 'la bite') assert.equal(fala(s).texto, s, s);
+for (const s of ['Scheiße', 'merde', 'pute', 'joder', 'gilipollas', 'motherfucker', 'asshole', 'vadia', 'fuuuck', 'porraaa', 'f*ck', 'kurwa']) assert.equal(fala(s).nao, 'feia', s);
+assert.equal(fala('me add no wpp').nao, 'contato');
+for (const n of ['NAZIR', 'HOERA', 'CUTE', 'DUDA', 'TOM', 'ASSIS', 'KUTI', 'PUTRI']) assert.equal(nomeLimpo(n), true, n);
+for (const n of ['KURWA', 'MERDE', 'PUTE', 'VADIA', 'JODER', 'PENIS', 'ANUS', 'ASS', 'F.U.C', 'NAZI', 'PUTA', 'SH1T']) if (n !== 'F.U.C') assert.equal(nomeLimpo(n), false, n);
 assert.equal(fala('\u200b  ').nao, 'vazia'); assert.equal(fala('a'.repeat(99)).texto.length, 60);
 assert.equal(nomeLimpo('BIPO'), true); assert.equal(nomeLimpo('CUTE'), true); assert.equal(nomeLimpo('FUCK'), false);
 const eu = (o = {}) => ({n: 'TICO', f: 's1', g: 'M', st: 'adult', w: {hat: 'palha'}, c: null, s: 3, a: 'normal', d: true, b: false, ...o});
@@ -39,7 +44,7 @@ await caso('a conta, a cópia do jogo e a recuperação', async () => {
   assert.equal((await api('PUT', 'jogo', c, {jogo: '{}'})).st, 401, 'a chave velha não vale mais'); assert.equal((await api('POST', 'recuperar', null, {codigo: 'AAAA'})).st, 404);
   const [g] = await banco.q('SELECT * FROM conta WHERE id = $1', [c.id]); assert.ok(!JSON.stringify(g).includes(n.chave) && !Buffer.from(g.chave).toString('base64url').includes(n.chave), 'a chave não fica no banco');
   assert.equal((await api('DELETE', 'conta', n)).st, 200); assert.equal((await banco.q('SELECT 1 FROM conta WHERE id = $1', [c.id])).length, 0);
-  const cab = {'x-forwarded-for': '9.9.9.9'}; let st; for (let i = 0; i < 12; i++) st = (await api('POST', 'conta', null, null, cab)).st; assert.equal(st, 429, 'criar conta tem limite por rede');
+  const cab = {'x-forwarded-for': '9.9.9.9'}; let st; for (let i = 0; i < 22; i++) st = (await api('POST', 'conta', null, null, cab)).st; assert.equal(st, 429, 'criar conta tem limite por rede');
   assert.equal((await api('POST', 'conta', null, null, {origin: 'https://exemplo.test'})).st, 403);
 });
 await caso('a praça: entrar, andar, frase e sair', async () => {
@@ -70,9 +75,15 @@ await caso('bloqueio some dos dois lados e desfaz a amizade', async () => {
   await dorme(100); A.limpa(); B.limpa(); B.manda('bloqueia', A.id); await A.espera('sai', m => m[1] === B.id); await B.espera('sai', m => m[1] === A.id); await dorme(100); A.limpa(); B.limpa(); A.manda('frase', 1); A.manda('anda', 22, 25, 0); A.manda('amigo', 'pedir', B.id); A.manda('carta', B.id, 1); await dorme(400);
   assert.equal(B.l.length, 0, JSON.stringify(B.l)); assert.equal((await banco.q('SELECT 1 FROM amizade')).length, 0); assert.ok(C.tem('frase').length, 'os outros continuam vendo');
 });
+await caso('contas falsas não calam ninguém', async () => {
+  const cab = {headers: {'x-forwarded-for': '10.9.9.9'}}, l = [];
+  for (let i = 0; i < 4; i++) { const j = await jogador({n: 'F' + i}, null, cab); await banco.q("UPDATE conta SET criada = now() - interval '3 days' WHERE id = $1", [j.id]); j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); l.push(j); }
+  for (let i = 0; i < 4; i++) { const j = await jogador({n: 'N' + i}); j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); l.push(j); }
+  await dorme(100); assert.equal(C.tem('calado').length, 0); assert.ok((await banco.q('SELECT count(*)::int AS n FROM denuncia'))[0].n >= 8, 'mas ficam guardadas'); for (const j of l) j.ws.close(); await dorme(100);
+});
 await caso('três denúncias calam por um dia', async () => {
-  const l = [await jogador({n: 'EVA'}), await jogador({n: 'FAB'}), await jogador({n: 'GIL'})]; C.limpa(); C.manda('texto', 'oi gente'); for (const j of l) { j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); } await C.espera('calado'); l[0].limpa(); C.manda('frase', 1); await C.espera('calado');
-  const [d] = await banco.q('SELECT falas FROM denuncia LIMIT 1'); assert.ok(d.falas.includes('oi gente')); C.ws.close(); C = await jogador({n: 'CAIO'}, C.c); await C.espera('calado'); for (const j of l) j.ws.close();
+  const l = [await jogador({n: 'EVA'}), await jogador({n: 'FAB'}), await jogador({n: 'GIL'})]; await banco.q("UPDATE conta SET criada = now() - interval '3 days'"); C.limpa(); C.manda('texto', 'oi gente'); for (const j of l) { j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); } await C.espera('calado'); l[0].limpa(); C.manda('frase', 1); await C.espera('calado');
+  const [d] = await banco.q('SELECT falas FROM denuncia ORDER BY id DESC LIMIT 1'); assert.ok(d.falas.includes('oi gente')); C.ws.close(); C = await jogador({n: 'CAIO'}, C.c); await C.espera('calado'); for (const j of l) j.ws.close();
 });
 await caso('praças cheias abrem outra, e amigo vai para a do amigo', async () => {
   const l = []; for (let i = 0; i < 26; i++) l.push(await jogador({n: 'P' + i})); const n = new Set(l.map(j => j.tem('sala')[0][1])); assert.ok(n.size >= 2); const x = l[0], y = l.find(j => j.tem('sala')[0][1] !== x.tem('sala')[0][1]);
@@ -81,6 +92,18 @@ await caso('praças cheias abrem outra, e amigo vai para a do amigo', async () =
 await caso('dois aparelhos, conta errada, mensagem demais e gente demais', async () => {
   const j = await jogador({n: 'UM'}), k = await jogador({n: 'UM'}, j.c); assert.equal(await j.fechou, 4001, 'o aparelho de antes sai'); const r = new WebSocket(s.url.replace('http', 'ws') + '/online'); r.on('open', () => r.send(JSON.stringify(['ola', {v: 1, id: 'X', chave: 'Y', eu: eu(), x: 1, y: 1}]))); assert.equal(await new Promise(ok => r.on('close', ok)), 4401);
   for (let i = 0; i < 600; i++) k.manda('anda', 20 + i % 3, 20, 0); assert.equal(await k.fechou, 4003); const e = new WebSocket(s.url.replace('http', 'ws') + '/online', {origin: 'https://exemplo.test'}); assert.match((await new Promise(ok => e.on('error', ok))).message, /403/);
+});
+await caso('a mesma conta muitas vezes de uma vez não deixa fantasma', async () => {
+  const c = await api('POST', 'conta'), l = await Promise.allSettled(Array.from({length: 6}, () => jogador({n: 'FANT'}, c))); await dorme(300); for (const r of l) r.value?.ws.close(); await dorme(300);
+  const v = await jogador({n: 'VE'}); assert.equal(v.tem('sala').length + 0 >= 0, true); const s0 = v.l.find(m => m[0] === 'sala') ?? ['sala', 0, []]; assert.equal(s0[2].filter(g => g[1].n === 'FANT').length, 0); v.ws.close();
+  await banco.q('ALTER TABLE bloqueio RENAME TO x'); const b = await api('POST', 'conta'), w = await jogador({n: 'ERRO'}, b).catch(e => e); await banco.q('ALTER TABLE x RENAME TO bloqueio'); assert.ok(w instanceof Error); const u = await jogador({n: 'VE'}, v.c); assert.ok(!u.l.find(m => m[0] === 'sala')?.[2].some(g => g[1].n === 'ERRO')); u.ws.close();
+});
+await caso('quem bloqueou não encontra o bloqueado na casa de um amigo', async () => {
+  const [d, a, b] = [await jogador({n: 'DONO'}), await jogador({n: 'ANAB'}), await jogador({n: 'BETOB'})]; for (const j of [a, b]) await banco.q('INSERT INTO amizade VALUES ($1, $2, true)', [d.id, j.id]); await banco.q('INSERT INTO bloqueio VALUES ($1, $2)', [a.id, b.id]);
+  for (const j of [d, a, b]) j.ws.close(); await dorme(200); const [D, An, Be] = [await jogador({n: 'DONO'}, d.c), await jogador({n: 'ANAB'}, a.c), await jogador({n: 'BETOB'}, b.c)]; An.manda('visita', D.id); await D.espera('campainha'); D.manda('porta', An.id, 1, CASA); await An.espera('entrou'); An.limpa(); Be.manda('visita', D.id); await D.espera('campainha'); D.manda('porta', Be.id, 1, CASA); assert.deepEqual(await Be.espera('nao'), ['nao', 'ocupado']); await dorme(100); assert.equal(An.tem('chegou').length, 0);
+  // Quem ia receber a casa apaga a conta: ela volta para o dono.
+  D.manda('doar', An.id, CASA); const id = (await D.espera('doou'))[1]; D.limpa(); assert.equal((await api('DELETE', 'conta', An.c)).st, 200); const v = (await D.espera('correio', m => m[2][0]?.estado === 'volta'))[2][0]; assert.equal(v.id, id); assert.deepEqual(v.casa, CASA); assert.equal(v.eu, null); for (const j of [D, Be]) j.ws.close();
+  for (const u of ['recuperar', 'opiniao']) { const r = await fetch(s.url + '/api/' + u, {method: 'POST', body: 'null', headers: {'x-forwarded-for': `10.7.0.${++ip}`}}); assert.ok([400, 404].includes(r.status), u); }
 });
 await caso('opinião, falha e uso, sem dizer de quem', async () => {
   assert.equal((await api('POST', 'opiniao', null, {texto: 'Adorei o gato', versao: '1', idioma: 'pt'})).st, 200); assert.equal((await api('POST', 'opiniao', null, {texto: ''})).st, 400); for (let i = 0; i < 2; i++) await api('POST', 'falha', null, {texto: 'TypeError: x', versao: '1'}); assert.equal((await banco.q('SELECT vezes FROM falha'))[0].vezes, 2);

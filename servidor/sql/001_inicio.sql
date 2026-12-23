@@ -49,7 +49,7 @@ CREATE INDEX carta_de ON carta (de, criada);
 CREATE TABLE doacao (
   id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   de     text NOT NULL REFERENCES conta ON DELETE CASCADE,
-  para   text NOT NULL REFERENCES conta ON DELETE CASCADE,
+  para   text REFERENCES conta ON DELETE SET NULL,   -- quem ia receber apagou a conta: a casa volta
   casa   jsonb NOT NULL,
   estado text NOT NULL DEFAULT 'espera' CHECK (estado IN ('espera', 'aceita', 'volta', 'fechada')),
   criada timestamptz NOT NULL DEFAULT now()

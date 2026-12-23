@@ -26,6 +26,12 @@ Vale na próxima vez que a pessoa entrar. Devolver a fala:
 UPDATE conta SET silencio_ate = NULL WHERE id = 'CONTA';
 ```
 
+Apagar uma conta de vez, com tudo o que é dela (não tem volta):
+
+```
+DELETE FROM conta WHERE id = 'CONTA';
+```
+
 As opiniões mais novas:
 
 ```
