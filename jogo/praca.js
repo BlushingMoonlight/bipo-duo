@@ -1,4 +1,4 @@
-/* Praça viva. Sem servidor por enquanto: quem passeia aqui são moradores do próprio jogo. */
+/* Praça viva. Quem passeia aqui são moradores do próprio jogo. */
 window.makePraca=function(api){
 "use strict";
 const M=window.PracaMapa,{N,NH,shore,Q,at,O,PAL,hash,free,route,mk,D}=M,VW=160,VH=176,K=4,HP=704,{C,pose,t16,T8}=api;

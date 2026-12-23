@@ -30,7 +30,10 @@ flowchart LR
   adulto -->|casamenteira, agência ou amizade| casa[Casamento] --> filho[Bebê da família]
   filho -->|depois de um dia, à meia-noite| adeus[Os pais se despedem] --> nome[Nome do filho] --> bebe
   idoso --> fim[Despedida] --> novo[Ovo novo]
+  crianca -.->|sem cuidado| fim
+  jovem -.->|sem cuidado| fim
   adulto -.->|sem cuidado| fim
+  idoso -.->|sem cuidado| fim
 ```
 
 Crescer, casar, nascer e se despedir acontecem onde ele estiver: no aparelho ou na cidade. Se houver um jogo aberto na cidade, a
@@ -41,16 +44,22 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Parte | Entra por | Lê | Grava | Sai para |
 | --- | --- | --- | --- | --- |
 | Aparelho (`game.js`) | Abrir a página | O jogo salvo e a hora do aparelho | O estado inteiro | Cidade |
-| Cidade (`praca.js`, `praca2.js`, `mapa.js`) | Botão Praça, com ele acordado | Hora, clima e estação | Lugar, mochila, amizades, álbum | Aparelho, pelo botão Casa |
+| Cidade (`praca.js`, `praca2.js`, `mapa.js`) | Botão Praça; dormindo, só se tiver casa, bebê ou família | Hora, clima e estação | Lugar, mochila, amizades, álbum | Aparelho, pelo botão Casa |
 | Casa (`casa.js`, `lar.js`, `terraco.js`) | A Cora, no prédio; depois, o botão Casa | Móveis e pontos | A casa escolhida e a arrumação | Rua ou aparelho |
 | Cuidados (`cuidar.js`) | Menu › Cuidar | Fome, peso, saúde, sono | Os mesmos medidores do aparelho | Onde ele estava |
 | Jogos (`jogos.js`) | Parque de jogos | Peso e saúde | Pontos, felicidade, peso, recorde | Onde ele estava |
-| Praia (`praia.js`) | O caminho ao sul da rua | Hora e maré | Achados, conchas, notas | Rua |
+| Praia (`praia.js`) | O caminho ao sul da rua | Hora e maré | Achados, conchas, notas | Rua ou, pelo teleférico, montanha |
 | Montanha (`montanha.js`) | O teleférico | Hora e estação | Achados, cabras, recordes | Praia, pelo teleférico |
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Idiomas (`lingua.js`) | A lista no topo da página | `textos.js` | O idioma escolhido | Toda a tela |
 
 ## O que sai do aparelho
 
-Nada. O servidor recebe só os pedidos dos arquivos do jogo. O que se digita na cidade é visto só ali. O botão "Conectar dois
-aparelhos" aparece só onde há um canal entre as páginas; no endereço do jogo, ele fica escondido.
+No endereço do jogo, nada. O servidor recebe só os pedidos dos arquivos do jogo. O que se digita na cidade é visto só ali. O jogo também
+sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no endereço do jogo isso não existe, e a
+parte "Conectar dois aparelhos" fica escondida.
+
+## A bancada de testes
+
+Com `#lab` no fim do endereço aparecem a bancada (avançar o tempo, ganhar pontos, mudar a hora e o clima) e a troca de personagem pela
+galeria. Sem isso, nenhuma das duas existe para quem joga, porque elas mexem no jogo salvo.

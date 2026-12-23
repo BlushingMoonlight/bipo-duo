@@ -11,18 +11,17 @@ export async function ligar() {
   });
   return {url: `http://127.0.0.1:${porta}`, filho, parar: () => new Promise(ok => { filho.on('exit', ok); filho.kill('SIGTERM'); })};
 }
-export async function navegador() {
+export async function navegador(tresD) {
   const {chromium} = await import('playwright');
-  return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: ['--disable-gpu', '--disable-3d-apis']});
+  return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']});
 }
-export async function abrir(nav, url, {lingua = 'pt', antes} = {}) {
+export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false} = {}) {
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}, locale: 'pt-BR'}), pg = await ctx.newPage(), erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  pg.on('console', m => { if (m.type() === 'error' && !/WebGL/i.test(m.text())) erros.push(m.text()); });
+  pg.on('console', m => { if (m.type() === 'error' && (tresD || !/WebGL/i.test(m.text()))) erros.push(m.text()); });
   pg.on('request', r => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) erros.push(`pediu algo de fora: ${r.url()}`); });
-  if (antes) await pg.addInitScript(antes);
-  await pg.goto(`${url}/#lab`);
-  await pg.waitForFunction(() => window.__duo);
+  await pg.goto(url + (lab ? '/#lab' : '/'));
+  await pg.waitForFunction(l => (l ? window.__duo : document.querySelector('#cast button')), lab);
   await pg.evaluate(l => BipoLang.set(l), lingua);
   // Um adulto pronto, às 14 h, sem chuva: o ponto de partida de quase todo caso.
   const jogo = (f, a) => pg.evaluate(`(()=>{const D=__duo,P=D.PZ,T=P.T,S=D.S;return (${f})({D,P,T,S},${JSON.stringify(a ?? null)})})()`);

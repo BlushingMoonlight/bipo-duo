@@ -30,8 +30,8 @@ Decisões do Jean, de dezembro de 2026, reunidas aqui:
 
 ## DEC-002 — Obra original
 
-23/12/2026. Ordem do Jean: nada de clone. Todo nome, desenho, som, tela e texto é próprio. Nenhum documento, comentário ou teste
-daqui cita marca de terceiro; o `scripts/verificar.mjs` confere. O nome Bipo Duo é provisório; trocar o nome do repositório
+23/12/2026. Ordem do Jean: nada de clone. Nome, desenho, som e texto são feitos para este jogo; o gênero, o dos bichinhos
+virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele. O nome Bipo Duo é provisório; trocar o nome do repositório
 não quebra os endereços antigos, porque o GitHub redireciona.
 
 ## DEC-001 — Um repositório só, com o jogo e o servidor

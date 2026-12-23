@@ -1,4 +1,4 @@
-/* Parque de jogos: os seis jogos clássicos do aparelho, com as mesmas regras e a mesma tabela de pontos, na arte da cidade. */
+/* Parque de jogos: os seis jogos do aparelho, com os mesmos pontos, na arte da cidade. */
 window.JogosMod=function(X,C){
 "use strict";
 const{api,S,Z,R,g,h,F,rnd,one,clamp,VW,VH,D,open,shut,toast,sprite,colOf,iconC,icon,PCOL,big,diary}=X,K=api.cuida,tr=s=>X.tr(s);

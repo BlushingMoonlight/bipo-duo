@@ -38,8 +38,9 @@ const servidor = http.createServer((pedido, resposta) => {
   if (!a) return simples(404, 'Não encontrado');
   // O navegador sempre pergunta se mudou: a versão nova chega na próxima abertura, sem trocar o nome dos arquivos.
   const cab = {'Content-Type': a.tipo, ETag: a.etag, 'Cache-Control': nome.startsWith('/fontes/') || nome.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache', Vary: 'Accept-Encoding'};
-  if (pedido.headers['if-none-match'] === a.etag) return fim(304, cab);
-  const aceita = pedido.headers['accept-encoding'] ?? '', cod = a.br && /\bbr\b/.test(aceita) ? 'br' : a.gzip && /\bgzip\b/.test(aceita) ? 'gzip' : null;
+  if ((pedido.headers['if-none-match'] ?? '').split(',').some(e => e.trim().replace(/^W\//, '') === a.etag)) return fim(304, cab);
+  const aceita = (pedido.headers['accept-encoding'] ?? '').split(',').map(p => p.trim()).filter(p => !/;\s*q=0(\.0*)?$/.test(p)).map(p => p.split(';')[0]);
+  const cod = a.br && aceita.includes('br') ? 'br' : a.gzip && aceita.includes('gzip') ? 'gzip' : null;
   const corpo = cod ? a[cod] : a.corpo;
   if (cod) cab['Content-Encoding'] = cod;
   fim(200, {...cab, 'Content-Length': corpo.length}, corpo);

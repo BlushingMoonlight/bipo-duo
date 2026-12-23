@@ -23,10 +23,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: chromium-playwright-1.63.0
+          key: chromium-${{ hashFiles('package-lock.json') }}
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: node testes/jogo.mjs
@@ -34,5 +34,5 @@ jobs:
         run: |
           docker build -t bipo-duo .
           docker run -d --name jogo --memory 256m --cpus 0.5 -p 3000:3000 bipo-duo
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3000/saude && exit 0; sleep 1; done
+          for i in $(seq 1 45); do [ "$(docker inspect -f '{{.State.Health.Status}}' jogo)" = healthy ] && curl -fsS http://127.0.0.1:3000/saude && exit 0; sleep 1; done
           docker logs jogo; exit 1

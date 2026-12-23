@@ -1,5 +1,6 @@
-// A conferência leve, em todo PR: a sintaxe, os textos e as traduções, os arquivos da página, nada de fora, nenhuma
-// marca de terceiro e nenhum segredo. Uso: node scripts/verificar.mjs (precisa do acorn: npm ci)
+// A conferência leve, em todo PR: a sintaxe, os textos da cidade e da página com tradução, os arquivos da página, nenhum
+// endereço de fora, os nomes de marca da lista e os formatos conhecidos de segredo, contato e endereço de servidor. O que não tem
+// formato conhecido continua com o revisor. Uso: node scripts/verificar.mjs (precisa do acorn: npm ci)
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -9,16 +10,21 @@ import {montar} from './textos.mjs';
 const RAIZ = path.resolve(import.meta.dirname, '..'), JOGO = path.join(RAIZ, 'jogo'), erros = [];
 const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 
-// 1. A página: todo script existe, nada vem de fora e todo arquivo .js está na página.
+// 1. A página: todo arquivo pedido existe, nada vem de fora, nada em linha (a política de segurança bloquearia) e todo .js está nela.
 const pagina = ler('jogo/index.html'), scripts = [...pagina.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-for (const s of scripts) if (!fs.existsSync(path.join(JOGO, s))) erros.push(`a página pede ${s}, que não existe`);
-if (/(?:src|href)="(?:https?:)?\/\//.test(pagina) || /<script(?![^>]*\bsrc=)/.test(pagina)) erros.push('a página carrega algo de fora ou tem script solto');
+for (const [, s] of pagina.matchAll(/\b(?:src|href)=["']?([^"'\s>]+)/g)) if (!/^(data:|#)/.test(s) && !fs.existsSync(path.join(JOGO, s))) erros.push(`a página pede ${s}, que não existe aqui`);
+if (/<script(?![^>]*\bsrc=)/.test(pagina) || /<[^>]*\son[a-z]+=/.test(pagina)) erros.push('a página tem script em linha');
+for (const f of fs.readdirSync(JOGO, {recursive: true}).filter(f => /\.(html|css|js)$/.test(f) && !f.startsWith('vendor'))) {
+  for (const [u] of ler(`jogo/${f}`).matchAll(/(?:https?:)?\/\/[a-z0-9-]+\.[a-z][^\s"'`)]*/gi)) if (!u.includes('www.w3.org')) erros.push(`jogo/${f}: endereço de fora: ${u}`);
+}
 const js = fs.readdirSync(JOGO).filter(f => f.endsWith('.js'));
 for (const f of js) if (!scripts.includes(f)) erros.push(`jogo/${f} não está na página`);
 
 // 2. Os textos: o textos.js em dia e todo texto que aparece na cidade com tradução.
-const {pt, erros: dosTextos, js: montado} = montar();
+const {pt, erros: dosTextos, js: montado} = montar(), juntos = new Set(pt);
 erros.push(...dosTextos);
+const principal = pagina.slice(pagina.indexOf('<main')).replace(/<(style|script|svg)[\s\S]*?<\/\1>/g, '').replace(/<details id="bench"[\s\S]*?<\/details>/, '');
+for (const [, bruto] of principal.matchAll(/>([^<]*)</g)) { const s = bruto.trim().replace(/\s+/g, ' '); if (/[a-zà-ú]{3}/.test(s) && !juntos.has(s) && s !== 'Bipo Duo') erros.push(`jogo/index.html: falta no idiomas/pt.json: "${s}"`); }
 if (ler('jogo/textos.js') !== montado) erros.push('jogo/textos.js está velho: rode node scripts/textos.mjs');
 const tem = new Set(pt), SO_CODIGO = new Set(['melhor amig', 'a corrida', 'a estátua', 'Já ganhou o máximo de pontos hoje.', 'Téo: ']);
 const letra = s => s.length > 1 && /[a-zà-úA-ZÀ-Ú]{2}/.test(s) && (/[A-ZÀ-Ú]/.test(s[0]) || / /.test(s) || /[à-úç]/.test(s)) &&
@@ -33,14 +39,15 @@ for (const f of js) {
 }
 
 // 3. O repositório é público: nenhuma marca de terceiro (docs/decisoes.md, DEC-002) e nenhum segredo.
-const MARCAS = ['dGFtYWdvdGNoaQ==', 'YmFuZGFp', 'ZGlnaW1vbg==', 'cG9rZW1vbg==', 'cG9rw6ltb24=', 'bmludGVuZG8=', 'aGFiYm8='].map(b => Buffer.from(b, 'base64').toString('utf8'));
-const SEGREDO = /-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20}|github_pat[_]|sk-[A-Za-z0-9-]{20}|postgres(?:ql)?:\/\/[^\s:]+:[^\s@<]+@|\d{1,3}(?:-\d{1,3}){3}\.sslip\.io|\b\d{1,3}(?:\.\d{1,3}){3}\.sslip\.io/;
+const MARCAS = ['dGFtYWdvdGNoaQ==', 'YmFuZGFp', 'aXBhZA==', 'aXBob25l', 'ZGlnaW1vbg==', 'cG9rZW1vbg==', 'cG9rw6ltb24=', 'bmludGVuZG8=', 'aGFiYm8='].map(b => Buffer.from(b, 'base64').toString('utf8'));
+const SEGREDO = [/-----BEGIN [A-Z ]*PRIVATE KEY/, /gh[pousr]_[A-Za-z0-9]{20}|github_pat[_]/, /\bsk-[\w-]{20}|\bAKIA[A-Z0-9]{16}|\bxox[abp]-[\w-]{10}|\bAIza[\w-]{30}|\beyJ[\w-]{10,}\.[\w-]{10,}\./,
+  /\b[a-z]+:\/\/[^\s:/]+:[^\s@<]+@/, /(?<![\w.-])(?!127\.0\.0\.1|0\.0\.0\.0)(?=[\d.-]{9})\d{1,3}(?:[.-]\d{1,3}){3}(?![\w-]|\.\d)/, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, /\(?\b\d{2}\)?\s?9\d{4}[-\s]?\d{4}\b/, /\b(?:senha|password|token|secret|api_?key)\s*[:=]\s*["']?(?=[A-Za-z]*\d)[A-Za-z0-9]{6,}/i];
 const versionados = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {cwd: RAIZ, encoding: 'utf8'}).trim().split('\n');
 for (const f of versionados) {
-  if (/\.(woff2|png)$/.test(f) || f.startsWith('jogo/vendor/') || f === 'package-lock.json' || !fs.existsSync(path.join(RAIZ, f))) continue;
+  if (/\.(woff2|png)$/.test(f) || f.startsWith('jogo/vendor/') || f.startsWith('jogo/fontes/OFL') || f === 'package-lock.json' || !fs.statSync(path.join(RAIZ, f), {throwIfNoEntry: false})?.isFile()) continue;
   const s = ler(f), m = MARCAS.find(q => s.toLowerCase().includes(q));
   if (m) erros.push(`${f}: tem o nome de uma marca de terceiro`);
-  if (SEGREDO.test(s)) erros.push(`${f}: parece ter um segredo ou um endereço de servidor`);
+  for (const r of SEGREDO) { const a = s.match(r); if (a) erros.push(`${f}: parece ter segredo, contato ou endereço de servidor: ${a[0].slice(0, 12)}…`); }
 }
 if (erros.length) { console.error(`${erros.length} problema(s):\n- ${erros.join('\n- ')}`); process.exit(1); }
 console.log(`Tudo certo: ${js.length} arquivos do jogo, ${pt.length} textos em 8 idiomas, ${versionados.length} arquivos no repositório.`);

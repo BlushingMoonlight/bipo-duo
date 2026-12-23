@@ -17,16 +17,28 @@ const casos = {
     await j.pg.waitForFunction(() => window.__duo?.S.pts >= 3000);
     return j;
   },
+  async 'quem joga não vê a bancada'({abre}) {
+    const j = await abre({lab: false});
+    assert.deepEqual(await j.pg.evaluate(() => [typeof window.__duo, document.querySelector('#bench').hidden, [...document.querySelectorAll('#cast button')].every(b => b.disabled)]), ['undefined', true, true]);
+    return j;
+  },
+  async 'o aparelho 3D abre'({abre3D}) {
+    const j = await abre3D();
+    await j.pg.waitForFunction(() => window.__duo.D3 && document.querySelector('#stage canvas'), null, {timeout: 20000});
+    await j.foto('aparelho-3d');
+    return j;
+  },
   async 'os 8 idiomas'({abre}) {
     const j = await abre();
     await j.cidade();
     for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) {
       await j.pg.evaluate(q => { BipoLang.set(q); window.__miss = new Set(); }, l);
-      await j.jogo(({P, T}) => { T.shut(); P.mainMenu(); });
-      await j.pg.waitForTimeout(150);
-      await j.jogo(({P, T}) => { T.shut(); P.JOG.menu(); });
-      await j.pg.waitForTimeout(150);
-      const [lang, falta] = await j.pg.evaluate(l => [document.documentElement.lang, [...__miss].filter(s => /[à-ú]/.test(s) && !BipoDict[l]?.some(v => v.startsWith(s.slice(0, 12))))], l);
+      // As telas com mais texto da cidade: cada uma é desenhada e todo texto que passou sem tradução aparece aqui.
+      for (const tela of ['P.mainMenu()', 'P.JOG.menu()', 'P.CUI.menu()', 'P.CUI.brincar()', 'P.LAR.passos()', 'M.album()', 'M.clothes()', 'M.furni()', 'M.kitchen()', 'T.map()', 'T.A.loja()', 'T.A.agencia()', 'P.MONTE.cafe()', 'P.VIDA.casamenteira()']) {
+        await j.pg.evaluate(`(()=>{const P=__duo.PZ,T=P.T,M=P.MAIS;T.scene=null;T.shut();${tela}})()`);
+        await j.pg.waitForTimeout(60);
+      }
+      const [lang, falta] = await j.pg.evaluate(l => [document.documentElement.lang, [...__miss].filter(s => /[a-zà-ú]{3}/.test(s) && !__duo.PZ.T.RES.some(r => r.n === s) && !BipoDict[l]?.some(v => v.toLowerCase().includes(s.toLowerCase().slice(0, 14))))], l);
       assert.equal(lang, l === 'pt' ? 'pt-BR' : l);
       assert.deepEqual(falta, [], `sem tradução em ${l}`);
       await j.foto(`idioma-${l}`);
@@ -110,17 +122,17 @@ const casos = {
   },
 };
 
-const so = process.env.SO, s = await ligar(), nav = await navegador();
+const so = process.env.SO, s = await ligar(), nav = await navegador(), nav3 = await navegador(true);
 let ruins = 0;
 for (const [nome, caso] of Object.entries(casos)) {
   if (so && !nome.includes(so)) continue;
   const t = Date.now(); let j;
   try {
-    await caso({abre: async op => (j = await abrir(nav, s.url, op))});
+    await caso({abre: async op => (j = await abrir(nav, s.url, op)), abre3D: async () => (j = await abrir(nav3, s.url, {tresD: true}))});
     assert.deepEqual(j.erros, [], 'erros na página');
     console.log(`ok   ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
   } catch (e) { ruins++; console.error(`RUIM ${nome}: ${e.message}`, j?.erros); await j?.foto('erro').catch(() => {}); }
   await j?.fechar();
 }
-await nav.close(); await s.parar();
+await nav.close(); await nav3.close(); await s.parar();
 process.exit(ruins ? 1 : 0);
