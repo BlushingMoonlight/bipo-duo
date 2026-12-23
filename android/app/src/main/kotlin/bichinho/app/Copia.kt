@@ -43,14 +43,14 @@ class Copia(contexto: Context) {
         /** Só as chaves do jogo, só texto, e só se houver mesmo um jogo salvo dentro. */
         fun limpar(dados: JSONObject): JSONObject? {
             val r = JSONObject()
-            for (k in dados.keys()) (dados.opt(k) as? String)?.let { if (k.startsWith("bipo")) r.put(k, it) }
-            return r.takeIf { o -> o.keys().asSequence().any { it.startsWith("bipo-duo-v") } && o.toString().length < LIMITE }
+            for (k in dados.keys()) (dados.opt(k) as? String)?.let { if (k.startsWith("mopalu")) r.put(k, it) }
+            return r.takeIf { o -> o.keys().asSequence().any { it.startsWith("mopalu-v") } && o.toString().length < LIMITE }
         }
 
-        /** Roda antes do jogo abrir. A marca "bipo-aparelho" some junto com o armazenamento: se ela está lá, nada se perdeu. */
+        /** Roda antes do jogo abrir. A marca "mopalu-aparelho" some junto com o armazenamento: se ela está lá, nada se perdeu. */
         fun repor(dados: JSONObject): String {
             val json = dados.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-            return "try{if(!localStorage.getItem('bipo-aparelho')&&!Object.keys(localStorage).some(k=>k.startsWith('bipo-duo-v')))" +
+            return "try{if(!localStorage.getItem('mopalu-aparelho')&&!Object.keys(localStorage).some(k=>k.startsWith('mopalu-v')))" +
                 "{const d=$json;for(const k in d)localStorage.setItem(k,d[k])}}catch{}"
         }
     }

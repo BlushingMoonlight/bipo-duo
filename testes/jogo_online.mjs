@@ -69,8 +69,8 @@ await caso('opinião e página de privacidade nos 8 idiomas', async () => {
 await caso('o endereço de dentro do aplicativo fala com o servidor', async () => {
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}}), pg = await ctx.newPage(), raiz = path.join(import.meta.dirname, '../jogo'), tipo = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2'};
   await ctx.route('https://appassets.androidplatform.net/jogo/**', r => { const f = path.join(raiz, new URL(r.request().url()).pathname.slice(6)); return r.fulfill({body: fs.readFileSync(f), contentType: tipo[path.extname(f)] ?? 'text/plain'}); });
-  await pg.addInitScript(u => { window.BIPO_SERVIDOR = u; }, s.url); await pg.goto('https://appassets.androidplatform.net/jogo/index.html#lab'); await pg.waitForFunction(() => window.__duo); const j = {pg};
-  await pg.evaluate(() => { BipoLang.set('pt'); [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Astro').click(); __duo.S.P.name = 'APP'; __duo.S.pz && (__duo.S.pz.net = 1); }); await pg.click('#out'); await pg.evaluate(() => { __duo.PZ.T.shut(); __duo.S.pz.net = 1; }); await ate(j, '()=>{__duo.PZ.REDE.liga();return __duo.PZ.REDE.on()}');
+  await pg.addInitScript(u => { window.MOPALU_SERVIDOR = u; }, s.url); await pg.goto('https://appassets.androidplatform.net/jogo/index.html#lab'); await pg.waitForFunction(() => window.__duo); const j = {pg};
+  await pg.evaluate(() => { MopaluLang.set('pt'); [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Astro').click(); __duo.S.P.name = 'APP'; __duo.S.pz && (__duo.S.pz.net = 1); }); await pg.click('#out'); await pg.evaluate(() => { __duo.PZ.T.shut(); __duo.S.pz.net = 1; }); await ate(j, '()=>{__duo.PZ.REDE.liga();return __duo.PZ.REDE.on()}');
   await ate(B, '()=>[...__duo.PZ.REDE._.gente.values()].some(p=>p.eu.n==="APP")'); await ctx.close();
 });
 for (const j of [A, B]) if (j && j.erros.filter(e => !/WebSocket|ERR_INTERNET|Failed to load/.test(e)).length) { console.error('erros na página:', j.erros); process.exitCode = 1; }

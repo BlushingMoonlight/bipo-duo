@@ -1,9 +1,15 @@
 # Decisões
 
-Toda decisão local do Bipo Duo, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
+Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-015**.
+Próximo número livre: **DEC-016**.
+
+## DEC-015 — O nome é Mopalu
+
+23/12/2026. Escolha do Jean. O nome provisório de antes lembrava uma doença em vários idiomas e já existia em outro aplicativo. A triagem nas
+lojas e na web não achou nada igual; a busca em base de marcas fica com o Jean, antes de divulgar. Vale para o jogo, o aplicativo (id
+`io.github.blushingmoonlight.mopalu`), o repositório e o Dokploy.
 
 ## DEC-014 — O jogo salvo tem uma cópia no aplicativo
 
@@ -84,8 +90,7 @@ Decisões do Jean, de dezembro de 2026, reunidas aqui:
 ## DEC-002 — Obra original
 
 23/12/2026. Ordem do Jean: nada de clone. Nome, desenho, som e texto são feitos para este jogo; o gênero, o dos bichinhos
-virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele. O nome Bipo Duo é provisório; trocar o nome do repositório
-não quebra os endereços antigos, porque o GitHub redireciona.
+virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele.
 
 ## DEC-001 — Um repositório só, com o jogo e o servidor
 

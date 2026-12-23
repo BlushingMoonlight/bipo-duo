@@ -3,5 +3,5 @@ dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "bipo-duo"
+rootProject.name = "mopalu"
 include(":app")

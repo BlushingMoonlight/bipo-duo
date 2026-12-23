@@ -1,4 +1,4 @@
-# CLAUDE.md — bipo-duo
+# CLAUDE.md — mopalu
 
 <!-- bloco-saas-standards v16 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
 Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
@@ -18,7 +18,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 
 ## Específico deste projeto
 
-O Bipo Duo é um bichinho virtual com uma cidade para passear. Um repositório só, com o jogo e o servidor dele (DEC-001).
+O Mopalu é um bichinho virtual com uma cidade para passear. Um repositório só, com o jogo e o servidor dele (DEC-001).
 
 - **Público:** nada de nome, telefone, e-mail, token, senha, chave nem endereço de servidor. Exemplo é inventado.
 - **Obra original (DEC-002):** nenhum nome, desenho, som, tela ou texto de marca de terceiro, nem para comparar. O

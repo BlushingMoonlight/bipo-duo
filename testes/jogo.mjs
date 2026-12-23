@@ -7,7 +7,7 @@ import {abrir, ligar, navegador} from './apoio.mjs';
 const casos = {
   async 'abre limpo e guarda no aparelho'({abre}) {
     const j = await abre();
-    assert.equal(await j.pg.title(), 'Bipo Duo, bichinho que conecta');
+    assert.equal(await j.pg.title(), 'Mopalu, bichinho que conecta');
     assert.equal(await j.pg.locator('#par').isVisible(), false, 'a conexão entre aparelhos só aparece quando existe');
     await j.cidade();
     await j.jogo(({T}) => { for (let i = 0; i < 100; i++) T.tick(.05); });
@@ -32,13 +32,13 @@ const casos = {
     const j = await abre();
     await j.cidade();
     for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) {
-      await j.pg.evaluate(q => { BipoLang.set(q); window.__miss = new Set(); }, l);
+      await j.pg.evaluate(q => { MopaluLang.set(q); window.__miss = new Set(); }, l);
       // As telas com mais texto da cidade: cada uma é desenhada e todo texto que passou sem tradução aparece aqui.
       for (const tela of ['P.mainMenu()', 'P.JOG.menu()', 'P.CUI.menu()', 'P.CUI.brincar()', 'P.LAR.passos()', 'M.album()', 'M.clothes()', 'M.furni()', 'M.kitchen()', 'T.map()', 'T.A.loja()', 'T.A.agencia()', 'P.MONTE.cafe()', 'P.VIDA.casamenteira()']) {
         await j.pg.evaluate(`(()=>{const P=__duo.PZ,T=P.T,M=P.MAIS;T.scene=null;T.shut();${tela}})()`);
         await j.pg.waitForTimeout(60);
       }
-      const [lang, falta] = await j.pg.evaluate(l => [document.documentElement.lang, [...__miss].filter(s => /[a-zà-ú]{3}/.test(s) && !__duo.PZ.T.RES.some(r => r.n === s) && !BipoDict[l]?.some(v => v.toLowerCase().includes(s.toLowerCase().slice(0, 14))))], l);
+      const [lang, falta] = await j.pg.evaluate(l => [document.documentElement.lang, [...__miss].filter(s => /[a-zà-ú]{3}/.test(s) && !__duo.PZ.T.RES.some(r => r.n === s) && !MopaluDict[l]?.some(v => v.toLowerCase().includes(s.toLowerCase().slice(0, 14))))], l);
       assert.equal(lang, l === 'pt' ? 'pt-BR' : l);
       assert.deepEqual(falta, [], `sem tradução em ${l}`);
       await j.foto(`idioma-${l}`);
@@ -104,19 +104,19 @@ const casos = {
   },
   async 'a ponte com o aplicativo de Android'({abre}) {
     const j = await abre();
-    assert.equal(await j.pg.evaluate(() => typeof window.BipoAparelho + document.querySelector('#avisos').hidden + localStorage.getItem('bipo-aparelho')), 'undefinedtruenull', 'fora do aplicativo não muda nada');
+    assert.equal(await j.pg.evaluate(() => typeof window.MopaluAparelho + document.querySelector('#avisos').hidden + localStorage.getItem('mopalu-aparelho')), 'undefinedtruenull', 'fora do aplicativo não muda nada');
     // Um aplicativo de mentira, que anota os recados do jogo.
-    await j.pg.addInitScript(() => { window.__rec = []; window.BipoAndroid = {postMessage: m => __rec.push(JSON.parse(m))}; });
+    await j.pg.addInitScript(() => { window.__rec = []; window.MopaluAndroid = {postMessage: m => __rec.push(JSON.parse(m))}; });
     await j.pg.reload();
     await j.pg.waitForFunction(() => window.__duo && __rec.some(r => r.t === 'oi'));
-    await j.pg.evaluate(() => { BipoAndroid.onmessage({data: '{"avisos":true,"perguntou":false}'}); });
+    await j.pg.evaluate(() => { MopaluAndroid.onmessage({data: '{"avisos":true,"perguntou":false}'}); });
     await j.pg.evaluate(() => [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Nino').click());
     await j.pg.waitForFunction(() => __rec.some(r => r.t === 'perguntar'), null, {timeout: 8000});
     // Meio-dia no jogo e no celular: a previsão não mexe no jogo e respeita o limite, a distância e o silêncio.
     for (const hora of [12, 21, 23]) {
       const r = await j.jogo(({S}, hora) => {
         const d = new Date(); d.setHours(hora, 0, 0, 0); const agora = Date.now, pausa = S.t, ms = S.ms; Date.now = () => +d;
-        S.t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), hora); S.ms = 0; const antes = JSON.stringify(S), l = BipoAparelho.preve(), igual = antes === JSON.stringify(S);
+        S.t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), hora); S.ms = 0; const antes = JSON.stringify(S), l = MopaluAparelho.preve(), igual = antes === JSON.stringify(S);
         Date.now = agora; S.t = pausa; S.ms = ms; return {igual, agora: +d, l: l.map(a => ({...a, h: new Date(a.em).getHours()}))};
       }, hora);
       assert.ok(r.igual, 'a previsão mexeu no jogo'); assert.ok(r.l.length > 0 && r.l.length <= 3, `${hora}h: ${r.l.length} avisos`);
@@ -124,14 +124,14 @@ const casos = {
       if (hora === 12) assert.ok(r.l.some(a => /^Está (com fome|triste)/.test(a.texto)));
     }
     // O Voltar: fecha o que está aberto e só avisa da saída quando não há mais nada.
-    const voltar = () => j.pg.evaluate(() => BipoAparelho.voltar()), SAIR = 'Aperte voltar de novo para sair.';
+    const voltar = () => j.pg.evaluate(() => MopaluAparelho.voltar()), SAIR = 'Aperte voltar de novo para sair.';
     await j.jogo(({D}) => { D.clearQ(); D.go('main'); }); assert.equal(await voltar(), SAIR);
     await j.jogo(({D}) => D.openIcon(8)); assert.equal(await voltar(), ''); assert.equal(await j.jogo(({D}) => D.ui.mode), 'main');
     await j.cidade(); assert.equal(await voltar(), SAIR);
     await j.jogo(({P}) => P.mainMenu()); assert.equal(await voltar(), ''); assert.equal(await j.jogo(({P}) => P.busy()), false);
     await j.pg.evaluate(() => { __rec.length = 0; dispatchEvent(new Event('pagehide')); });
     const recados = await j.pg.evaluate(() => __rec);
-    assert.ok(Object.keys(recados.find(r => r.t === 'copia').d).includes('bipo-duo-v1-1')); assert.ok(recados.some(r => r.t === 'avisos'));
+    assert.ok(Object.keys(recados.find(r => r.t === 'copia').d).includes('mopalu-v1-1')); assert.ok(recados.some(r => r.t === 'avisos'));
     return j;
   },
   async 'jogo salvo antigo e campo que falta'({abre}) {

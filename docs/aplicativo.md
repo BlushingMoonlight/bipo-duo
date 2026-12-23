@@ -34,17 +34,17 @@ A versão de teste tem outro id (termina em `.teste`) e convive com a final no m
 A chave **nunca** entra no repositório. Quem perder a chave não consegue mais atualizar o aplicativo instalado: guarde uma cópia fora
 do computador. O Gradle procura, nesta ordem:
 
-1. as variáveis de ambiente `BIPO_KEYSTORE` (o caminho do arquivo), `BIPO_KEYSTORE_SENHA`, `BIPO_ALIAS` e, se for outra,
-   `BIPO_CHAVE_SENHA`;
+1. as variáveis de ambiente `MOPALU_KEYSTORE` (o caminho do arquivo), `MOPALU_KEYSTORE_SENHA`, `MOPALU_ALIAS` e, se for outra,
+   `MOPALU_CHAVE_SENHA`;
 2. o arquivo `android/assinatura.properties`, que o git ignora, com `keystore`, `keystore_senha`, `alias` e `chave_senha`.
 
-No GitHub, a versão assinada sai em Actions › Aplicativo de Android › Run workflow, com os segredos `BIPO_KEYSTORE_BASE64` (o arquivo da
-chave em base64), `BIPO_KEYSTORE_SENHA` e `BIPO_ALIAS`. O resultado fica 14 dias em Artifacts.
+No GitHub, a versão assinada sai em Actions › Aplicativo de Android › Run workflow, com os segredos `MOPALU_KEYSTORE_BASE64` (o arquivo da
+chave em base64), `MOPALU_KEYSTORE_SENHA` e `MOPALU_ALIAS`. O resultado fica 14 dias em Artifacts.
 
 ## O endereço do servidor
 
 O online precisa saber onde está o servidor. O endereço não entra no repositório: vai na linha `servidor` do `android/assinatura.properties`
-ou na variável `BIPO_SERVIDOR` (no GitHub, o segredo de mesmo nome), com `https://` e sem barra no fim. Sem ele, o Menu não mostra o Online e o
+ou na variável `MOPALU_SERVIDOR` (no GitHub, o segredo de mesmo nome), com `https://` e sem barra no fim. Sem ele, o Menu não mostra o Online e o
 resto funciona igual. O aplicativo só fala com esse endereço.
 
 ## Instalar no celular

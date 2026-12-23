@@ -40,23 +40,23 @@ jobs:
       - name: Versão final
         if: github.event_name == 'workflow_dispatch'
         env:
-          ARQUIVO: ${{ secrets.BIPO_KEYSTORE_BASE64 }}
-          BIPO_KEYSTORE_SENHA: ${{ secrets.BIPO_KEYSTORE_SENHA }}
-          BIPO_ALIAS: ${{ secrets.BIPO_ALIAS }}
-          BIPO_SERVIDOR: ${{ secrets.BIPO_SERVIDOR }}
+          ARQUIVO: ${{ secrets.MOPALU_KEYSTORE_BASE64 }}
+          MOPALU_KEYSTORE_SENHA: ${{ secrets.MOPALU_KEYSTORE_SENHA }}
+          MOPALU_ALIAS: ${{ secrets.MOPALU_ALIAS }}
+          MOPALU_SERVIDOR: ${{ secrets.MOPALU_SERVIDOR }}
         run: |
           if [ -n "$ARQUIVO" ]; then
-            printf '%s' "$ARQUIVO" | base64 -d > "$RUNNER_TEMP/bipo.p12"
-            export BIPO_KEYSTORE="$RUNNER_TEMP/bipo.p12"
+            printf '%s' "$ARQUIVO" | base64 -d > "$RUNNER_TEMP/mopalu.p12"
+            export MOPALU_KEYSTORE="$RUNNER_TEMP/mopalu.p12"
           else
             echo "::warning::Sem os segredos da assinatura: o arquivo sai sem assinatura e não instala no celular."
           fi
           ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease --no-configuration-cache
-          rm -f "$RUNNER_TEMP/bipo.p12"
+          rm -f "$RUNNER_TEMP/mopalu.p12"
       - uses: actions/upload-artifact@v5
         if: github.event_name == 'workflow_dispatch'
         with:
-          name: bipo-duo
+          name: mopalu
           retention-days: 14
           path: |
             android/app/build/outputs/apk/release/*.apk

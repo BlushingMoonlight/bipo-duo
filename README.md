@@ -1,6 +1,6 @@
-# bipo-duo
+# mopalu
 
-O Bipo Duo: um bichinho virtual em pixel art que mora num aparelho 3D e sai para passear numa cidade com praça, praia e
+O Mopalu: um bichinho virtual em pixel art que mora num aparelho 3D e sai para passear numa cidade com praça, praia e
 montanha. Roda no navegador, no celular e no tablet, em 8 idiomas, e também como aplicativo de Android. Aqui moram o jogo, o servidor
 que o entrega e o aplicativo.
 

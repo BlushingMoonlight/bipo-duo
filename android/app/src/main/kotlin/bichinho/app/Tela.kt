@@ -106,11 +106,11 @@ class Tela : ComponentActivity() {
         w.webViewClient = Cliente()
         // Numa WebView antiga demais para isto, o jogo abre do mesmo jeito, só sem a cópia e sem os avisos.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            if (SERVIDOR.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(w, "window.BIPO_SERVIDOR=${JSONObject.quote(SERVIDOR)}", setOf(ORIGEM))
+            if (SERVIDOR.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(w, "window.MOPALU_SERVIDOR=${JSONObject.quote(SERVIDOR)}", setOf(ORIGEM))
             copia.ler()?.let { WebViewCompat.addDocumentStartJavaScript(w, Copia.repor(it), setOf(ORIGEM)) }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(w, "BipoAndroid", setOf(ORIGEM)) { _, m, _, principal, resposta ->
+            WebViewCompat.addWebMessageListener(w, "MopaluAndroid", setOf(ORIGEM)) { _, m, _, principal, resposta ->
                 if (principal) { jogo = resposta; receber(m.data) }
             }
         }
@@ -180,7 +180,7 @@ class Tela : ComponentActivity() {
     /** O jogo decide o que o Voltar fecha. Devolve o texto do aviso quando não há mais nada para fechar. */
     private fun voltar() {
         val w = web ?: return sair()
-        w.evaluateJavascript("window.BipoAparelho?.voltar()") { r ->
+        w.evaluateJavascript("window.MopaluAparelho?.voltar()") { r ->
             val texto = try { JSONTokener(r ?: "null").nextValue() as? String } catch (e: JSONException) { null }
             if (texto == "") return@evaluateJavascript
             val agora = SystemClock.elapsedRealtime()

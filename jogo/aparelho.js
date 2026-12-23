@@ -1,12 +1,12 @@
-/* A ponte com o aplicativo de Android. Fora dele o BipoAndroid não existe e nada daqui roda. O que o aplicativo faz do outro lado
+/* A ponte com o aplicativo de Android. Fora dele o MopaluAndroid não existe e nada daqui roda. O que o aplicativo faz do outro lado
    está em android/ e em docs/aplicativo.md: guardar uma cópia do jogo salvo, agendar os avisos e tratar o botão Voltar. */
 (()=>{"use strict";
-const N=window.BipoAndroid;if(!N)return;
-const $=i=>document.getElementById(i),TR=s=>window.BipoTr?window.BipoTr(s):s,manda=o=>N.postMessage(JSON.stringify(o)),MIN=6e4;
+const N=window.MopaluAndroid;if(!N)return;
+const $=i=>document.getElementById(i),TR=s=>window.MopaluTr?window.MopaluTr(s):s,manda=o=>N.postMessage(JSON.stringify(o)),MIN=6e4;
 let J=null,cel={avisos:false,perguntou:true},copiado="";
 /* a marca diz que o armazenamento da página não foi perdido: com ela presente, o aplicativo nunca repõe a cópia por cima */
-try{localStorage.setItem("bipo-aparelho","1")}catch{}
-function copia(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("bipo"))d[k]=localStorage.getItem(k)}}catch{return}
+try{localStorage.setItem("mopalu-aparelho","1")}catch{}
+function copia(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mopalu"))d[k]=localStorage.getItem(k)}}catch{return}
  const s=JSON.stringify(d);if(s!==copiado){copiado=s;manda({t:"copia",d})}}
 /* ---------- avisos ---------- */
 const FRASE={doente:"Está doente. Dê remédio.",bebe:"O bebê adoeceu. Dê remédio.",fome:"Está com fome.",triste:"Está triste. Dê um lanche ou jogue.",sono:"Está com sono. Apague a luz.",aceso:"Dormiu com a luz acesa. Apague na lua.",cresceu:"Cresceu! Venha ver como ficou."},PRIO=Object.keys(FRASE);
@@ -35,7 +35,7 @@ function voltar(){const u=J.ui(),m=u.mode,sair=TR("Aperte voltar de novo para sa
  if(m==="code")return J.casa(),"";
  if(J.cena()||m!=="main"||u.ic)return J.press(m==="clock"&&!J.cena()?"B":"C"),"";
  return sair}
-window.BipoAparelho={preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
+window.MopaluAparelho={preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
 liga(api){J=api;N.onmessage=e=>{cel=JSON.parse(e.data);mostra();if(cel.avisos)planeja()};$("avisos").hidden=false;$("avb").onclick=this.trocaAvisos;mostra();manda({t:"oi"});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)guarda()});addEventListener("pagehide",guarda);
  setInterval(()=>{if(!document.hidden)guarda()},MIN);setInterval(()=>{mostra();pergunta()},2500);setTimeout(copia,3000)}}})();

@@ -3,7 +3,7 @@ import javax.inject.Inject
 
 plugins { id("com.android.application") }
 
-fun ajuste(nome: String) = providers.gradleProperty("bipo.$nome").get()
+fun ajuste(nome: String) = providers.gradleProperty("mopalu.$nome").get()
 
 // A assinatura vem do ambiente (GitHub Actions) ou do android/assinatura.properties, que o git ignora. Sem nenhum dos dois, a
 // versão final sai sem assinatura.
@@ -11,7 +11,7 @@ val assinatura = Properties().apply {
     rootProject.file("assinatura.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
 }
 fun segredo(nome: String): String? =
-    providers.environmentVariable("BIPO_" + nome.uppercase()).orNull?.takeIf { it.isNotBlank() } ?: assinatura.getProperty(nome)
+    providers.environmentVariable("MOPALU_" + nome.uppercase()).orNull?.takeIf { it.isNotBlank() } ?: assinatura.getProperty(nome)
 
 // O jogo entra do jeito que está em ../jogo, copiado na montagem. O que é só da página fica de fora.
 abstract class CopiarJogo : DefaultTask() {

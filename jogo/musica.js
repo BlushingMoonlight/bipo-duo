@@ -1,5 +1,5 @@
 /* Jukebox: oito músicas originais, escritas para o jogo. Cada letra é um grau da escala; "-" sustenta e "." é pausa. */
-window.BipoMusica=function(getAC,isOn){
+window.MopaluMusica=function(getAC,isOn){
 "use strict";
 const MA=[0,2,4,5,7,9,11],ME=[0,2,3,5,7,8,10],DO=[0,2,3,5,7,9,10];
 /* nome, estilo, batidas por minuto, tônica, escala, passos por compasso, melodia A, melodia B, acordes A, acordes B, baixo, bateria (k bumbo, s caixa, h chimbal) */

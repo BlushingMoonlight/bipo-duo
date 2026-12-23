@@ -34,13 +34,13 @@ class AvisosTeste {
 
 class CopiaTeste {
     @Test fun `so guarda o que e do jogo, e so com jogo salvo dentro`() {
-        val d = JSONObject().put("bipo-duo-v1-1", "{}").put("bipo-lang", "pt").put("outro", "x").put("bipo-n", 3)
-        assertEquals(setOf("bipo-duo-v1-1", "bipo-lang"), Copia.limpar(d)?.keys()?.asSequence()?.toSet())
-        assertNull(Copia.limpar(JSONObject().put("bipo-lang", "pt")))
+        val d = JSONObject().put("mopalu-v1-1", "{}").put("mopalu-lang", "pt").put("outro", "x").put("mopalu-n", 3)
+        assertEquals(setOf("mopalu-v1-1", "mopalu-lang"), Copia.limpar(d)?.keys()?.asSequence()?.toSet())
+        assertNull(Copia.limpar(JSONObject().put("mopalu-lang", "pt")))
     }
 
     @Test fun `o texto da copia nao escapa do codigo`() {
-        val s = Copia.repor(JSONObject().put("bipo-duo-v1-1", "a\u2028b\"};alert(1)//"))
+        val s = Copia.repor(JSONObject().put("mopalu-v1-1", "a\u2028b\"};alert(1)//"))
         assertFalse(s.contains('\u2028'))
         assertTrue(s.contains("\\\"};alert(1)"))
     }

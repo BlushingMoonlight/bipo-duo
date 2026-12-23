@@ -41,7 +41,7 @@ jobs:
       - run: node testes/jogo_online.mjs
       - name: A imagem do Dokploy monta e fica saudável
         run: |
-          docker build -t bipo-duo .
-          docker run -d --name jogo --memory 256m --cpus 0.5 -p 3000:3000 bipo-duo
+          docker build -t mopalu .
+          docker run -d --name jogo --memory 256m --cpus 0.5 -p 3000:3000 mopalu
           for i in $(seq 1 45); do [ "$(docker inspect -f '{{.State.Health.Status}}' jogo)" = healthy ] && curl -fsS http://127.0.0.1:3000/saude && exit 0; sleep 1; done
           docker logs jogo; exit 1

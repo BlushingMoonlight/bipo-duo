@@ -1,4 +1,4 @@
-# Fluxo: o esqueleto do Bipo Duo
+# Fluxo: o esqueleto do Mopalu
 
 O que o jogo faz, de onde cada parte nasce e para onde vai, sem nada de visual. Mudou o comportamento, muda aqui no mesmo PR.
 

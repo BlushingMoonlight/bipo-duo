@@ -26,7 +26,7 @@ const {pt, erros: dosTextos, js: montado} = montar(), juntos = new Set(pt);
 erros.push(...dosTextos);
 for (const [arq, html] of [['index.html', pagina], ['privacidade.html', privacidade]]) {
 const principal = html.slice(html.indexOf('<main')).replace(/<(style|script|svg)[\s\S]*?<\/\1>/g, '').replace(/<details id="bench"[\s\S]*?<\/details>/, '');
-for (const [, bruto] of principal.matchAll(/>([^<]*)</g)) { const s = bruto.trim().replace(/\s+/g, ' '); if (/[a-zà-ú]{3}/.test(s) && !juntos.has(s) && s !== 'Bipo Duo') erros.push(`jogo/${arq}: falta no idiomas/pt.json: "${s}"`); }
+for (const [, bruto] of principal.matchAll(/>([^<]*)</g)) { const s = bruto.trim().replace(/\s+/g, ' '); if (/[a-zà-ú]{3}/.test(s) && !juntos.has(s) && s !== 'Mopalu') erros.push(`jogo/${arq}: falta no idiomas/pt.json: "${s}"`); }
 }
 if (ler('jogo/textos.js') !== montado) erros.push('jogo/textos.js está velho: rode node scripts/textos.mjs');
 const tem = new Set(pt), SO_CODIGO = new Set(['melhor amig', 'a corrida', 'a estátua', 'Já ganhou o máximo de pontos hoje.', 'Téo: ', 'Bearer {0}.{1}']);

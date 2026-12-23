@@ -1,4 +1,4 @@
--- O banco do Bipo Duo. Nenhum nome de pessoa, e-mail, telefone ou endereço de rede entra aqui (jogo/privacidade.html).
+-- O banco do Mopalu. Nenhum nome de pessoa, e-mail, telefone ou endereço de rede entra aqui (jogo/privacidade.html).
 CREATE TABLE conta (
   id           text PRIMARY KEY,                 -- público, sorteado
   chave        bytea NOT NULL,                   -- só o resumo (sha256) da chave que fica no aparelho

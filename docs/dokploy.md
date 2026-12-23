@@ -2,9 +2,9 @@
 
 Para o Jean, uma vez só. Depois disso, todo Merge na `main` entra no ar sozinho. O endereço gerado não vai para nenhum arquivo daqui.
 
-1. **Create Project**, com o nome `bipo-duo`.
-2. Dentro dele, **Create Service › Application**, também com o nome `bipo-duo`.
-3. Em **General › Provider**, escolha **GitHub** e preencha: Repository `bipo-duo`, Branch `main`, Build Path `/`. Confira se o
+1. **Create Project**, com o nome `mopalu`.
+2. Dentro dele, **Create Service › Application**, também com o nome `mopalu`.
+3. Em **General › Provider**, escolha **GitHub** e preencha: Repository `mopalu`, Branch `main`, Build Path `/`. Confira se o
    **Autodeploy** está ligado e toque em **Save**. Se o repositório não aparecer na lista, libere-o no aplicativo do Dokploy no
    GitHub (Settings › Applications › Configure › Repository access).
 4. Em **Build Type**, escolha **Dockerfile**, com o Docker File `Dockerfile`, e toque em **Save**.
@@ -16,7 +16,7 @@ Para o Jean, uma vez só. Depois disso, todo Merge na `main` entra no ar sozinho
    | Memory Reservation | `67108864` | 64 MB |
    | CPU Limit | `500000000` | meio processador |
 
-6. Volte ao projeto e toque em **Create Service › Database › PostgreSQL**. Nome `bipo-duo-banco`, banco `bipo`, usuário `bipo`, e a senha que o
+6. Volte ao projeto e toque em **Create Service › Database › PostgreSQL**. Nome `mopalu-banco`, banco `mopalu`, usuário `mopalu`, e a senha que o
    Dokploy sugere. Toque em **Deploy**. Não ligue porta externa (External Port): o banco fica só dentro do projeto.
 7. Na página do banco, copie a **Internal Connection URL**.
 8. No serviço do jogo, em **Environment**, escreva a linha abaixo com o endereço copiado e salve. Ela é segredo: não vai para nenhum
