@@ -1,0 +1,62 @@
+// O jogo de verdade em dois navegadores, com o servidor e um banco: um vê o outro, viram amigos, visitam, mandam carta, casam e doam a
+// casa, e o código de recuperação traz o bichinho de volta. Uso: BANCO_TESTE=postgres://... node testes/jogo_online.mjs
+import assert from 'node:assert/strict';
+import {abrir, bancoVazio, ligar, navegador} from './apoio.mjs';
+const banco = await bancoVazio(); if (!banco) { console.log('Sem BANCO_TESTE: não rodou.'); process.exit(process.env.CI ? 1 : 0); }
+const s = await ligar({DATABASE_URL: banco.url}), nav = await navegador();
+const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.error(`RUIM ${n}: ${e.message}`, A?.erros, B?.erros); await A?.foto('erro-a').catch(() => {}); await B?.foto('erro-b').catch(() => {}); } };
+const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;;) { let r; try { r = await j.pg.evaluate(`(${f})(${JSON.stringify(a ?? null)})`); } catch {} if (r) return; if (Date.now() > fim) throw new Error(`não aconteceu: ${f} ${JSON.stringify(a) ?? ''}`); await j.pg.waitForTimeout(50); } };
+// Escolhe no menu aberto, como o jogador: pelo nome da opção.
+const toca = async (j, nome) => { await ate(j, `n=>__duo.PZ.T.menu?.opts.some(o=>o[0]===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0] === n); P.key('A'); }, nome); };
+const id = j => j.pg.evaluate(() => __duo.PZ.REDE._.conta.id), titulo = j => j.pg.evaluate(() => __duo.PZ.T.menu?.title);
+async function novo(nome, sexo) {
+  const j = await abrir(nav, s.url); await j.cidade();
+  await j.jogo(({S}, [n, g]) => { S.P.name = n; S.P.g = g; S.P.m = 2000; S.P.f = 's1'; S.P.sleep = false; }, [nome, sexo]);
+  await j.jogo(({P}) => P.mainMenu()); await ate(j, '()=>__duo.PZ.REDE.ha'); await toca(j, 'Online'); await toca(j, 'Entrar no online'); await toca(j, 'Tenho 13 anos ou mais'); await ate(j, '()=>__duo.PZ.REDE.on()'); await j.jogo(({T}) => T.shut()); return j;
+}
+let A, B, ida, idb;
+await caso('os dois entram e se veem andar', async () => {
+  A = await novo('ANA', 'F'); B = await novo('BETO', 'M'); [ida, idb] = [await id(A), await id(B)];
+  await ate(A, 'i=>__duo.PZ.REDE._.gente.has(i)', idb); await B.jogo(({T}) => T.place(T.my, 22, 24)); await A.jogo(({T}) => T.place(T.my, 23, 24));
+  await ate(A, 'i=>{const p=__duo.PZ.REDE._.gente.get(i);return p.x===22&&p.y===24}', idb); await B.pg.keyboard.down('ArrowDown'); await ate(B, '()=>__duo.PZ.T.my.y>=26'); await B.pg.keyboard.up('ArrowDown'); const y = await B.jogo(({T}) => T.my.y); await ate(A, '([i,y])=>__duo.PZ.REDE._.gente.get(i).y===y', [idb, y]);
+  await B.jogo(({T}) => T.place(T.my, 22, 24)); await B.jogo(({P}) => P.phrases()); await toca(B, 'Vamos pescar?'); await ate(A, 'i=>__duo.PZ.REDE._.gente.get(i).sy==="Vamos pescar?"', idb); await A.foto('online-praca');
+});
+await caso('amizade pela tela', async () => {
+  await ate(A, 'i=>{const p=__duo.PZ.REDE._.gente.get(i);return Math.hypot(p.px-23,p.py-24)<1.3}', idb); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await A.pg.waitForTimeout(80); await A.foto('online-perfil'); await toca(A, 'Pedir amizade');
+  await ate(B, 'i=>__duo.PZ.REDE._.amigos.some(a=>a.id===i)', ida); await B.jogo(({P}, i) => P.REDE.perfil(i), ida); await toca(B, 'Aceitar amizade'); await ate(A, '()=>__duo.PZ.REDE._.amigos[0]?.ok');
+});
+await caso('visita: a campainha, a casa do outro e os dois se veem', async () => {
+  await B.jogo(({P}, i) => P.REDE.perfil(i), ida); await toca(B, 'Tocar a campainha'); await ate(A, '()=>__duo.PZ.T.menu?.title==="Ding-dong!"'); await A.pg.waitForTimeout(80); await A.foto('online-campainha'); await toca(A, 'Deixar entrar'); await ate(B, '()=>__duo.PZ.T.scene?.room&&!__duo.PZ.T.scene.own');
+  await ate(A, '()=>__duo.PZ.T.scene?.gs.some(g=>g.r.n==="BETO")'); assert.deepEqual(await B.jogo(({T}) => T.scene.KS), await A.jogo(({T}) => T.scene.KS));
+  await A.jogo(({T}) => { T.scene.me.x -= 24; }); const x = await A.jogo(({T}) => Math.round(T.scene.me.x)); await ate(B, 'x=>Math.abs(__duo.PZ.T.scene.gs[0].x-x)<2', x); await B.foto('online-visita'); await A.jogo(({P}) => P.phrases()); await toca(A, 'Que fofo!'); await ate(B, '()=>__duo.PZ.T.scene.gs[0].sy==="Que fofo!"');
+  await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(A, '()=>!__duo.PZ.T.scene.gs.some(g=>g.r.j)'); await A.jogo(({T}) => { T.scene = null; }); assert.equal(await B.jogo(({T}) => !!T.scene), false);
+});
+await caso('carta com presente', async () => {
+  await A.jogo(({S}) => { S.pz.pan = {Tomate: 2}; }); await B.jogo(({S}) => { S.pz.pan = {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Mandar carta'); await toca(A, 'Obrigado pela visita!'); await toca(A, 'Tomate'); await ate(B, '()=>__duo.PZ.REDE._.cartas.length===1');
+  await B.jogo(({P}) => P.REDE.menu()); await B.pg.waitForTimeout(80); await B.foto('online-menu'); await toca(B, 'Cartas'); await B.pg.waitForTimeout(80); await B.foto('online-carta'); await toca(B, 'Guardar'); assert.deepEqual(await B.jogo(({S}) => S.pz.pan), {Tomate: 1}); await ate(A, '()=>__duo.S.pz.pan.Tomate===1');
+});
+await caso('doar a casa e ela chegar mobiliada', async () => {
+  const antes = await A.jogo(({S, P}) => { S.pz.casa = 1; S.pz.lar = {t: 'casa'}; P.CASA.meus(); return Object.values(S.pz.cs).reduce((n, c) => n + c.rm.length, 0); }); const tinha = await B.jogo(({S, P}) => { P.CASA.meus(); return Object.values(S.pz.fur).reduce((a, b) => a + b, 0); });
+  await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Doar a minha casa'); await toca(A, 'Doar de verdade'); await ate(A, '()=>__duo.PZ.T.menu?.title==="Casa doada!"'); assert.deepEqual(await A.jogo(({S}) => [S.pz.casa, S.pz.lar]), [0, null]); await A.jogo(({T}) => T.shut());
+  await B.jogo(({T}) => T.shut()); await ate(B, '()=>__duo.PZ.REDE._.doa.length===1'); await B.jogo(({P}) => P.REDE.menu()); await toca(B, 'Uma casa de presente!'); await toca(B, 'Aceitar'); await ate(B, '()=>__duo.PZ.T.menu?.title==="Casa nova!"');
+  const d = await B.jogo(({S}) => ({lar: S.pz.lar, casa: S.pz.casa, postos: Object.values(S.pz.cs).reduce((n, c) => n + c.rm.length, 0), fur: Object.values(S.pz.fur).reduce((a, b) => a + b, 0)})); assert.deepEqual(d.lar, {t: 'casa'}); assert.equal(d.postos, antes); assert.equal(d.fur, tinha + antes);
+  await toca(B, 'Ver a casa'); await B.pg.waitForTimeout(300); await B.foto('online-casa'); await B.jogo(({T}) => { T.scene = null; }); await A.jogo(({S, P}) => { S.pz.lar = {t: 'ap', n: 2, i: 3}; P.CASA.meus(); });
+});
+await caso('casamento entre os dois', async () => {
+  await B.pg.waitForTimeout(2300); await B.jogo(({P}, i) => P.REDE.perfil(i), ida); await toca(B, 'Pedir em casamento'); await toca(B, 'Fazer o pedido'); await toca(A, 'Sim, casar'); await ate(A, '()=>!!__duo.S.fam'); await ate(B, '()=>!!__duo.S.fam'); await A.pg.waitForTimeout(5000); await A.foto('online-casamento');
+  assert.equal(await A.jogo(({S}) => S.par[0].mn), 'BETO'); assert.equal(await B.jogo(({S}) => S.par[0].mn), 'ANA'); await A.pg.waitForTimeout(6500); for (const j of [A, B]) { await j.pg.keyboard.press('a'); await j.pg.waitForTimeout(300); await j.jogo(({T}) => T.shut()); }
+});
+await caso('a conexão cai e volta sozinha', async () => { await B.pg.evaluate(() => { window.__w = WebSocket; }); await banco.q('SELECT 1'); await A.jogo(({P}) => P.REDE._.manda('nada')); await B.pg.context().setOffline(true); await B.jogo(({P}) => P.REDE.leave()); await B.jogo(({P}) => P.REDE.enter()); await B.pg.waitForTimeout(500); await B.pg.context().setOffline(false); await B.jogo(({P}) => P.REDE.liga()); await ate(B, '()=>__duo.PZ.REDE.on()', null, 30000); B.erros.length = 0; });
+await caso('o código traz o bichinho para outro aparelho, e apagar apaga', async () => {
+  await A.jogo(({P}) => P.REDE.menu()); await toca(A, 'Minha conta'); await toca(A, 'Ver o código'); await ate(A, '()=>__duo.PZ.T.menu?.title==="Código de recuperação"'); const cod = await A.jogo(({T}) => T.menu.cod); assert.match(cod, /^(\w{4}-){3}\w{4}$/); await A.foto('online-codigo'); await A.pg.waitForTimeout(500);
+  const c = await abrir(nav, s.url); await c.cidade(); await c.jogo(({P}) => P.mainMenu()); await ate(c, '()=>__duo.PZ.REDE.ha'); await toca(c, 'Online'); await toca(c, 'Já tenho um código'); await c.pg.fill('#ty', cod.toLowerCase()); await c.foto('online-digitar'); await c.pg.press('#ty', 'Enter'); await toca(c, 'Trazer o guardado');
+  await ate(c, '()=>__duo.S.P.name==="ANA"&&__duo.ui.mode==="main"'); await ate(A, '()=>!__duo.PZ.REDE.on()'); await c.pg.click('#out'); await ate(c, '()=>__duo.PZ.REDE.on()'); await ate(c, '()=>__duo.PZ.REDE._.amigos[0]?.ok');
+  await c.jogo(({P, T}) => { T.shut(); P.REDE.menu(); }); await toca(c, 'Minha conta'); await toca(c, 'Apagar minha conta'); await toca(c, 'Apagar'); await ate(c, '()=>!__duo.PZ.REDE._.conta'); assert.equal((await banco.q('SELECT 1 FROM conta WHERE id = $1', [ida])).length, 0); assert.equal(await c.jogo(({S}) => S.P.name), 'ANA', 'o bichinho fica'); assert.deepEqual(c.erros, []); await c.fechar();
+});
+await caso('opinião e página de privacidade nos 8 idiomas', async () => {
+  await B.jogo(({P, T}) => { T.shut(); P.REDE.opina(); }); await B.pg.fill('#ty', 'Gostei do gato'); await B.pg.press('#ty', 'Enter'); await B.pg.waitForTimeout(400); assert.equal((await banco.q('SELECT texto FROM opiniao'))[0].texto, 'Gostei do gato');
+  const pg = await B.pg.context().newPage(), er = []; pg.on('pageerror', e => er.push(e.message)); pg.on('console', m => m.type() === 'error' && er.push(m.text())); await pg.goto(s.url + '/privacidade.html'); for (const l of ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'pt']) { await pg.selectOption('#lang', l); assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, l); if (l !== 'pt') assert.ok(!(await pg.textContent('main')).includes('bichinho'), l); }
+  await pg.fill('#cod', 'AAAA-AAAA-AAAA-AAAA'); await pg.click('#apaga button'); await pg.click('#apaga button'); await pg.waitForFunction(() => document.querySelector('#fim').textContent.startsWith('Esse código')); assert.deepEqual(er.filter(e => !/404/.test(e)), []); if (process.env.CAPTURAS) await pg.screenshot({path: `${process.env.CAPTURAS}/privacidade.png`});
+});
+for (const j of [A, B]) if (j && j.erros.filter(e => !/WebSocket|ERR_INTERNET|Failed to load/.test(e)).length) { console.error('erros na página:', j.erros); process.exitCode = 1; }
+await nav.close(); await s.parar(); await banco.apagar(); process.exit(process.exitCode ?? 0);

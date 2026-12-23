@@ -17,16 +17,19 @@ if (/<script(?![^>]*\bsrc=)/.test(pagina) || /<[^>]*\son[a-z]+=/.test(pagina)) e
 for (const f of fs.readdirSync(JOGO, {recursive: true}).filter(f => /\.(html|css|js)$/.test(f) && !f.startsWith('vendor'))) {
   for (const [u] of ler(`jogo/${f}`).matchAll(/(?:https?:)?\/\/[a-z0-9-]+\.[a-z][^\s"'`)]*/gi)) if (!u.includes('www.w3.org')) erros.push(`jogo/${f}: endereço de fora: ${u}`);
 }
+const privacidade = ler('jogo/privacidade.html'); scripts.push('privacidade.js');
 const js = fs.readdirSync(JOGO).filter(f => f.endsWith('.js'));
 for (const f of js) if (!scripts.includes(f)) erros.push(`jogo/${f} não está na página`);
 
 // 2. Os textos: o textos.js em dia e todo texto que aparece na cidade com tradução.
 const {pt, erros: dosTextos, js: montado} = montar(), juntos = new Set(pt);
 erros.push(...dosTextos);
-const principal = pagina.slice(pagina.indexOf('<main')).replace(/<(style|script|svg)[\s\S]*?<\/\1>/g, '').replace(/<details id="bench"[\s\S]*?<\/details>/, '');
-for (const [, bruto] of principal.matchAll(/>([^<]*)</g)) { const s = bruto.trim().replace(/\s+/g, ' '); if (/[a-zà-ú]{3}/.test(s) && !juntos.has(s) && s !== 'Bipo Duo') erros.push(`jogo/index.html: falta no idiomas/pt.json: "${s}"`); }
+for (const [arq, html] of [['index.html', pagina], ['privacidade.html', privacidade]]) {
+const principal = html.slice(html.indexOf('<main')).replace(/<(style|script|svg)[\s\S]*?<\/\1>/g, '').replace(/<details id="bench"[\s\S]*?<\/details>/, '');
+for (const [, bruto] of principal.matchAll(/>([^<]*)</g)) { const s = bruto.trim().replace(/\s+/g, ' '); if (/[a-zà-ú]{3}/.test(s) && !juntos.has(s) && s !== 'Bipo Duo') erros.push(`jogo/${arq}: falta no idiomas/pt.json: "${s}"`); }
+}
 if (ler('jogo/textos.js') !== montado) erros.push('jogo/textos.js está velho: rode node scripts/textos.mjs');
-const tem = new Set(pt), SO_CODIGO = new Set(['melhor amig', 'a corrida', 'a estátua', 'Já ganhou o máximo de pontos hoje.', 'Téo: ']);
+const tem = new Set(pt), SO_CODIGO = new Set(['melhor amig', 'a corrida', 'a estátua', 'Já ganhou o máximo de pontos hoje.', 'Téo: ', 'Bearer {0}.{1}']);
 const letra = s => s.length > 1 && /[a-zà-úA-ZÀ-Ú]{2}/.test(s) && (/[A-ZÀ-Ú]/.test(s[0]) || / /.test(s) || /[à-úç]/.test(s)) &&
   !/^#|^rgba|px |^M\d|sans-serif|evenodd|destination|source-over|^Arrow|Enter$|pointer|visibility|mousedown|[{}<>=]|\|/.test(s) && !/^[A-Z0-9\-\s.!?+/:'’()]+$/.test(s);
 for (const f of js) {
@@ -37,6 +40,8 @@ for (const f of js) {
   simple(arvore, {Literal(n) { if (typeof n.value === 'string') conferir(n.value); },
     TemplateLiteral(n) { conferir(n.quasis.map((q, i) => q.value.cooked + (i < n.expressions.length ? `{${i}}` : '')).join('')); }});
 }
+
+if (!ler('jogo/rede.js').includes(`VER="${JSON.parse(ler('package.json')).version}"`)) erros.push('a versão do jogo/rede.js não é a do package.json');
 
 // 3. O repositório é público: nenhuma marca de terceiro (docs/decisoes.md, DEC-002) e nenhum segredo.
 const MARCAS = ['dGFtYWdvdGNoaQ==', 'YmFuZGFp', 'aXBhZA==', 'aXBob25l', 'ZGlnaW1vbg==', 'cG9rZW1vbg==', 'cG9rw6ltb24=', 'bmludGVuZG8=', 'aGFiYm8='].map(b => Buffer.from(b, 'base64').toString('utf8'));

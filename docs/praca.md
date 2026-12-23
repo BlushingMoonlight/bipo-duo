@@ -1,0 +1,45 @@
+# Cuidar da praça
+
+Para o Jean: as consultas de quem cuida do online. No Dokploy, abra o banco `bipo-duo-banco` › **Open Terminal**.
+
+Primeiro, entrar no banco:
+
+```
+psql -U bipo -d bipo
+```
+
+As denúncias dos últimos 7 dias, das contas mais denunciadas para as menos:
+
+```
+SELECT contra, count(DISTINCT de) AS pessoas, string_agg(DISTINCT motivo, ', ') AS motivos, max(criada) AS ultima, (array_agg(falas ORDER BY criada DESC))[1] AS falas FROM denuncia WHERE criada > now() - interval '7 days' GROUP BY contra ORDER BY pessoas DESC LIMIT 20;
+```
+
+Calar uma conta por 30 dias (troque `CONTA` pelo código da coluna `contra`):
+
+```
+UPDATE conta SET silencio_ate = now() + interval '30 days' WHERE id = 'CONTA';
+```
+
+Vale na próxima vez que a pessoa entrar. Devolver a fala:
+
+```
+UPDATE conta SET silencio_ate = NULL WHERE id = 'CONTA';
+```
+
+As opiniões mais novas:
+
+```
+SELECT criada::date AS dia, idioma, texto FROM opiniao ORDER BY id DESC LIMIT 30;
+```
+
+As falhas que mais acontecem:
+
+```
+SELECT vezes, versao, ultima::date AS ultima, left(texto, 200) AS texto FROM falha ORDER BY vezes DESC LIMIT 20;
+```
+
+O uso por dia:
+
+```
+SELECT dia, evento, vezes FROM uso WHERE dia > current_date - 14 ORDER BY dia DESC, vezes DESC;
+```
