@@ -55,6 +55,7 @@ const casos = {
     assert.deepEqual(await j.jogo(({P, T}) => { const v = new Set(), n = T.menu.opts.length; for (const d of [[1, 0], [0, 1], [0, -1], [-1, 0]]) for (let i = 0; i < 30; i++) { P.nav(d); v.add(T.menu.cur); } return [v.size === n, Math.max(...v) < n]; }), [true, true]);
     await j.pg.click('#bbag'); await j.pg.click('#bsay'); assert.equal(await j.jogo(({T}) => T.menu.opts[0][0]), 'Escrever');
     await j.jogo(({P}) => P.key('A')); assert.ok(await j.pg.locator('#ty').isVisible());
+    await j.pg.click('#tyx'); assert.equal(await j.jogo(({P, T}) => { T.shut(); T.scene = {walking: true, draw() {}, key() {}}; P.select(); const m = T.menu; T.scene = null; return m; }), null, 'no meio de um jogo o Select não abre');
     return j;
   },
   async 'o catálogo de móveis: olhar, experimentar, comprar e usar'({abre}) {
@@ -66,9 +67,12 @@ const casos = {
       P.CASA.room(); const sc = T.scene, n = () => Object.values(S.pz.cs).reduce((a, q) => a + q.rm.length, 0), antes = [S.pts, n()];
       let voltou = 0; sc.prova('mopufe3', () => { voltou = 1; }); sc.key('B'); const desistiu = [S.pts === antes[0], n() === antes[1], voltou];
       sc.prova('mopufe3', () => {}); sc.key('A'); P.key('A'); const comprou = [S.pts < antes[0], n() - antes[1], S.pz.fur.mopufe3];
+      // dormir no meio da prova não deixa rastro: o que já é dele nunca é cobrado de novo
+      sc.prova('mopufe3', () => {}); S.P.sleep = true; sc.tick(.05); S.P.sleep = false; sc.tick(.05); S.pz.fur.mopufe3++; const p0 = S.pts, n0 = n(); sc.take('mopufe3'); sc.key('A'); comprou.push(S.pts === p0, n() - n0);
       return {total: M.FU.length, modelos: new Set(M.FU.map(f => f.b)).size, ruins, desistiu, comprou};
     });
-    assert.deepEqual(r.ruins, []); assert.ok(r.total > 1500 && r.modelos > 190); assert.deepEqual(r.desistiu, [true, true, 1]); assert.deepEqual(r.comprou, [true, 1, 1]);
+    assert.deepEqual(r.ruins, []); assert.ok(r.total > 1500 && r.modelos > 190); assert.deepEqual(r.desistiu, [true, true, 1]); assert.deepEqual(r.comprou, [true, 1, 1, true, 1]);
+    assert.deepEqual(await j.pg.evaluate(() => { const l = __duo.PZ.MAIS.I.MOV.FU.map(f => f.n).filter(n => n.includes(' · ')), r = []; for (const q of ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { MopaluLang.set(q); for (const n of l) { const [a, b] = n.split(' · '); if (MopaluTr(n) !== `${MopaluTr(a)} · ${MopaluTr(b)}` || q !== 'es' && MopaluTr(a) === a && / de /.test(a)) r.push(q + n); } } MopaluLang.set('pt'); return r; }), []);
     // cada peça que se usa é usada de verdade: ele chega perto e aperta A
     const usos = await j.jogo(({P, T, S}) => {
       const I = P.MAIS.I, z = S.pz, vistos = {}, falhas = [];

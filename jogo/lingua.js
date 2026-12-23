@@ -8,6 +8,8 @@ function load(){M=new Map();pats=[];cache=new Map();const d=D[L];if(!d)return;K.
 function tr(s){if(L==="pt"||s==null)return String(s??"");s=String(s);if(cache.has(s))return cache.get(s);let o=M.get(s);
  if(o==null){const m=s.match(/^(\d\d\/\d\d) (\d\d)h (.+)$/);if(m)o=`${m[1]} ${m[2]}h ${tr(m[3])}`}
  if(o==null){const m=s.match(/^(.+): (\d+\/\d+)$/);if(m)o=`${tr(m[1])}: ${m[2]}`}
+ /* nome de móvel com a linha: cada lado é um texto */
+ if(o==null){const m=s.match(/^(.+?) · (.+)$/);if(m)o=`${tr(m[1])} · ${tr(m[2])}`}
  if(o==null)for(const p of pats){const m=s.match(p.re);if(m){o=p.v;p.ord.forEach((n,i)=>{o=o.split("{"+n+"}").join(tr(m[i+1]))});break}}
  if(o==null){o=s;if(window.__miss)window.__miss.add(s)}if(cache.size>3000)cache.clear();cache.set(s,o);return o}
 window.MopaluTr=tr;

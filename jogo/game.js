@@ -133,7 +133,7 @@ const msg=(l,end=home,ms=1800,snd=SOM.no)=>play(ms,()=>{const y=Math.floor((30-l
 const petsOK=()=>{const p=S.P;return!(p.sick||p.tooth||p.call.scold!=null||p.call.praise!=null)};
 const canGo=()=>{const p=S.P;return S.st==="on"&&!!p&&!S.fam&&!S.mm&&!S.paused&&!p.sleep&&p.light&&stg()!=="baby"&&petsOK()&&!calling()&&p.pre<=0&&!yawn()&&!bedAt()};
 const podeIr=()=>{const p=S.P;return S.st==="on"&&!!p&&!S.paused&&(!!S.pz?.lar||stg()==="baby"||!!S.fam||!p.sleep&&!bedAt())};
-function goOut(solo){if(!(solo?canGo():podeIr())){const p=S.P;hint(S.st!=="on"||!p?"Primeiro cuide do ovo até ele nascer.":S.paused?"Está em pausa. Toque em Pausa para voltar.":p.sleep||yawn()||bedAt()?"Está na hora de dormir. Com casa na cidade, ele dorme lá.":"Antes do passeio, veja do que ele precisa.",5000);return tune(SOM.no)}sc=null;go("praca",{ic:0});PZ.enter(solo)}
+function goOut(solo){if(!(solo?canGo():podeIr())){const p=S.P;hint(S.st!=="on"||!p?"Primeiro cuide do ovo até ele nascer.":S.paused?"Está em pausa. Abra o menu ou aperte A e B juntos.":p.sleep||yawn()||bedAt()?"Está na hora de dormir. Com casa na cidade, ele dorme lá.":"Antes do passeio, veja do que ele precisa.",5000);return tune(SOM.no)}sc=null;go("praca",{ic:0});PZ.enter(solo)}
 function openIcon(i){const p=S.P;
  if(S.fam){if(i===7&&S.fam.sick){S.fam.sick=0;return play(2500,t=>{pet(me(),"joy",k5(t),0,14);pet(S.next.g==="M"?"bbM":"bbF","joy",k5(t),16,14)},{end:home,snd:SOM.good})}if(![1,9].includes(i))return nope(home)}
  if(p.sleep&&![1,8,9].includes(i))return tune(SOM.no);
@@ -388,7 +388,7 @@ function passo(){T=performance.now();const now=Date.now(),d=Math.max(0,now-last)
  if(sc&&T-sc.t0>=sc.dur){const e=sc.end;sc=null;e&&e()}
  if(!sc&&S.st==="name"&&ui.mode==="main")askName();
  if(!sc&&(ui.ic&&ui.mode==="main"||["menu","pages","digits","code"].includes(ui.mode))&&T-idle>12000)home();
- if(ui.mode==="main"&&!ui.ic&&!sc&&T-idle>180000&&S.pz?.seen&&S.pz.solo&&!document.hidden&&speed===1&&canGo())goOut(true);
+ if(ui.mode==="main"&&!ui.ic&&!sc&&T-idle>180000&&S.pz?.seen&&S.pz.solo&&!folha.aberta&&!document.hidden&&speed===1&&canGo())goOut(true);
  render();tip();fundoNaTela()}
 /* ---------- praça ---------- */
 const PT={};`pear pera|milk leite|juice suco|fries batata frita|corn milho|cherry cerejas|fish peixe assado|popcorn pipoca|cheese queijo|noodles macarrão|corndog salsicha no palito|donut rosquinha|sausage salsicha|puff carolina|cupcake bolinho|icebar picolé|soda refrigerante|parfait taça de sorvete|bananas bananas|energy energético|pizza pizza|pineapple abacaxi|cheesecake torta de queijo|applepie torta de maçã|hotdog cachorro-quente|taco taco|cookie biscoito|sandwich sanduíche|grapes uvas|bowl arroz com carne|skewer espetinho|burger hambúrguer|omelet omelete|pasta massa|drum1 coxa de frango|melon melão|yogurt iogurte|cake bolo inteiro|turkey peru|steak bife|heartch coração de chocolate|chicken frango frito|lolly pirulito|candy bala|crepe crepe|waffle waffle|choco chocolate|plant planta|shovel pá|makeup maquiagem|darts dardos|pencil lápis|ball bola|chest baú|rod vara de pesca|bow laço|umbrella guarda-chuva|record disco|weights halteres|tie gravata|cap boné|lamp luminária|blocks blocos|shades óculos escuros|car carrinho|wig peruca|wings asas|shirt camisa|robot robô|doll boneca|radio rádio|music teclado|toycar carro de brinquedo|drum tambor|skates patins|trumpet trompete|shoes sapatos|tCL passagem Chile|tHI passagem Havaí|tAU passagem Austrália|tCN passagem China|tCH passagem Suíça|mirror espelho|gramo gramofone|throne trono|tv televisão`.split("|").forEach(s=>{const i=s.indexOf(" ");PT[s.slice(0,i)]=s[i+1].toUpperCase()+s.slice(i+2)});
@@ -403,8 +403,8 @@ const folha=(()=>{const d=$("folha"),T={menu:"Menu"};let pg="menu",certo=null;fo
  function vai(p){pg=p;certo=null;for(const q of d.querySelectorAll("[data-pg]"))q.hidden=q.dataset.pg!==p;d.querySelector(".pgs").scrollTop=0;pinta()}
  const fecha=()=>d.open&&d.close(),volta=()=>pg==="menu"?fecha():vai("menu");
  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)vai(b.dataset.p);else if(e.target===d)fecha()});d.addEventListener("cancel",e=>{if(pg!=="menu"){e.preventDefault();vai("menu")}});
- $("fv").onclick=volta;$("fx").onclick=fecha;$("mn").onclick=()=>{wake();d.showModal();vai("menu")};
- $("ovo").onclick=()=>{fecha();if(S.st==="dead")novoOvo();sync()};$("hora").onclick=()=>{fecha();if(S.st==="off"){press("B");return}if(S.paused){S.paused=false;sync()}sc=null;home();go("set",{fi:0})};
+ $("fv").onclick=volta;$("fx").onclick=fecha;$("mn").onclick=()=>{wake();d.showModal();sync();vai("menu")};
+ $("ovo").onclick=()=>{fecha();if(S.st==="dead")novoOvo();sync()};$("hora").onclick=()=>{fecha();if(S.st==="off"){if(ui.mode==="main")press("B");return}if(S.st==="name"||["play","name","praca"].includes(ui.mode))return;if(S.paused){S.paused=false;sync()}sc=null;home();go("set",{fi:0})};
  return{pinta,fecha,volta,get aberta(){return d.open}}})();
 /* o fundo da tela: o que está à mostra, e o que a pessoa só está olhando */
 const FU=window.MopaluFundos;let verF=null,naTela="ceu";const fundoNaTela=()=>{const q=FU.acha(verF??S.pz?.fu).id;if(q!==naTela){naTela=q;FU.usa(q)}};
@@ -448,7 +448,7 @@ function tip(){let t=T<hU?ht:"";const p=S.P,m=ui.mode;
 let nT=0,lg="",tipL="";const LG=()=>window.MopaluLang?.get()||"pt",TR=s=>window.MopaluTr?window.MopaluTr(s):s;
 function bench(){const p=S.P,a=S.st==="on"&&p,d=D(),r=[["Data",pad2(d.getUTCDate())+"/"+pad2(d.getUTCMonth()+1)+" "+pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())],["Forma",p?C[p.f].n:"Ovo"],["Fome",a?p.hu+"/6":"–"],["Felicidade",a?p.ha+"/5":"–"],["Treino",a?p.tr+"/10":"–"],["Peso",a?p.wt+" lb":"–"],["Erros físicos",p?.ph??0],["Erros mentais",p?.me??0],["Doenças na fase",p?.ills??0],["Muda em",a&&LEN[stg()]?Math.max(0,LEN[stg()]-p.m)+" min":"–"],["Geração",S.gen],["Pontos",S.pts]];
  $("nums").replaceChildren(...r.map(([k,v])=>{const e=document.createElement("div"),b=document.createElement("b");b.textContent=v;e.append(k+" ",b);return e}));const l=S.log.join();if(l!==lg){lg=l;$("log").replaceChildren(...[...S.log].reverse().map(t=>{const i=document.createElement("li");i.textContent=t;return i}))}}
-function sync(){$("snd").setAttribute("aria-checked",S.sound);$("pau").setAttribute("aria-checked",S.paused);$("ovo").hidden=S.st!=="dead";folha.pinta();document.querySelectorAll("#spd button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===speed));document.querySelectorAll("#slot button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===slot))}
+function sync(){$("snd").setAttribute("aria-checked",S.sound);$("pau").setAttribute("aria-checked",S.paused);$("ovo").hidden=S.st!=="dead";$("pau").hidden=S.st!=="on";folha.pinta();document.querySelectorAll("#spd button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===speed));document.querySelectorAll("#slot button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===slot))}
 $("snd").onclick=()=>{wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else hush();MUS.sync();sync();save()};
 $("pau").onclick=()=>{if(S.st!=="on")return hint("A pausa funciona com o bichinho vivo.");S.paused=!S.paused;if(S.paused){sc=null;home()}sync();save()};
 $("slot").onclick=e=>{const b=e.target.closest("button");if(b)setSlot(+b.dataset.n)};
