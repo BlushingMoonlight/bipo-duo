@@ -3,7 +3,20 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-016**.
+Próximo número livre: **DEC-018**.
+
+## DEC-017 — O catálogo de móveis é uma tabela, e tudo se vê antes de comprar
+
+23/12/2026. Pedido do Jean, depois de jogar. São oito linhas de móveis e peças avulsas, cada uma em várias cores: a peça é uma linha da tabela em
+`jogo/moveis.js` e cada cor é um móvel com o próprio id, que não muda mais, porque o jogo salvo e as visitas dependem dele. Toda loja mostra a
+coisa desenhada; o móvel ainda pode ser experimentado em casa, e nada é cobrado se a pessoa desistir. A peça que liga ou regula a luz guarda o
+estado no jogo salvo. O lanche das máquinas é um por dia, para não virar fonte de comida sem fim.
+
+## DEC-016 — O menu fica numa folha, e a cidade tem Select e Start
+
+23/12/2026. Pedido do Jean. A tela do aparelho mostra só ele, o botão Cidade e o do menu; idioma, som, pausa, ajuda e o fundo ficam na folha. Na
+cidade, o Start abre o menu e o Select abre a ficha dele, onde ele estiver, menos no meio de um jogo. Falar e Frases são um botão só. O fundo
+da tela se compra com os pontos do jogo, os mesmos do resto; nenhum custa dinheiro.
 
 ## DEC-015 — O nome é Mopalu
 
