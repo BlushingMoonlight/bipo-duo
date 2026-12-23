@@ -15,5 +15,5 @@ const larga=()=>{const f=fim;fim=null;vez++;clearTimeout(rel);d.close();f?.(fals
 /** Abre a tela. {nao: o motivo de estar pedindo outro, sai: dá para desistir}. Devolve true se escolheu. */
 function pede(t,{nao=null,sai:s=false}={}){return new Promise(r=>{if(fim){const f=fim;fim=null;f(false)}tipo=t;fim=r;res={};const n=limpa(atual(t));if(nao==="dono"||nao==="feia")res[n]=nao;
  $("nmt").textContent=TR(t==="j"?"Seu nome de jogador":"Nome do bichinho");$("nmd").textContent=TR(t==="j"?"É assim que os outros jogadores vão ver você. Cada nome tem um dono só.":"Ele vai se chamar assim. Cada nome tem um dono só.");ok.textContent=TR("Usar este nome");sai.textContent=TR("Agora não");sai.hidden=!s;
- cx.value=n==="PALU"?"":n;escreveu();if(nao&&MSG[nao]&&n){ok.disabled=true;diz(nao)}if(!d.open)d.showModal();cx.focus();cx.select()})}
+ $("nmc").hidden=nao!=="dono";$("nmc").textContent=TR("Era você em outro aparelho? Toque em Agora não e use o seu código em Menu, Online.");cx.value=n==="PALU"?"":n;escreveu();if(nao&&MSG[nao]&&n){ok.disabled=true;diz(nao)}if(!d.open)d.showModal();cx.focus();cx.select()})}
 return{pede,limpa,get aberta(){return d.open},fecha(){if(!sai.hidden)larga()}}};

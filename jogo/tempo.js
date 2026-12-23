@@ -15,10 +15,12 @@ const TETO=({house:1,shop:1,post:1,tower:1,snack:1,kiosk:1,wc:1,wed:1,game:1,sto
 let st=0,q=null,t=0,fim=0,cor=MAX,mal=0,cura=0,cam=[],tCam=0,rx=0,feitos=0;
 const teto=new Uint8Array(W*NHH),somb=new Uint8Array(W*NHH);
 const marca=(o,m)=>{for(let y=o.y-1;y<=o.y+o.h;y++)for(let x=o.x-1;x<=o.x+o.w;x++)if(x>=0&&y>=0&&x<W&&y<NHH)m[y*W+x]=1};
-for(const o of[...O,...X.MUNDO.T.O]){if(TETO[o.k]||o.door)marca(o,teto);else if(SOMBRA[o.k])marca(o,somb)}
+for(const o of[...O,...X.MUNDO.T.O]){if(TETO[o.k]||o.door){marca(o,teto);if(o.door)for(let i=-1;i<2;i++)teto[(o.door[1]+1)*W+o.door[0]+i]=1}else if(SOMBRA[o.k])marca(o,somb)}
 const k=()=>q?TP[q]:null,vale=(x,y)=>!!teto[y*W+x]||q==="calor"&&!!somb[y*W+x],forte=()=>st===2,chove=()=>st>0&&!!k().chove&&(st===2||fim-X.t<12);
-const seguro=()=>!!X.scene||X.MUNDO.fundo()||!!X.my&&vale(X.my.x,X.my.y);
+const dentro=()=>{const s=X.scene;return!!s&&!!(s.room||s.inn)},seguro=()=>dentro()||X.MUNDO.fundo()||!!X.my&&vale(X.my.x,X.my.y);
 /* o caminho a pé até o teto mais perto; null se não há nenhum a até `max` passos */
+/* menu, folha, tela do nome, mapa, enigma, pesca ou jogo: a pessoa está ocupada, e o tempo bravo espera */
+const ocupado=()=>!!X.menu||X.scene&&!dentro()||!!document.querySelector("dialog[open]");
 function rota(max=60){const my=X.my,a=my.y*W+my.x;if(vale(my.x,my.y))return[];const de=new Map([[a,-1]]);let l=[a];for(let n=0;n<max&&l.length;n++){const p=[];for(const c of l){const x=c%W,y=c/W|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const x1=x+i,y1=y+j,d=y1*W+x1;if(x1<0||y1<0||x1>=W||y1>=NHH||de.has(d)||!free(x1,y1))continue;de.set(d,c);if(vale(x1,y1)){const r=[];for(let e=d;e!==a;e=de.get(e))r.unshift([e%W,e/W|0]);return r}p.push(d)}}l=p}return null}
 /* o que pode vir agora, conforme a estação, a hora e o lugar */
 function qual(){const s=season(),my=X.my,h0=hour();if(X.MT<=my.y&&my.x<N||s===2)return one(["neve","neve","chuva","furacao"]);if(X.MUNDO.fora()&&X.MUNDO.T.regiao(my.x,my.y)==="canion")return one(["areia","areia","calor"]);const l=["chuva","chuva","chuva","furacao","furacao","granizo"];if(s===0&&h0>9&&h0<17)l.push("calor","calor");return one(l)}
@@ -26,9 +28,8 @@ function comeca(tipo){q=tipo||qual();cam=rota();if(!cam){q=null;return false}st=
 function passou(){const z=Z(),ok=cor>=MAX,n=k().n;st=0;q=null;cam=[];feitos++;z.tpF=(z.tpF||0)+1;const p=pts(ok?80:30);glad(1);api.tune(api.SOM.good);toast(ok?`Passou! Bem protegido: +${p} pontos`:`Passou! +${p} pontos`,5000);diary(`enfrentou: ${n}`);api.save()}
 function desmaia(){const n=k().n;st=0;q=null;cam=[];const p=S().P;p.sick=2;p.sickM=0;p.call.sick=0;p.ha=Math.max(0,p.ha-1);p.hu=Math.max(0,p.hu-1);const my=X.my;my.path=[];my.bike=my.boat=false;X.place(my,...(Z().lar?.t==="ap"?[32,21]:[26,36]));api.tune([[600,300],[500,300],[380,600]]);diary(`desmaiou: ${n}`);api.save();open("Ele desmaiou",["Ficou tempo demais ao relento. Os vizinhos trouxeram ele para perto de casa.","Está doente e precisa de remédio."],[["Cuidar dele",()=>{X.menuOff();X.CUI.menu()}],["Fechar",()=>X.menuOff()]])}
 function tick(d){const my=X.my,z=Z();if(!my)return;
- if(!st){if(X.scene||X.menu||X.MUNDO.fundo()||my.boat||api.cuida.bebe()||S().st!=="on"||S().paused||S().P.sick||S().P.sleep||S().fam||X.evNow()||X.VIDA.dorme())return;if(z.tp==null)z.tp=420+rnd(240);if((z.tp-=d)<=0){z.tp=1080+rnd(900);if(!comeca())z.tp=60}return}
- /* com um menu aberto o tempo espera; dentro de casa ou de um jogo, só a tempestade corre */
- if(X.menu){fim+=d;return}if(S().st!=="on")return cancela();t+=d;
+ if(!st){if(X.scene||ocupado()||X.MUNDO.fundo()||my.boat||api.cuida.bebe()||S().st!=="on"||S().paused||S().P.sick||S().P.sleep||S().fam||X.evNow()||X.VIDA.dorme())return;if(z.tp==null)z.tp=420+rnd(240);if((z.tp-=d)<=0){z.tp=1080+rnd(900);if(!comeca())z.tp=60}return}
+ if(ocupado()){fim+=d;return}if(S().st!=="on")return cancela();t+=d;
  if(!seguro()&&(tCam-=d)<0){tCam=.7;cam=rota()||cam;if(X.auto&&cam.length&&!my.mv)my.path=cam.slice(0,12)}else if(seguro()){cam=[];if(X.auto){my.path=[];my.wait=2}}
  if(st===1){if(X.t>=fim){st=2;t=0;fim=X.t+k().dura;mal=0;api.tune([[300,200],[220,300],[160,500]]);toast(seguro()?"Começou! Aqui ele está protegido.":"Começou! Corra para o abrigo!",4000)}return}
  if(X.t>=fim)return passou();

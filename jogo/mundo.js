@@ -144,9 +144,9 @@ function mapa(b=fundo()?1:0){V();X.quieto();const a=b?64:84,q=600/132,oy=b?170:1
    for(const[id,,x,y]of T.MARCOS)if((y>=NB)==!!b&&u.ma.includes(id)){caixa(px(x)-6,py(y)-10,14,20,D);caixa(px(x)-3,py(y)-7,8,14,"#7fe6ff")}
    for(const e of gente)if((e.y>=NB)==!!b&&u.fg.includes(cz(e.x,e.y))&&(nova(e.r.id)||ativa(e.r.id)&&pronta(ativa(e.r.id)))){caixa(px(e.x)-9,py(e.y)-13,20,26,D);letra("!",px(e.x)+1,py(e.y)+1,{z:28,c:"#ffd45c",al:"center",p:700})}
    if(fora()&&fundo()==!!b){const x=px(X.my.px),y=py(X.my.py);caixa(x-9,y-9,20,20,"#fff");caixa(x-6,y-6,14,14,Math.floor(X.t*3)%2?"#d8344a":"#ff9a5f")}
-   letra(`Explorado: ${Math.round(visto()*100)}%`,320,HP-86,{z:30,c:"#ffd45c",w:560,al:"center"});letra(u.fe.lanterna?"Cima e baixo trocam superfície e Fundezas.":"Esquerda volta ao mapa da praça.",320,HP-46,{z:25,c:"#b9c6ee",w:600,al:"center"});letra("B fecha",320,HP-18,{z:22,c:"#b9c6ee",w:300,al:"center"})},
+   letra(`Explorado: ${Math.round(visto()*100)}%`,320,HP-86,{z:30,c:"#ffd45c",w:560,al:"center"});letra(pode()?"A leva a um marco aceso.":u.fe.lanterna?"Cima e baixo trocam superfície e Fundezas.":"Esquerda volta ao mapa da praça.",320,HP-46,{z:25,c:"#b9c6ee",w:600,al:"center"});letra("B fecha",320,HP-18,{z:22,c:"#b9c6ee",w:300,al:"center"})},
   nav(x,y){if(x<0){X.scene=null;X.map(1);return}if(y&&MU().fe.lanterna)mapa(b?0:1)},key(k){X.scene=null;X.touch();if(k==="A")viajaMapa()}}}
-const viajaMapa=()=>{if(MU().co.includes("ruina")&&fora())viaja()};
+const pode=()=>MU().co.includes("ruina")&&fora(),viajaMapa=()=>{if(pode())viaja()};
 const CEL=[...new Set(Array.from(T.alcance,(v,k)=>v?cz(k%N,k/N|0):-1))].filter(v=>v>=0),visto=()=>{const u=MU();return CEL.filter(c=>u.fg.includes(c)).length/CEL.length};
 /* ---------- laço ---------- */
 let regA=null,regU=0,lx=0,ly=0,sd=0;

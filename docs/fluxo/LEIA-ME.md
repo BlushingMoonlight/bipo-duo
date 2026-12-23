@@ -107,8 +107,8 @@ flowchart TD
   perde -->|cinco corações| desmaia[Desmaia: acorda perto de casa, doente] --> remedio[Remédio]
 ```
 
-Vale como teto estar encostado em qualquer construção, dentro de casa, num jogo ou nas Fundezas; no calorão, também a sombra de uma árvore.
-Com um menu aberto a contagem espera. Não começa com bebê, doente, dormindo, de barco, em evento nem longe demais de um teto. O desmaio não
+Vale como teto estar encostado em qualquer construção, dentro de casa ou nas Fundezas; no calorão, também a sombra de uma árvore.
+Com um menu, o mapa, a folha, um enigma, a pesca ou um jogo à frente, a contagem espera. Não começa com bebê, doente, dormindo, de barco, em evento nem longe demais de um teto. O desmaio não
 conta como erro de cuidado; a doença sem remédio segue a regra de sempre.
 
 ## Comprar um móvel

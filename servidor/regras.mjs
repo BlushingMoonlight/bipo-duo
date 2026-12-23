@@ -18,8 +18,13 @@ const FEIO5 = /^(porra|merda|merde|foda|bucet|puta|puto|putas|putes?|viado|vadia
 const CONTATO = /https?:|www\.|\b[\w-]{2,}(\.|\s*\(?(dot|ponto|punto|punkt)\)?\s*)(com|net|org|br|gg|io|me|tv|app|link)\b|[@#]\w|\S+@\S+|\b(whats(app)?|wpp|zap(zap)?|insta(gram)?|telegram|facebook|discord|snap(chat)?|tik ?tok)\b/;
 
 /** Nome novo: de 3 a 10 letras e números, sem palavra feia nem nome que pareça ser da equipe. Devolve o motivo do não, ou null. */
-export const nomeNao = n => typeof n !== 'string' || !/^[A-Z0-9]{3,10}$/.test(n) ? 'forma' : /^(MOPALU|PALU|ADMIN|EQUIPE|OFICIAL|OFFICIAL|SUPORTE|SUPPORT|STAFF|MODERADOR)/.test(n) || !nomeLimpo(n) ? 'feia' : null;
-export const nomeLimpo = n => !FEIO5.test(solto(n).replace(/\./g, ''));
+export const nomeNao = n => typeof n !== 'string' || !/^[A-Z0-9]{3,10}$/.test(n) ? 'forma' : n === 'PALU' || nomeEquipe(n) || CONTATO_NOME(n) || !nomeLimpo(n) ? 'feia' : null;
+// Nome não tem espaço, então a palavra feia pode vir colada em outra: estes pedaços não valem em lugar nenhum dele.
+const PEDACO = /porra|caralh|bucet|piroc|xoxot|punhet|boquet|estupr|arromb|merda|merde|mierd|cuzao|putinh|putar|^puta|^puto|daputa|foder|fodas|viado|vadia|vagabun|sexo|porn|nazis|hitler|pedofil|pedoph|suicid|penis|vagina|fuck|bitch|cunt|nigg|faggot|whore|slut|rapist|shit|asshole|putain|encul|salop|conn?ard|scheis|fotze|wichs|arschl|hurens|cazzo|stronz|puttan|vaffan|froci|gilipol|cabron|pendej|joder|marico|polla|kurw|pizd|chuj|pierdol|kanker|klootz|neuk/;
+export const nomeLimpo = n => { const s = solto(n).replace(/\./g, ''), u = unica(s); return !(FEIO5.test(s) || FEIO.test(s) || FEIO.test(u) || PEDACO.test(s) || PEDACO.test(u)); };
+/** Nome que pareceria ser de quem cuida do jogo. PALU fica de fora: é o de quem ainda não tem nome. */
+export const nomeEquipe = n => /^(MOPALU|PALU.|ADM|EQUIPE|OFICIAL|OFFICIAL|SUPORTE|SUPPORT|STAFF|MODERADO|MODERATO)/.test(n);
+const CONTATO_NOME = n => (n.match(/\d/g) ?? []).length >= 6 || /^(INSTA|WHATS|WPP|ZAPZAP|TELEGRAM|DISCORD|TIKTOK|SNAPCHAT|FACEBOOK)/.test(n);
 /** A fala do teclado: devolve {texto} para mandar, ou {nao: motivo}. */
 export function fala(s) {
   if (typeof s !== 'string') return {nao: 'vazia'};

@@ -183,6 +183,8 @@ const casos = {
       // De todo canto da cidade e do leste, há um teto a menos de 60 passos, longe o bastante para caber no aviso.
       const M = P.MUNDO, N = M.T.M.N; let sem = 0, total = 0; for (let y = 2; y < 84; y += 7) for (let x = 2; x < N; x += 7) { const ok = x < 44 ? P.MAIS.X?.reachT?.(x, y) ?? M.T.M.free(x, y) : M.T.alcance[y * N + x]; if (!ok || !M.T.M.free(x, y)) continue; T.place(T.my, x, y); total++; if (!t.rota()) sem++; } v.sem = Math.round(sem / total * 100);
       // Ao relento o tempo todo: perde um coração por vez, demora mais de 25 segundos e acorda em casa, doente, vivo.
+      // Com o mapa, um menu ou a folha à frente, a contagem espera.
+      T.shut(); T.place(T.my, ...fora); t.comeca('chuva'); T.map(); corre(200); if (t.st !== 1) v.mapa = 'correu com o mapa'; T.scene = null; document.querySelector('#folha').showModal(); corre(200); if (t.st !== 1) v.folha = 'correu com a folha'; document.querySelector('#folha').close(); T.place(T.my, ...t.rota().at(-1)); corre(130, () => { T.my.path = []; return !t.st; }); S.P.sick = 0;
       T.shut(); T.place(T.my, ...fora); t.comeca('furacao'); corre(46); const c0 = S.P.ills; let n = 0; while (t.st && n < 4000) { n++; T.tick(.05); if (t.st) T.place(T.my, ...fora); } v.seg = n / 20; v.fim = [S.P.sick, S.st, S.P.ills - c0, T.menu?.title]; return v;
     });
     assert.ok(r.seg > 25 && r.seg < 55, `aguentou ${r.seg} s`); assert.ok(r.sem <= 6, `${r.sem}% dos lugares sem abrigo perto`); delete r.seg; delete r.sem; assert.deepEqual(r, {fim: [2, 'on', 0, 'Ele desmaiou']});

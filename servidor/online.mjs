@@ -103,7 +103,7 @@ export function criarOnline(banco, {chat = false} = {}) {
     const nao = {};
     for (const [t, n] of [['j', eu.j], ['p', eu.n]]) {
       if (n === 'PALU') { if (t === 'j') nao.j = 'forma'; continue; }
-      if (!R.nomeLimpo(n)) { nao[t] = 'feia'; continue; }
+      if (!R.nomeLimpo(n) || R.nomeEquipe(n)) { nao[t] = 'feia'; continue; }
       try { await q('INSERT INTO nome (tipo, nome, conta) VALUES ($1, $2, $3) ON CONFLICT (conta, tipo) DO UPDATE SET nome = excluded.nome', [t, n, id]); } catch (e) { if (e.code !== '23505') throw e; nao[t] = 'dono'; }
     }
     return nao.j || nao.p ? nao : null;
@@ -174,7 +174,7 @@ export function criarOnline(banco, {chat = false} = {}) {
     cena(p, v) { p.cena = !!v; paraSala(p, ['cena', p.id, p.cena ? 1 : 0]); },
     async eu(p, o) {
       const b = R.bicho(o); if (!b) return;
-      if (b.n !== p.eu.n || b.j !== p.eu.j) { if (!p.pede.usa()) return; const nao = await reserva(p.id, b); if (nao) { p.manda(['nomes', nao]); if (nao.j) b.j = p.eu.j; if (nao.p) b.n = p.eu.n; } }
+      if (b.n !== p.eu.n || b.j !== p.eu.j) { if (!p.troca.usa()) return p.manda(['nao', 'calma']); const nao = await reserva(p.id, b); if (nao) { p.manda(['nomes', nao]); if (nao.j) b.j = p.eu.j; if (nao.p) b.n = p.eu.n; } }
       p.eu = b; paraSala(p, ['eu', p.id, b]); await q('UPDATE conta SET eu = $2 WHERE id = $1', [p.id, b]); },
     frase(p, n) { if (calado(p)) return p.manda(['calado']); if (!Number.isInteger(n) || n < 0 || n >= R.FRASES || !p.fala.usa()) return; p.disse(`frase ${n}`); (p.casa ? paraCasa : paraSala)(p, ['frase', p.id, n]); },
     cara(p, k) { if (calado(p) || !R.CARAS.includes(k) || !p.fala.usa()) return; (p.casa ? paraCasa : paraSala)(p, ['cara', p.id, k]); },
@@ -274,7 +274,7 @@ export function criarOnline(banco, {chat = false} = {}) {
       if (!c) return void ws.close(4401); if (!eu || !R.lugar(o.x, o.y) || o.v !== 1) return void ws.close(4400);
       const nao = await reserva(c.id, eu); if (nao) { ws.send(JSON.stringify(['nomes', nao])); return void ws.close(4004); }
       const p = {id: c.id, eu, x: o.x, y: o.y, m: 0, cena: !!o.cena, mexeu: false, sala: null, casa: null, noivo: null, rede: minhaRede, viu: new Set(), toc: new Map(), falas: [], silencio: +(c.silencio_ate ?? 0), amigos: new Map(), bloq: new Set(),
-        fala: new Balde(.8, 4), pede: new Balde(1 / 6, 6), salto: new Balde(1, 4), disse(s) { this.falas.push(s); if (this.falas.length > 20) this.falas.shift(); },
+        fala: new Balde(.8, 4), pede: new Balde(1 / 6, 6), troca: new Balde(1 / 10, 12), salto: new Balde(1, 4), disse(s) { this.falas.push(s); if (this.falas.length > 20) this.falas.shift(); },
         manda(m) { if (ws.readyState === 1 && ws.bufferedAmount < 500_000) ws.send(JSON.stringify(m)); }, fecha: k => ws.close(k)};
       // Primeiro tudo o que depende do banco; a troca de lugar, depois, é de uma vez só: a mesma conta nunca fica duas vezes na praça.
       p.bloq = new Set((await q('SELECT para FROM bloqueio WHERE de = $1', [p.id])).map(r => r.para)); p.amigos = new Map((await pares(p)).map(a => [a.id, a.aceita]));
