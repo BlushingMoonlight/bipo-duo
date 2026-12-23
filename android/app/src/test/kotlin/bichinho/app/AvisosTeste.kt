@@ -39,6 +39,12 @@ class CopiaTeste {
         assertNull(Copia.limpar(JSONObject().put("mopalu-lang", "pt")))
     }
 
+    @Test fun `o backup vai sem a chave da conta e marcado`() {
+        val d = JSONObject().put("mopalu-v1-1", "{}").put("mopalu-conta", "chave")
+        assertEquals(setOf("mopalu-v1-1", "mopalu-backup"), Copia.paraBackup(d).keys().asSequence().toSet())
+        assertTrue(d.has("mopalu-conta"))
+    }
+
     @Test fun `o texto da copia nao escapa do codigo`() {
         val s = Copia.repor(JSONObject().put("mopalu-v1-1", "a\u2028b\"};alert(1)//"))
         assertFalse(s.contains('\u2028'))

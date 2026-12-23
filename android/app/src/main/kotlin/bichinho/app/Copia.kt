@@ -7,13 +7,24 @@ import java.io.IOException
 import org.json.JSONException
 import org.json.JSONObject
 
-/** A cópia do jogo salvo fora da WebView: um arquivo só, gravado por inteiro ou não gravado. */
+/**
+ * A cópia do jogo salvo fora da WebView, em dois arquivos, cada um gravado por inteiro ou não gravado. O deste aparelho tem tudo e não sai
+ * daqui. O do backup do Android vai sem a chave da conta do online, que vale como senha, e volta com o online desligado: um jogo velho não
+ * pode entrar sozinho e passar por cima do mais novo que está no servidor.
+ */
 class Copia(contexto: Context) {
-    private val arquivo = AtomicFile(File(contexto.filesDir, "copia/jogo.json"))
+    private val daqui = AtomicFile(File(contexto.noBackupFilesDir, "copia/jogo.json"))
+    private val backup = AtomicFile(File(contexto.filesDir, "copia/jogo.json"))
 
     @Synchronized
     fun gravar(dados: JSONObject) {
-        val bytes = (limpar(dados) ?: return).toString().toByteArray()
+        val tudo = limpar(dados) ?: return
+        escrever(daqui, tudo)
+        escrever(backup, paraBackup(tudo))
+    }
+
+    private fun escrever(arquivo: AtomicFile, dados: JSONObject) {
+        val bytes = dados.toString().toByteArray()
         try {
             arquivo.baseFile.parentFile?.mkdirs()
             val saida = arquivo.startWrite()
@@ -29,7 +40,9 @@ class Copia(contexto: Context) {
     }
 
     @Synchronized
-    fun ler(): JSONObject? = try {
+    fun ler(): JSONObject? = ler(daqui) ?: ler(backup)
+
+    private fun ler(arquivo: AtomicFile): JSONObject? = try {
         limpar(JSONObject(String(arquivo.readFully())))
     } catch (e: IOException) {
         null
@@ -46,6 +59,9 @@ class Copia(contexto: Context) {
             for (k in dados.keys()) (dados.opt(k) as? String)?.let { if (k.startsWith("mopalu")) r.put(k, it) }
             return r.takeIf { o -> o.keys().asSequence().any { it.startsWith("mopalu-v") } && o.toString().length < LIMITE }
         }
+
+        /** Sem a chave da conta e com a marca que faz o jogo voltar com o online desligado (jogo/rede.js). */
+        fun paraBackup(dados: JSONObject) = JSONObject(dados.toString()).apply { remove("mopalu-conta"); put("mopalu-backup", "1") }
 
         /** Roda antes do jogo abrir. A marca "mopalu-aparelho" some junto com o armazenamento: se ela está lá, nada se perdeu. */
         fun repor(dados: JSONObject): String {

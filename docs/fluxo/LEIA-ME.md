@@ -84,8 +84,9 @@ Sozinho: só os números de uso e as falhas, sem dizer de quem (dá para desliga
 sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no endereço do jogo isso não existe, e a
 parte "Conectar dois aparelhos" fica escondida.
 
-No aplicativo, também nada: ele não tem permissão de internet. A cópia do jogo salvo entra no backup do próprio Android, na conta de quem
-joga, se a pessoa usa esse backup.
+No aplicativo é igual: ele só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
+próprio Android, na conta de quem joga, se a pessoa usa esse backup. Ela vai sem a chave da conta do online e volta com o online
+desligado; o código de recuperação traz a conta.
 
 ## A bancada de testes
 

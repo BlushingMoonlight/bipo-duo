@@ -6,7 +6,7 @@ const $=i=>document.getElementById(i),TR=s=>window.MopaluTr?window.MopaluTr(s):s
 let J=null,cel={avisos:false,perguntou:true},copiado="";
 /* a marca diz que o armazenamento da página não foi perdido: com ela presente, o aplicativo nunca repõe a cópia por cima */
 try{localStorage.setItem("mopalu-aparelho","1")}catch{}
-function copia(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mopalu"))d[k]=localStorage.getItem(k)}}catch{return}
+function copia(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mopalu")&&k!=="mopalu-backup")d[k]=localStorage.getItem(k)}}catch{return}
  const s=JSON.stringify(d);if(s!==copiado){copiado=s;manda({t:"copia",d})}}
 /* ---------- avisos ---------- */
 const FRASE={doente:"Está doente. Dê remédio.",bebe:"O bebê adoeceu. Dê remédio.",fome:"Está com fome.",triste:"Está triste. Dê um lanche ou jogue.",sono:"Está com sono. Apague a luz.",aceso:"Dormiu com a luz acesa. Apague na lua.",cresceu:"Cresceu! Venha ver como ficou."},PRIO=Object.keys(FRASE);

@@ -12,6 +12,8 @@ let ha=null,chat=false,perg=null;
 async function pede(m,u,corpo,auth){const r=await fetch(BASE+"/api/"+u,{method:m,cache:"no-store",headers:{...(corpo?{"Content-Type":"application/json"}:{}),...(auth&&conta?{Authorization:`Bearer ${conta.id}.${conta.chave}`}:{})},body:corpo?JSON.stringify(corpo):undefined});let o={};try{o=await r.json()}catch{}return{...o,st:r.status}}
 /* no claude.ai e no arquivo solto não há servidor: nem pergunta */
 const tem=()=>perg||(perg=(async()=>{if(!BASE&&(window.claude||!/^http/.test(location.protocol)))return ha=false;try{const o=await pede("GET","estado");ha=!!o.online;chat=!!o.chat}catch{ha=false}if(!ha)setTimeout(()=>{perg=null},60000);return ha})());
+/* o jogo que voltou do backup do celular pode ser velho: o online só liga de novo se a pessoa quiser, ou com o código */
+function veioDoBackup(){try{if(!localStorage.getItem("mopalu-backup"))return;localStorage.removeItem("mopalu-backup");if(!conta&&Z().net){Z().net=0;api.save();toast("O bichinho voltou do backup do celular. Para o online, use o seu código em Menu, Online.",7000)}}catch{}}
 /* ---------- a ligação ---------- */
 let ws=null,st="off",sala=0,eu=null,gente=new Map(),amigos=[],cartas=[],doa=[],calado=false,tenta=0,volta=0,ult=[],cena=null,sess=null,ultCasa="",tCasa=0,tEu=0,ped=[],tJogo=0,uso={},digo=null;
 const on=()=>st==="on",manda=(...m)=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))},conhece=e=>e&&typeof e==="object"&&Object.hasOwn(X.C,e.f)&&/^[A-Z0-9.]{1,5}$/.test(e.n);
@@ -122,4 +124,4 @@ const perto=()=>{const l=fora().filter(p=>X.near(p,X.my)<1.7).sort((a,b)=>X.near
 function rotulos(){for(const p of fora()){const x=(p.px*Q-X.cam.x+8)*4,y=(p.py*Q-X.cam.y)*4+70;if(x<-20||x>660||y<0||y>HP)continue;h.font=F(22,600);const w=h.measureText(p.eu.n).width+14;h.fillStyle=am(p.id)?.ok?"#d8344acc":"#1a1f3acc";h.fillRect(x-w/2,y,w,26);h.fillStyle="#fff";h.textAlign="center";h.textBaseline="middle";h.fillText(p.eu.n,x,y+14)}}
 conta1("abriu");setTimeout(()=>tem().then(mandaUso),4000);
 return{PH,CARTA,menu,opina,tick,liga,fora,perto,rotulos,anda,perfil,falha,conta1,on,tem,get ha(){return ha},get novas(){return cartas.length+doa.filter(d=>!d.minha).length+amigos.filter(a=>!a.ok&&!a.pedi).length},
- livre:()=>!on()||chat,fala(i){if(!on())return;manda("frase",i)},cara(k){if(on())manda("cara",k)},escrita(s){if(on()&&chat)manda("texto",s)},enter(){tenta=0;conta1("cidade");tem().then(()=>{if(X.on()&&Z().net)liga()})},leave(){mandaJogo();desliga();mandaUso()},get _(){return{gente,amigos,cartas,doa,st,sala,sess,conta,manda,R}}}};
+ livre:()=>!on()||chat,fala(i){if(!on())return;manda("frase",i)},cara(k){if(on())manda("cara",k)},escrita(s){if(on()&&chat)manda("texto",s)},enter(){tenta=0;veioDoBackup();conta1("cidade");tem().then(()=>{if(X.on()&&Z().net)liga()})},leave(){mandaJogo();desliga();mandaUso()},get _(){return{gente,amigos,cartas,doa,st,sala,sess,conta,manda,R}}}};

@@ -51,7 +51,7 @@ class Avisos(private val contexto: Context) {
         plano().forEachIndexed { i, a ->
             // Celular desligado na hora: o aviso recente sai logo depois de ligar; o velho já não ajuda.
             if (a.em < agora - TOLERANCIA) return@forEachIndexed
-            // Sem alarme exato, que pediria outra permissão: alguns minutos a mais não mudam nada aqui.
+            // Sem alarme exato, que pediria outra permissão: o aviso pode atrasar até cerca de uma hora.
             alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, foraDoSilencio(maxOf(a.em, agora + MINUTO)), alarme(i))
         }
     }

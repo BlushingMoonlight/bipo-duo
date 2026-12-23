@@ -13,7 +13,8 @@ lojas e na web não achou nada igual; a busca em base de marcas fica com o Jean,
 
 ## DEC-014 — O jogo salvo tem uma cópia no aplicativo
 
-23/12/2026. Ela entra no backup do Android, na conta de quem joga, e só volta se o armazenamento da página sumir. Completa a DEC-004. A
+23/12/2026. Ela entra no backup do Android, na conta de quem joga, e só volta se o armazenamento da página sumir. Vai
+sem a chave da conta do online e volta com o online desligado, para um jogo velho não apagar o mais novo do servidor. Completa a DEC-004. A
 `/privacidade.html` conta isso.
 
 ## DEC-013 — Os avisos são do próprio celular
