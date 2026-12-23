@@ -475,5 +475,8 @@ const flat=()=>{D3?.destroy();D3=null;document.body.classList.remove("d3")};docu
 try{D3=window.makeDuo3D?.($("stage"),IC,{down:dn,up,reset,lost:flat})??null}catch(e){console.error(e);D3=null}
 if(!D3)flat();$("spin").onclick=()=>D3?.spin();
 window.BipoLang?.start(sync);sync();loop();
+/* o aplicativo de Android (aparelho.js): simula os próximos minutos numa cópia, sem sorte e sem tocar no jogo de verdade */
+function simula(n,f){const g=[S,evq,bulk,Math.random];S=JSON.parse(JSON.stringify(S));S.t-=S.t%60000;evq=[];bulk=true;Math.random=()=>.999;try{for(let i=1;i<=n&&S.st==="on";i++){S.t+=60000;minute();const e=evq;evq=[];f(S,e,i)}}finally{[S,evq,bulk,Math.random]=g}}
+window.BipoAparelho?.liga({S:()=>S,ui:()=>ui,cena:()=>sc,corre:running,simula,sono:()=>yawn(),PZ,press,casa:home,digita:()=>typeOn,fecha:closeType});
 if(LAB)window.__duo={PZ,PT,goOut,canGo,go,get buf(){return[...buf].join('')},set buf(v){},render,get T(){return T},get S(){return S},get ui(){return ui},get sc(){return sc},get D3(){return D3},NET,minute,advance,press,C,FOOD,ITEM,SOUV,decide,meet,clean,conta,marry,enter,born,shop,daily,DATE,play:(d,f)=>play(d,f),G,games:()=>G,adopt,openIcon,clearQ(){evq=[];queue=[];sc=null;ui={mode:"main",ic:0}},bulk(v){bulk=v},buy,use,wedding,matchmaker,prize};
 }

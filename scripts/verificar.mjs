@@ -44,7 +44,7 @@ const SEGREDO = [/-----BEGIN [A-Z ]*PRIVATE KEY/, /gh[pousr]_[A-Za-z0-9]{20}|git
   /\b[a-z]+:\/\/[^\s:/]+:[^\s@<]+@/, /(?<![\w.-])(?!127\.0\.0\.1|0\.0\.0\.0)(?=[\d.-]{9})\d{1,3}(?:[.-]\d{1,3}){3}(?![\w-]|\.\d)/, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, /\(?\b\d{2}\)?\s?9\d{4}[-\s]?\d{4}\b/, /\b(?:senha|password|token|secret|api_?key)\s*[:=]\s*["']?(?=[A-Za-z]*\d)[A-Za-z0-9]{6,}/i];
 const versionados = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {cwd: RAIZ, encoding: 'utf8'}).trim().split('\n');
 for (const f of versionados) {
-  if (/\.(woff2|png)$/.test(f) || f.startsWith('jogo/vendor/') || f.startsWith('jogo/fontes/OFL') || f === 'package-lock.json' || !fs.statSync(path.join(RAIZ, f), {throwIfNoEntry: false})?.isFile()) continue;
+  if (/\.(woff2|png|jar)$/.test(f) || f.startsWith('jogo/vendor/') || f.startsWith('jogo/fontes/OFL') || f === 'package-lock.json' || !fs.statSync(path.join(RAIZ, f), {throwIfNoEntry: false})?.isFile()) continue;
   const s = ler(f), m = MARCAS.find(q => s.toLowerCase().includes(q));
   if (m) erros.push(`${f}: tem o nome de uma marca de terceiro`);
   for (const r of SEGREDO) { const a = s.match(r); if (a) erros.push(`${f}: parece ter segredo, contato ou endereço de servidor: ${a[0].slice(0, 12)}…`); }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As mesmas cores da página (jogo/index.html): o céu em cima e o morro embaixo, atrás das barras do sistema. -->
+<resources>
+    <color name="ceu">#7FD0F2</color>
+    <color name="morro">#23306B</color>
+    <color name="laranja">#FF7A35</color>
+</resources>

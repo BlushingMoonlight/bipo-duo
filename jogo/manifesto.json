@@ -1,0 +1,15 @@
+{
+  "name": "Bipo Duo",
+  "short_name": "Bipo Duo",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7fd0f2",
+  "theme_color": "#7fd0f2",
+  "icons": [
+    {"src": "icones/icone.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icones/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

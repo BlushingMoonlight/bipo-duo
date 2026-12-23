@@ -2,7 +2,10 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Bipo Duo, bichinho que conecta</title>
 <meta name="description" content="Bipo Duo: um bichinho virtual em pixel art que mora num aparelho e sai para passear numa cidade com praça, praia e montanha.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="manifest" href="manifesto.json">
+<meta name="theme-color" content="#7fd0f2" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#101b3d" media="(prefers-color-scheme:dark)">
 <link rel="stylesheet" href="fontes/fontes.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#7fd0f2,#101b3d);--ink:light-dark(#16204f,#eef3ff);--sun:light-dark(#fff,#2c3f86);--h1:light-dark(#4b8df0,#1b2a60);--h2:light-dark(#23306b,#0a1230);--card:light-dark(#fff,#1d2a5c);--line:light-dark(#c4d3f0,#3a4a86)}
@@ -103,6 +106,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 <p>Aqui não há castigo: a horta não murcha, os pedidos esperam e a casa fica para a próxima geração.</p>
 <p>Por enquanto não há outros jogadores: todos na praça são moradores do próprio jogo, e o que você digita não sai deste aparelho.</p></div></details>
 <details open><summary>Senha do dia</summary><div><p>Digite em PASS-WORD, no ícone do dado. Vale um presente, uma lembrança e 200 pontos, e muda à meia-noite.</p><b id="pw" style="font:800 30px/1.1 Grandstander,sans-serif;font-variant-numeric:tabular-nums"></b></div></details>
+<details id="avisos" open hidden><summary>Avisos no celular</summary><div><p>O celular avisa quando ele estiver com fome, triste, doente, com sono ou quando crescer. São no máximo três avisos por saída, nunca das 22h às 8h.</p><div class="row"><button class="pill" id="avb" aria-pressed="false"></button></div></div></details>
 <details id="par" open hidden><summary>Conectar dois aparelhos</summary><div><p>Abra esta página em dois aparelhos ao mesmo tempo, por exemplo no celular e no tablet. Escolha um número diferente em cada um, porque cada número tem o seu próprio bichinho.</p><div class="row" id="slot"><button class="pill" data-n="1">Aparelho 1</button><button class="pill" data-n="2">Aparelho 2</button></div><p> Em cada um, abra o ícone das ondas, escolha GAME, PRESENT ou VISIT e espere em STAND BY. As orelhas acendem enquanto procuram.</p><p>Cada conexão aumenta a amizade. Dois adultos de sexos opostos, com amizade alta e um dia de adulto, podem casar.</p></div></details>
 <details id="bench" hidden><summary>Bancada de testes</summary><div><p>Para conferir sem esperar dias. Isso não existe no aparelho.</p>
 <div class="row" id="spd"><b>Velocidade</b><button class="pill" data-s="1">Real</button><button class="pill" data-s="60">1 min por segundo</button><button class="pill" data-s="600">10 min por segundo</button></div>
@@ -130,5 +134,6 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 <script src="vida.js"></script>
 <script src="praca2.js"></script>
 <script src="praca.js"></script>
+<script src="aparelho.js"></script>
 <script src="game.js"></script>
 </body></html>
