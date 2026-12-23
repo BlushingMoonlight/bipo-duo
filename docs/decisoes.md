@@ -1,9 +1,32 @@
 # Decisões
 
-Toda decisão local do Bipo Duo, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
+Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-012**.
+Próximo número livre: **DEC-016**.
+
+## DEC-015 — O nome é Mopalu
+
+23/12/2026. Escolha do Jean. O nome provisório de antes lembrava uma doença em vários idiomas e já existia em outro aplicativo. A triagem nas
+lojas e na web não achou nada igual; a busca em base de marcas fica com o Jean, antes de divulgar. Vale para o jogo, o aplicativo (id
+`io.github.blushingmoonlight.mopalu`), o repositório e o Dokploy.
+
+## DEC-014 — O jogo salvo tem uma cópia no aplicativo
+
+23/12/2026. Ela entra no backup do Android, na conta de quem joga, e só volta se o armazenamento da página sumir. Vai
+sem a chave da conta do online e volta com o online desligado, para um jogo velho não apagar o mais novo do servidor. Completa a DEC-004. A
+`/privacidade.html` conta isso.
+
+## DEC-013 — Os avisos são do próprio celular
+
+23/12/2026. O jogo prevê e o Android agenda, sem servidor nem serviço de terceiro. No máximo 3 por saída, nada das 22h às 8h, e só para quem
+disser que quer. Sem alarme exato, para não pedir mais uma permissão: um aviso pode atrasar até cerca de uma hora.
+
+## DEC-012 — O aplicativo de Android é próprio
+
+23/12/2026. Kotlin com WebView, sem casca de terceiro. O jogo vai dentro e é servido por um endereço `https` fixo, que não pode mudar, porque o
+jogo salvo depende dele. A internet é só para o online, e só com o servidor do jogo; o endereço entra na montagem, fora do repositório. O id
+fica definitivo na primeira publicação na Play.
 
 ## DEC-011 — Opinião, falhas e números sem dizer de quem
 
@@ -68,8 +91,7 @@ Decisões do Jean, de dezembro de 2026, reunidas aqui:
 ## DEC-002 — Obra original
 
 23/12/2026. Ordem do Jean: nada de clone. Nome, desenho, som e texto são feitos para este jogo; o gênero, o dos bichinhos
-virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele. O nome Bipo Duo é provisório; trocar o nome do repositório
-não quebra os endereços antigos, porque o GitHub redireciona.
+virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele.
 
 ## DEC-001 — Um repositório só, com o jogo e o servidor
 

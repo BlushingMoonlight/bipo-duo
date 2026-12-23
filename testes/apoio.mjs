@@ -23,7 +23,7 @@ export async function bancoVazio() {
 }
 export async function navegador(tresD) {
   const {chromium} = await import('playwright');
-  return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']});
+  return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessChecks']});
 }
 export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false} = {}) {
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}, locale: 'pt-BR'}), pg = await ctx.newPage(), erros = [];
@@ -32,7 +32,7 @@ export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false}
   pg.on('request', r => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) erros.push(`pediu algo de fora: ${r.url()}`); });
   await pg.goto(url + (lab ? '/#lab' : '/'));
   await pg.waitForFunction(l => (l ? window.__duo : document.querySelector('#cast button')), lab);
-  await pg.evaluate(l => BipoLang.set(l), lingua);
+  await pg.evaluate(l => MopaluLang.set(l), lingua);
   // Um adulto pronto, às 14 h, sem chuva: o ponto de partida de quase todo caso.
   const jogo = (f, a) => pg.evaluate(`(()=>{const D=__duo,P=D.PZ,T=P.T,S=D.S;return (${f})({D,P,T,S},${JSON.stringify(a ?? null)})})()`);
   const cidade = async () => {

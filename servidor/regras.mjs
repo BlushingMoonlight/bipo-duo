@@ -36,7 +36,7 @@ export function bicho(o) {
   if (!['baby', 'kid', 'teen', 'adult', 'elder', 'secret'].includes(o.st)) return null;
   const w = {};
   for (const k of ROUPAS) if (curto(o.w?.[k])) w[k] = o.w[k];
-  return {n: nomeLimpo(o.n) ? o.n : 'BIPO', f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
+  return {n: nomeLimpo(o.n) ? o.n : 'PALU', f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
     s: inteiro(o.s, 1, 5) ? o.s : 2, a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
 export const lugar = (x, y) => inteiro(x, 0, 43) && inteiro(y, 0, 147);

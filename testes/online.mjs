@@ -15,7 +15,7 @@ assert.equal(fala('me add no wpp').nao, 'contato');
 for (const n of ['NAZIR', 'HOERA', 'CUTE', 'DUDA', 'TOM', 'ASSIS', 'KUTI', 'PUTRI']) assert.equal(nomeLimpo(n), true, n);
 for (const n of ['KURWA', 'MERDE', 'PUTE', 'VADIA', 'JODER', 'PENIS', 'ANUS', 'ASS', 'F.U.C', 'NAZI', 'PUTA', 'SH1T']) if (n !== 'F.U.C') assert.equal(nomeLimpo(n), false, n);
 assert.equal(fala('\u200b  ').nao, 'vazia'); assert.equal(fala('a'.repeat(99)).texto.length, 60);
-assert.equal(nomeLimpo('BIPO'), true); assert.equal(nomeLimpo('CUTE'), true); assert.equal(nomeLimpo('FUCK'), false);
+assert.equal(nomeLimpo('PALU'), true); assert.equal(nomeLimpo('CUTE'), true); assert.equal(nomeLimpo('FUCK'), false);
 const eu = (o = {}) => ({n: 'TICO', f: 's1', g: 'M', st: 'adult', w: {hat: 'palha'}, c: null, s: 3, a: 'normal', d: true, b: false, ...o});
 assert.equal(bicho({...eu(), f: '<b>'}), null); assert.equal(bicho({...eu(), n: 'tico'}), null); assert.deepEqual(bicho({...eu(), w: {hat: '<i>', x: 'a'}, z: 1}).w, {});
 const CASA = {ap: false, n: 0, cs: {quarto: {wall: 1, floor: 0, rm: [{i: 'casal', x: 1, y: 1}]}, sala: {wall: 6, floor: 1, rm: [{i: 'sofa', x: 1, y: 0}]}}, fishN: {'Carpa dourada': 1}, bugN: {}};

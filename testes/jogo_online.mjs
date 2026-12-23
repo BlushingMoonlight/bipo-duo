@@ -1,6 +1,8 @@
 // O jogo de verdade em dois navegadores, com o servidor e um banco: um vê o outro, viram amigos, visitam, mandam carta, casam e doam a
 // casa, e o código de recuperação traz o bichinho de volta. Uso: BANCO_TESTE=postgres://... node testes/jogo_online.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {abrir, bancoVazio, ligar, navegador} from './apoio.mjs';
 const banco = await bancoVazio(); if (!banco) { console.log('Sem BANCO_TESTE: não rodou.'); process.exit(process.env.CI ? 1 : 0); }
 const s = await ligar({DATABASE_URL: banco.url}), nav = await navegador();
@@ -63,6 +65,19 @@ await caso('opinião e página de privacidade nos 8 idiomas', async () => {
   await B.jogo(({P, T}) => { T.shut(); P.REDE.opina(); }); await B.pg.fill('#ty', 'Gostei do gato'); await B.pg.press('#ty', 'Enter'); await B.pg.waitForTimeout(400); assert.equal((await banco.q('SELECT texto FROM opiniao'))[0].texto, 'Gostei do gato');
   const pg = await B.pg.context().newPage(), er = []; pg.on('pageerror', e => er.push(e.message)); pg.on('console', m => m.type() === 'error' && er.push(m.text())); await pg.goto(s.url + '/privacidade.html'); for (const l of ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'pt']) { await pg.selectOption('#lang', l); assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, l); if (l !== 'pt') assert.ok(!(await pg.textContent('main')).includes('bichinho'), l); }
   await pg.fill('#cod', 'AAAA-AAAA-AAAA-AAAA'); await pg.click('#apaga button'); await pg.click('#apaga button'); await pg.waitForFunction(() => document.querySelector('#fim').textContent.startsWith('Esse código')); assert.deepEqual(er.filter(e => !/404/.test(e)), []); if (process.env.CAPTURAS) await pg.screenshot({path: `${process.env.CAPTURAS}/privacidade.png`});
+});
+await caso('o jogo que volta do backup não entra sozinho nem passa por cima do servidor', async () => {
+  const c = await abrir(nav, s.url); await c.cidade(); await c.jogo(({S}) => { S.pts = 1000; S.pz.net = 1; }); await c.jogo(({P}) => P.REDE.liga()); await ate(c, '()=>__duo.PZ.REDE.on()'); const quem = await id(c); await c.jogo(({P}) => P.REDE.leave()); await c.pg.waitForTimeout(300); await banco.q("UPDATE conta SET jogo = '{\"novo\":1}' WHERE id = $1", [quem]); const antes = (await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n;
+  // Como o Copia.kt faz: sem a chave da conta e com a marca.
+  await c.jogo(({D}) => D.S.pz.net = 1); await c.pg.evaluate(() => { dispatchEvent(new Event('pagehide')); localStorage.removeItem('mopalu-conta'); localStorage.setItem('mopalu-backup', '1'); }); await c.pg.addInitScript(() => {}); await c.pg.reload(); await c.pg.waitForFunction(() => window.__duo); await c.pg.click('#out'); await ate(c, '()=>__duo.PZ.REDE.ha'); await c.pg.waitForTimeout(1500);
+  assert.equal(await c.jogo(({P, S}) => P.REDE.on() || !!S.pz.net), false); assert.equal((await banco.q('SELECT jogo FROM conta WHERE id = $1', [quem]))[0].jogo, '{"novo":1}'); assert.equal((await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n, antes); await c.fechar();
+});
+await caso('o endereço de dentro do aplicativo fala com o servidor', async () => {
+  const ctx = await nav.newContext({viewport: {width: 412, height: 870}}), pg = await ctx.newPage(), raiz = path.join(import.meta.dirname, '../jogo'), tipo = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2'};
+  await ctx.route('https://appassets.androidplatform.net/jogo/**', r => { const f = path.join(raiz, new URL(r.request().url()).pathname.slice(6)); return r.fulfill({body: fs.readFileSync(f), contentType: tipo[path.extname(f)] ?? 'text/plain'}); });
+  await pg.addInitScript(u => { window.MOPALU_SERVIDOR = u; }, s.url); await pg.goto('https://appassets.androidplatform.net/jogo/index.html#lab'); await pg.waitForFunction(() => window.__duo); const j = {pg};
+  await pg.evaluate(() => { MopaluLang.set('pt'); [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Astro').click(); __duo.S.P.name = 'APP'; __duo.S.pz && (__duo.S.pz.net = 1); }); await pg.click('#out'); await pg.evaluate(() => { __duo.PZ.T.shut(); __duo.S.pz.net = 1; }); await ate(j, '()=>{__duo.PZ.REDE.liga();return __duo.PZ.REDE.on()}');
+  await ate(B, '()=>[...__duo.PZ.REDE._.gente.values()].some(p=>p.eu.n==="APP")'); await ctx.close();
 });
 for (const j of [A, B]) if (j && j.erros.filter(e => !/WebSocket|ERR_INTERNET|Failed to load/.test(e)).length) { console.error('erros na página:', j.erros); process.exitCode = 1; }
 await nav.close(); await s.parar(); await banco.apagar(); process.exit(process.exitCode ?? 0);

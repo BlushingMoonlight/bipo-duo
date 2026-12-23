@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só a cópia do jogo salvo vai no backup do Android; o resto da WebView e os avisos agendados não servem em outro aparelho. -->
+<data-extraction-rules>
+    <cloud-backup><include domain="file" path="copia/" /></cloud-backup>
+    <device-transfer><include domain="file" path="copia/" /></device-transfer>
+</data-extraction-rules>

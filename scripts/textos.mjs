@@ -19,7 +19,7 @@ export function montar() {
     });
     dic[l] = v;
   }
-  return {pt, erros, js: `/* Textos do jogo e traduções, na mesma ordem. Montado pelo scripts/textos.mjs: não editar à mão. */\nwindow.BipoKeys=${JSON.stringify(pt)};\nwindow.BipoDict=${JSON.stringify(dic)};\n`};
+  return {pt, erros, js: `/* Textos do jogo e traduções, na mesma ordem. Montado pelo scripts/textos.mjs: não editar à mão. */\nwindow.MopaluKeys=${JSON.stringify(pt)};\nwindow.MopaluDict=${JSON.stringify(dic)};\n`};
 }
 if (process.argv[1] === import.meta.filename) {
   const {erros, js} = montar();

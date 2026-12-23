@@ -9,7 +9,7 @@ try {
   const saude = await pedir('/saude');
   assert.equal(saude.st, 200); assert.equal(String(saude.corpo), 'ok');
   const pagina = await pedir('/');
-  assert.equal(pagina.st, 200); assert.match(String(pagina.corpo), /<h1>Bipo Duo<\/h1>/);
+  assert.equal(pagina.st, 200); assert.match(String(pagina.corpo), /<h1>Mopalu<\/h1>/);
   for (const [nome, valor] of Object.entries({'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'strict-transport-security': 'max-age=31536000',
     'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})) assert.equal(pagina.cab[nome], valor);
   assert.equal(pagina.cab['cache-control'], 'no-cache');

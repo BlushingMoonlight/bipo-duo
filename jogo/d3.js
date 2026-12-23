@@ -97,9 +97,9 @@ function chain(n){let mv=0;for(let s=0;s<n;s++){for(let i=1;i<NB;i++){const p=cp
 /* sombra no chão */
 {const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,"#0006");g.addColorStop(.5,"#0003");g.addColorStop(1,"#0000");x.fillStyle=g;x.fillRect(0,0,128,128);
  const s=new N.Mesh(new N.PlaneGeometry(3.3,.55),new N.MeshBasicMaterial({map:new N.CanvasTexture(c),transparent:true,depthWrite:false}));s.position.set(0,-2.28,-.6);s.renderOrder=-1;scene.add(s)}
-function letters(){const l=decal("Bipo Duo",.16,"#23306b");l.position.set(0,CY+1.075,FZ+.004);dev.add(l);
+function letters(){const l=decal("Mopalu",.16,"#23306b");l.position.set(0,CY+1.075,FZ+.004);dev.add(l);
  for(const k in K){const d=decal(k,.17,"#dfe8ff");d.position.z=.146;K[k].b.add(d)}
- const b=decal("Bipo Duo",.3,"#a33c0b");b.position.set(0,.1,.755);back.add(b);const r=decal("reset",.13,"#8f2f0a","700 84px Figtree, sans-serif");r.position.set(-.33,1.05,surf(.33,1.05)+.006);back.add(r);dirty=2}
+ const b=decal("Mopalu",.3,"#a33c0b");b.position.set(0,.1,.755);back.add(b);const r=decal("reset",.13,"#8f2f0a","700 84px Figtree, sans-serif");r.position.set(-.33,1.05,surf(.33,1.05)+.006);back.add(r);dirty=2}
 (document.fonts?.load?Promise.race([Promise.all([document.fonts.load("800 92px Grandstander"),document.fonts.load("700 84px Figtree")]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(letters,letters);
 /* giro */
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;

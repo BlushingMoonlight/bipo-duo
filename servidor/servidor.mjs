@@ -1,4 +1,4 @@
-// O servidor do Bipo Duo: entrega o jogo (a pasta jogo/), responde em /saude e, com banco, cuida da parte online (online.mjs).
+// O servidor do Mopalu: entrega o jogo (a pasta jogo/), responde em /saude e, com banco, cuida da parte online (online.mjs).
 // Tudo é lido e comprimido uma vez, ao ligar: nenhum pedido toca o disco, e só existe o que está na lista.
 // Uso: node servidor/servidor.mjs
 //   PORT          a porta (o padrão é 3000)
@@ -64,7 +64,7 @@ const servidor = http.createServer((pedido, resposta) => {
 });
 servidor.requestTimeout = 15_000;
 servidor.on('upgrade', (p, s, c) => { s.on('error', () => {}); if (online) online.sobe(p, s, c); else s.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); });
-servidor.listen(PORTA, () => console.log(`Bipo Duo no ar na porta ${servidor.address().port}, com ${arquivos.size - 1} arquivos`));
+servidor.listen(PORTA, () => console.log(`Mopalu no ar na porta ${servidor.address().port}, com ${arquivos.size - 1} arquivos`));
 // O Dokploy pede para parar a cada versão nova: termina o que está respondendo e sai.
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
   fechando = true; online?.fim();

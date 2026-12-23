@@ -1,11 +1,11 @@
 # Cuidar da praça
 
-Para o Jean: as consultas de quem cuida do online. No Dokploy, abra o banco `bipo-duo-banco` › **Open Terminal**.
+Para o Jean: as consultas de quem cuida do online. No Dokploy, abra o banco `mopalu-banco` › **Open Terminal**.
 
 Primeiro, entrar no banco:
 
 ```
-psql -U bipo -d bipo
+psql -U mopalu -d mopalu
 ```
 
 As denúncias dos últimos 7 dias, das contas mais denunciadas para as menos:
