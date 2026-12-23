@@ -9,7 +9,9 @@ flowchart TD
   menu[Menu, Online] --> tem{O servidor responde?}
   tem -- não --> sem[Agora não há conexão]
   tem -- sim --> idade[Entrar no online: o que os outros veem, 13 anos ou mais]
-  idade -->|Tenho 13 anos ou mais| conta[Conta automática: chave no aparelho] --> praca[Praça com mais amigos, até 24]
+  idade -->|Tenho 13 anos ou mais| conta[Conta automática: chave no aparelho] --> nomes{Os dois nomes estão livres?}
+  nomes -- não --> outro[Escolher outro] --> nomes
+  nomes -- sim, ficam reservados --> praca[Praça com mais amigos, até 24]
   idade -->|Agora não| volta[Jogo sozinho]
   praca -->|voltar ao aparelho| sai[Sai da praça e manda a cópia do jogo]
   sai -->|voltar à cidade| praca
@@ -35,7 +37,7 @@ flowchart LR
 
 | O quê | Quem vê | O servidor guarda |
 | --- | --- | --- |
-| Nome, forma e roupa do bichinho | Quem está na praça e os amigos | A última versão |
+| Nome do jogador; nome, forma e roupa do bichinho | Quem está na praça e os amigos | A última versão |
 | Onde ele está | Quem está na mesma praça | Não |
 | Frases, carinhas e o teclado (desligado) | Quem está na praça ou na casa | Só as últimas 20 falas de quem é denunciado |
 | A casa por dentro | Quem o dono deixa entrar | Só a casa doada, até ela ser aceita |

@@ -7,7 +7,7 @@ O que o jogo faz, de onde cada parte nasce e para onde vai, sem nada de visual. 
 ```mermaid
 flowchart TD
   abrir[Abrir o endereço] --> salvo{Tem jogo salvo?}
-  salvo -- não --> hora[Acertar data, hora e aniversário] --> ovo[Ovo]
+  salvo -- não --> hora[Acertar data, hora e aniversário] --> jogador[Nome do jogador] --> ovo[Ovo]
   salvo -- sim --> passou[Conta o tempo que passou] --> aparelho
   ovo --> nome[Nasce e ganha nome] --> aparelho[Aparelho]
   aparelho <-->|botão Cidade e botão Casa| cidade[Cidade]
@@ -17,6 +17,7 @@ flowchart TD
   cidade --> casa[Casa, prédio e terraço]
   cidade --> praia[Praia e ilha]
   cidade --> montanha[Montanha, termas e mina]
+  cidade --> leste[Terras do leste e Fundezas]
   aparelho -->|botão do menu| folha[Folha: fundo, idioma, som, pausa, hora, ajuda]
   cidade -->|Start| menu[Menu]
   cidade -->|Select| ficha[Ficha dele]
@@ -56,6 +57,9 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Jogos (`jogos.js`) | Parque de jogos | Peso e saúde | Pontos, felicidade, peso, recorde | Onde ele estava |
 | Praia (`praia.js`) | O caminho ao sul da rua | Hora e maré | Achados, conchas, notas | Rua ou, pelo teleférico, montanha |
 | Montanha (`montanha.js`) | O teleférico | Hora e estação | Achados, cabras, recordes | Praia, pelo teleférico |
+| Leste (`mundo.js`, `terras.js`, `historias.js`, `enigmas.js`) | A rua da praça, para o leste | Hora, clima, o que ele já achou e fez | Caderno (missões, lendas, bilhetes, selos), mochila, estantes, passagens abertas | Rua, pelo caminho, por um marco ou pelo balão |
+| Tempo bravo (`tempo.js`) | De tempos em tempos, na cidade | Estação, hora, lugar e o teto mais perto | Pontos; se ele desmaia, a doença | Onde ele estava ou perto de casa |
+| Nomes (`nome.js`) | O começo do jogo, o nascimento, Folha › Nomes, ou o online, se o nome tem dono | O servidor, quando há | O nome do jogador e o do bichinho | Onde estava |
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
 | Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas e casas, no servidor | A praça |
@@ -64,6 +68,48 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Folha do aparelho (`index.html`, `game.js`) | O botão do menu | O estado do jogo | Som, pausa, hora e fundo | O aparelho |
 | Fundos (`fundos.js`) | Folha › Fundo da tela; na cidade, a loja ou as Opções | Pontos | O fundo em uso e os comprados | Atrás do aparelho |
 | Idiomas (`lingua.js`) | Folha › Idioma; na cidade, as Opções | `textos.js` | O idioma escolhido | Toda a tela |
+
+## As terras do leste
+
+```mermaid
+flowchart TD
+  rua[Rua da praça] --> campos[Campos dourados] --> bosque[Bosque dos Sussurros]
+  campos -->|com as botas| pantano[Pântano da Névoa]
+  campos -->|ponte| vila[Vila Velha] --> costa[Costa Quebrada]
+  vila -->|com a picareta| ruinas[Ruínas do Rei] -->|com a lanterna| fundezas[Fundezas]
+  vila --> canion[Cânion Vermelho]
+  vila --> ventos[Campo dos Ventos]
+  bosque --> lago[Lago Espelho]
+  fundezas -->|com os oito selos| rei[Porta do Rei]
+```
+
+```mermaid
+flowchart LR
+  anda[Andar e coletar] --> mochila[(Mochila)]
+  mochila -->|doar| museu[Casa das Lembranças] -->|estante completa| muda[Um móvel, e algo muda no mundo]
+  morador[Falar com quem mora lá] --> missao[Missão] -->|entregar| premio[Pontos, móvel ou ferramenta] --> abre[Uma passagem nova]
+  gente[Falar com qualquer morador] --> lenda[Lenda] --> pistas[Pistas, cada uma no seu lugar e na sua hora] --> fim[É verdade ou era invenção]
+  altar[Altar] -->|enigma resolvido| selo[Selo]
+  anda -->|de vez em quando| bilhete[Bilhete] --> caixa[Caixa enterrada]
+```
+
+Missão, lenda, bilhete e selo ficam no Caderno, que também leva até o próximo passo. Nada tem prazo. O marco aceso leva a outro marco.
+
+## O tempo bravo
+
+```mermaid
+flowchart TD
+  calmo[Tempo calmo] -->|18 a 33 minutos de cidade| aviso[Aviso de 45 segundos, com a seta até o teto mais perto]
+  aviso --> bravo{Está debaixo de um teto?}
+  bravo -- sim --> passa[Passa, e ele ganha pontos]
+  bravo -- não --> perde[Perde um coração a cada 6 a 10 segundos]
+  perde -->|chega a um teto| passa
+  perde -->|cinco corações| desmaia[Desmaia: acorda perto de casa, doente] --> remedio[Remédio]
+```
+
+Vale como teto estar encostado em qualquer construção, dentro de casa ou nas Fundezas; no calorão, também a sombra de uma árvore.
+Com um menu, o mapa, a folha, um enigma, a pesca ou um jogo à frente, a contagem espera. Não começa com bebê, doente, dormindo, de barco, em evento nem longe demais de um teto. O desmaio não
+conta como erro de cuidado; a doença sem remédio segue a regra de sempre.
 
 ## Comprar um móvel
 
@@ -105,6 +151,9 @@ flowchart TD
 Os avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular". O botão Voltar fecha a folha; depois é o B
 na cidade e o C no aparelho; sem nada para fechar, avisa, e o segundo toque sai. Em pausa, antes de nascer e depois da despedida não há
 aviso.
+
+O segredo do volume: 15 toques seguidos no volume para baixo e uma pausa dão 1000 pontos; se seguir até 20, em vez dos pontos, ele se cura e
+todas as barras vão ao máximo. Segurar o botão conta um toque só, e o volume muda como sempre.
 
 ## O que sai do aparelho
 

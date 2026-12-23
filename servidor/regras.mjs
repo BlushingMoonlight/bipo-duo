@@ -17,7 +17,14 @@ const FEIO = /\b(porra\w*|caralh\w*|merda\w*|fod(a|e|i|er|ase|ido|ida)(-?se)?|fo
 const FEIO5 = /^(porra|merda|merde|foda|bucet|puta|puto|putas|putes?|viado|vadia|bicha|piroc|xota|nazis?|fuck|shit|bitch|cunts?|pussy|nigg|niger|whore|sluts?|porno?|cuzao|hitl|polla|joder|hure|cazzo|hoer|chuj|pizd|kurw|penis|anus)$|^(fuck|nigg|kurw|chuj|pizd|porn|shit|hitl)|^(cu|fuk|fck|fdp|pqp|ass|dick|dicks|cock|cocks|fag|fags|rape|sex|sexo|sexy|nude|nudes|troia|kut|lul|cipa|kys)$/;
 const CONTATO = /https?:|www\.|\b[\w-]{2,}(\.|\s*\(?(dot|ponto|punto|punkt)\)?\s*)(com|net|org|br|gg|io|me|tv|app|link)\b|[@#]\w|\S+@\S+|\b(whats(app)?|wpp|zap(zap)?|insta(gram)?|telegram|facebook|discord|snap(chat)?|tik ?tok)\b/;
 
-export const nomeLimpo = n => !FEIO5.test(solto(n).replace(/\./g, ''));
+/** Nome novo: de 3 a 10 letras e números, sem palavra feia nem nome que pareça ser da equipe. Devolve o motivo do não, ou null. */
+export const nomeNao = n => typeof n !== 'string' || !/^[A-Z0-9]{3,10}$/.test(n) ? 'forma' : n === 'PALU' || nomeEquipe(n) || CONTATO_NOME(n) || !nomeLimpo(n) ? 'feia' : null;
+// Nome não tem espaço, então a palavra feia pode vir colada em outra: estes pedaços não valem em lugar nenhum dele.
+const PEDACO = /porra|caralh|bucet|piroc|xoxot|punhet|boquet|estupr|arromb|merda|merde|mierd|cuzao|putinh|putar|^puta|^puto|daputa|foder|fodas|viado|vadia|vagabun|sexo|porn|nazis|hitler|pedofil|pedoph|suicid|penis|vagina|fuck|bitch|cunt|nigg|faggot|whore|slut|rapist|shit|asshole|putain|encul|salop|conn?ard|scheis|fotze|wichs|arschl|hurens|cazzo|stronz|puttan|vaffan|froci|gilipol|cabron|pendej|joder|marico|polla|kurw|pizd|chuj|pierdol|kanker|klootz|neuk/;
+export const nomeLimpo = n => { const s = solto(n).replace(/\./g, ''), u = unica(s); return !(FEIO5.test(s) || FEIO.test(s) || FEIO.test(u) || PEDACO.test(s) || PEDACO.test(u)); };
+/** Nome que pareceria ser de quem cuida do jogo. PALU fica de fora: é o de quem ainda não tem nome. */
+export const nomeEquipe = n => /^(MOPALU|PALU.|ADM|EQUIPE|OFICIAL|OFFICIAL|SUPORTE|SUPPORT|STAFF|MODERADO|MODERATO)/.test(n);
+const CONTATO_NOME = n => (n.match(/\d/g) ?? []).length >= 6 || /^(INSTA|WHATS|WPP|ZAPZAP|TELEGRAM|DISCORD|TIKTOK|SNAPCHAT|FACEBOOK)/.test(n);
 /** A fala do teclado: devolve {texto} para mandar, ou {nao: motivo}. */
 export function fala(s) {
   if (typeof s !== 'string') return {nao: 'vazia'};
@@ -32,14 +39,14 @@ export function fala(s) {
 const ROUPAS = ['hat', 'face', 'neck', 'body', 'back'];
 /** O bichinho como os outros veem. Devolve só o que se conhece, ou null. */
 export function bicho(o) {
-  if (!o || typeof o !== 'object' || !curto(o.f, 4) || typeof o.n !== 'string' || !/^[A-Z0-9.]{1,5}$/.test(o.n) || !['M', 'F'].includes(o.g)) return null;
+  if (!o || typeof o !== 'object' || !curto(o.f, 4) || typeof o.n !== 'string' || !/^[A-Z0-9.]{1,10}$/.test(o.n) || !/^[A-Z0-9.]{1,10}$/.test(o.j) || !['M', 'F'].includes(o.g)) return null;
   if (!['baby', 'kid', 'teen', 'adult', 'elder', 'secret'].includes(o.st)) return null;
   const w = {};
   for (const k of ROUPAS) if (curto(o.w?.[k])) w[k] = o.w[k];
-  return {n: nomeLimpo(o.n) ? o.n : 'PALU', f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
+  return {n: o.n, j: o.j, f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
     s: inteiro(o.s, 1, 5) ? o.s : 2, a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
-export const lugar = (x, y) => inteiro(x, 0, 43) && inteiro(y, 0, 147);
+export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
 
 const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora'];
 /** A casa por dentro: os cômodos e os móveis no lugar. */

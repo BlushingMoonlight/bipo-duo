@@ -9,7 +9,8 @@ const blit=(a,x,y,flip,v=1)=>a.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[f
 const t8=(n,x,y,v)=>blit(T8[n],x,y,0,v);
 const tw=s=>{let w=0;for(const c of String(s))w+=c===" "?2:(FONT[c]||FONT["?"]).split("|")[0].length+1;return w-1};
 const text=(s,x,y,v=1)=>{for(const c of String(s)){if(c===" "){x+=2;continue}const g=(FONT[c]||FONT["?"]).split("|");blit(g,x,y,0,v);x+=g[0].length+1}return x};
-const ctext=(s,y,v)=>text(s,Math.max(0,Math.floor((W-tw(s)+1)/2)),y,v);
+/* o que não cabe no visor passa devagar, da direita para a esquerda */
+const ctext=(s,y,v)=>{const w=tw(s);return text(s,w>W?3-Math.max(0,Math.floor(T/130)%(w+14)-6):Math.max(0,Math.floor((W-w+1)/2)),y,v)};
 const box=(x,y,w,h,v=1)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,v)};
 const frame=(x,y,w,h)=>{for(let i=0;i<w;i++){px(x+i,y);px(x+i,y+h-1)}for(let j=0;j<h;j++){px(x,y+j);px(x+w-1,y+j)}};
 const chk=(x,y,w,h,o=0)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if((x+i+y+j+o)%2)px(x+i,y+j)};
@@ -109,7 +110,7 @@ function give(k,i){const o=k==="f"?S.foods:S.items;if(cnt(o)>=(k==="f"?15:30))re
 const take=(k,i)=>{const o=k==="f"?S.foods:S.items;if(--o[i]<=0)delete o[i]};
 /* ---------- cenas ---------- */
 let D3=null,ui={mode:"main",ic:0},sc=null,queue=[],idle=0,T=performance.now();
-const go=(mode,o={})=>{ui=Object.assign({mode,ic:mode==="main"?0:ui.ic},o);idle=T;hush()};
+const go=(mode,o={})=>{ui=Object.assign({mode,ic:mode==="main"?0:ui.ic},o);idle=T;hush();if(mode==="name")setTimeout(escreveNome,350)};
 const home=()=>go("main");
 const play=(dur,draw,o={})=>{sc=Object.assign({dur,draw,t0:T,skip:true},o);if(o.snd)tune(o.snd)};
 const seq=(l,end)=>{const a=l.slice(),n=()=>{const s=a.shift();if(!s)return end&&end();play(s[0],s[1],{skip:s[2]?.skip??true,snd:s[2]?.snd,end:()=>{s[2]?.done?.();n()}})};n()};
@@ -124,7 +125,7 @@ const swirl=()=>chk(0,0,W,H,0);
 const evolve=o=>seq([[1500,t=>pet(o,k5(t)?"ok":"zz",k5(t),8,14)],[1200,t=>{pet(o,"ok",0,8,14);chk(0,H-Math.floor(t/40),W,30,Math.floor(t/150))}],[1500,t=>{if(Math.floor(t/250)%2)pet(me(),"ok",0,8,14);chk(0,0,W,Math.max(0,30-Math.floor(t/50)))}],[3500,t=>{pet(me(),k5(t)?"joy":"open",0,8,14-(k5(t)?3:0));t8("star",k5(t)?1:0,2);t8("star",k5(t)?24:23,2)}]].map((s,i)=>i?s:[...s,{snd:SOM.evo}]),home);
 const eggA=DuoArt.rows(`......## ....##.. ...#.... ..#....# ..#...## .#....## .#.##... #..##... #....... #......# #.....## .#.##..# .#.##... ..#..... ...##... .....###`).map(DuoArt.mir);
 const born0=()=>seq([[1500,t=>blit(eggA,8+Math.floor(t/120)%2,12),{skip:false,snd:SOM.start}],[1200,t=>{blit(eggA,8,12);for(let x=9;x<23;x++)px(x,20+(x+Math.floor(t/200))%2,k5(t))},{skip:false}],[2500,t=>{pet(me(),"joy",k5(t),8,14);blit(eggA.slice(11),8,25)},{skip:false,snd:SOM.good}],[2500,()=>{ctext("GENDER",4);ctext(S.P.g==="M"?"BOY":"GIRL",11);pet(me(),"ok",0,8,14)}]],askName);
-const askName=()=>go("name",{title:"NAME",s:"",ch:0,cb:n=>{S.P.name=n;S.st="on";note("Nome: "+n);save();home();if(calling())tune(SOM.call)}});
+const askName=()=>go("name",{title:"NAME",t:"p",cb(){S.st="on";note("Nome: "+S.P.name);save();home();if(calling())tune(SOM.call)}});
 /* ---------- menus ---------- */
 const menu=(o,pick,back=home,x={})=>go("menu",{ic:ui.ic,o,cur:x.key?Math.min(S.cur[x.key]||0,o.length-1):x.cur||0,pick,back,...x});
 const ask=(l,yes,no=home)=>menu(["YES","NO"],i=>i?no():yes(),no,{title:l,cur:1});
@@ -250,7 +251,7 @@ function wedding(m,arr){const f=me();marry(m,arr);seq([[3000,t=>{const x=Math.mi
 /* ---------- conexão ---------- */
 const NET={room:null,id:"p"+Math.random().toString(36).slice(2,9),want:null,until:0,peer:null,sid:null,last:0};
 const vis=()=>({f:me(),n:S.P.name,g:S.P.g,o:S.id,luck:S.P.luck,ad:S.P.adG,gift:S.gift,day:S.P.m>=1440&&stg()==="adult"||stg()==="elder",tr:S.P.tr});
-const clean=o=>{if(!o||typeof o!=="object"||!Object.hasOwn(C,o.f)||!/^[A-Z0-9.]{1,5}$/.test(o.n)||!["M","F"].includes(o.g)||!/^[a-z0-9]{3,20}$/.test(o.o))return null;const gf=Array.isArray(o.gift)&&["f","i"].includes(o.gift[0])&&Object.hasOwn(o.gift[0]==="f"?FOOD:ITEM,o.gift[1])?[o.gift[0],o.gift[1]]:null;return{f:o.f,n:o.n,g:o.g,o:o.o,luck:clamp(+o.luck||1,1,5),ad:Object.hasOwn(RT,o.ad)?o.ad:"normal",gift:gf,day:!!o.day,tr:clamp(+o.tr||0,0,10)}};
+const clean=o=>{if(!o||typeof o!=="object"||!Object.hasOwn(C,o.f)||!/^[A-Z0-9.]{1,10}$/.test(o.n)||!["M","F"].includes(o.g)||!/^[a-z0-9]{3,20}$/.test(o.o))return null;const gf=Array.isArray(o.gift)&&["f","i"].includes(o.gift[0])&&Object.hasOwn(o.gift[0]==="f"?FOOD:ITEM,o.gift[1])?[o.gift[0],o.gift[1]]:null;return{f:o.f,n:o.n,g:o.g,o:o.o,luck:clamp(+o.luck||1,1,5),ad:Object.hasOwn(RT,o.ad)?o.ad:"normal",gift:gf,day:!!o.day,tr:clamp(+o.tr||0,0,10)}};
 function link(){const p=S.P;if(p.sleep||!petsOK()||calling()||S.fam)return tune(SOM.no);menu(["GAME","PRESENT","VISIT","PLAZA"],i=>i===3?goOut():standby(["GAME","PRESENT","VISIT"][i]),home,{key:"link"})}
 function standby(kind){NET.want=kind;NET.until=T+45000;NET.sid=null;NET.last=0;go("wait",{ic:5})}
 function send(t,d){try{const r=NET.room?.emit(t,d);r?.catch?.(()=>{})}catch{}}
@@ -316,7 +317,7 @@ function draw(){buf.fill(0);const m=ui.mode;
  else if(m==="wait"){ctext("STAND",6);ctext("BY",13);const k=Math.floor(T/400)%4;for(let i=0;i<k;i++)box(11+i*4,22,2,2)}
  else if(m==="code"){pet("n5","open",0,8,8);for(let i=0;i<ui.s.length;i++)box(i*4+1,26,2,2)}
  else if(m==="digits"){if(ui.title)ui.title.split(" ").forEach((s,i)=>ctext(s,1+i*7));const pr=ui.n>5?5:ui.n;ui.s.forEach((d,i)=>{const x=2+(i%pr)*6,y=(ui.title?19:7)+Math.floor(i/pr)*10;if(i===ui.i){box(x-1,y-1,5,7);text(d,x,y,0)}else text(d,x,y)})}
- else if(m==="name"){const l=ui.title.split(" ");l.forEach((s,i)=>ctext(s,1+i*7));const y=20;for(let i=0;i<5;i++){const x=2+i*6;if(i<ui.s.length)text(ui.s[i],x,y);else if(i===ui.s.length){if(k5(T)||ui.hot>T)text(LET[ui.ch],x,y)}box(x,y+7,4,1)}}
+ else if(m==="name"){const l=ui.title.split(" ");l.forEach((s,i)=>ctext(s,1+i*7));for(let i=0;i<5;i++)box(2+i*6,27,4,1);if(k5(T))box(2,20,4,6)}
  else if(m==="clock"||m==="set")clock(m==="set");
  else if(S.st==="off"||S.st==="egg")blit(eggA,8+(Math.floor(T/700)%2),12);
  else if(S.st==="on")mainPet();
@@ -333,9 +334,10 @@ let pzUI=false;function pzSync(){const p=ui.mode==="praca";if(p===pzUI)return;pz
 function render(){pzSync();if(pzUI&&!sc){const f=PZ.frame(T);pzSync();if(pzUI){if(f){if(D3)D3.photo(f);else{const c=$("scr"),x=c.getContext("2d");if(c.width!==640){c.width=640;c.height=704}x.drawImage(f,0,0)}}D3?.frame(T);return}}
  draw();if(D3){D3.screen(buf,ui.ic,attn());D3.signal(ui.mode==="wait");D3.frame(T);return}paint2d();document.querySelectorAll(".ics svg").forEach((e,i)=>e.classList.toggle("on",i<9?ui.ic===i+1:attn()))}
 /* ---------- botões ---------- */
-const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.";
 const novoOvo=()=>{S.gen=1;S.grp="first";S.luck=3;S.g=null;S.st="egg";S.egg=1;S.ms=0;S.P=null;S.mm=0;note("Ovo novo");tune(SOM.start);save()};
-function askOwner(){go("name",{title:"USER NAME",s:"",ch:0,cb:n=>{S.owner=n;S.st="egg";S.egg=1;S.ms=0;note("Ovo novo");save();home();tune(SOM.start)}})}
+/* o visor mostra NAME e a tela do nome abre por cima; o B abre de novo se ela sumir */
+function escreveNome(){const u=ui;if(window.MopaluNome.aberta)return;window.MopaluNome.pede(u.t).then(ok=>{if(ok&&ui===u)u.cb()})}
+function askOwner(){go("name",{title:"USER NAME",t:"j",cb(){S.st="egg";S.egg=1;S.ms=0;note("Ovo novo");save();home();tune(SOM.start)}})}
 function press(k){wake();idle=T;
  if(k==="AB"&&ui.mode==="play"&&!sc){ui.key("A");ui.mode==="play"&&!sc&&ui.key("B");return}
  if(k==="AB"){if(S.st==="on"&&ui.mode==="main"){S.paused=!S.paused;tune(SOM.key);sync();save()}return}
@@ -349,7 +351,7 @@ function press(k){wake();idle=T;
  if(m==="wait"){if(k==="C"){NET.want=null;home()}return}
  if(m==="code"){ui.s+=k;if(ui.s.length===8)useCode(ui.s);return}
  if(m==="digits"){if(k==="A")ui.s[ui.i]=(ui.s[ui.i]+1)%10;else if(k==="C"){if(ui.i)ui.i--;else ui.back()}else if(++ui.i>=ui.n)ui.cb(ui.s);return}
- if(m==="name"){ui.hot=T+500;if(k==="A")ui.ch=(ui.ch+1)%LET.length;else if(k==="B"){ui.s+=LET[ui.ch];ui.ch=0;if(ui.s.length>=5)ui.cb(ui.s)}else if(ui.s)ui.cb(ui.s);return}
+ if(m==="name"){escreveNome();return}
  if(m==="set"){ui.hot=T+500;if(k==="B"){ui.fi=(ui.fi+1)%(ui.bd?2:4);return}if(k==="C"){if(ui.bd)return askOwner();S.t-=S.t%60000;S.ms=0;if(S.st==="off")return go("set",{fi:0,bd:1});save();return go("clock")}
   if(ui.bd){const L=[0,31,29,31,30,31,30,31,31,30,31,30,31];if(ui.fi)S.bd[1]=S.bd[1]%L[S.bd[0]]+1;else{S.bd[0]=S.bd[0]%12+1;S.bd[1]=Math.min(S.bd[1],L[S.bd[0]])}return}
   const d=D(),y=d.getUTCFullYear(),v=[d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes()],mx=[12,new Date(Date.UTC(y,v[0]+1,0)).getUTCDate(),24,60];if(ui.fi===1)v[1]=v[1]%mx[1]+1;else v[ui.fi]=(v[ui.fi]+1)%mx[ui.fi];v[1]=Math.min(v[1],new Date(Date.UTC(y,v[0]+1,0)).getUTCDate());S.t=Date.UTC(y,...v);return}
@@ -396,14 +398,14 @@ Object.assign(PT,{bread:"Pão",pudding:"Pudim",cereal:"Cereal",cone:"Casquinha",
 const MUS=window.MopaluMusica(()=>ac,()=>S.sound);/* a folha: o menu do aparelho, por cima do jogo, com uma página para cada assunto */
 const folha=(()=>{const d=$("folha"),T={menu:"Menu"};let pg="menu",certo=null;for(const b of d.querySelectorAll("[data-p]"))T[b.dataset.p]=b.querySelector("span").textContent;
  const botao=(t,cl)=>{const b=document.createElement("button");b.className=cl||"";if(t){const s=document.createElement("span");s.textContent=t;b.append(s)}return b};
- function pinta(){if(!d.open)return;$("ft").textContent=TR(T[pg]);$("fv").style.visibility=pg==="menu"?"hidden":"";$("idv").textContent=window.MopaluLang.name();$("fuv").textContent=TR(FU.acha(S.pz?.fu).n);
+ function pinta(){if(!d.open)return;$("ft").textContent=TR(T[pg]);$("fv").style.visibility=pg==="menu"?"hidden":"";$("idv").textContent=window.MopaluLang.name();$("nomes").hidden=S.st==="off";$("njv").textContent=S.owner||"";$("npv").textContent=S.P?.name||"";$("npb").hidden=!S.P?.name;$("fuv").textContent=TR(FU.acha(S.pz?.fu).n);
   if(pg==="idioma")$("idiomas").replaceChildren(...window.MopaluLang.list().map(([k,n])=>{const b=botao(n,"linha");b.setAttribute("aria-current",k===LG());b.onclick=()=>{window.MopaluLang.set(k);pinta()};return b}));
   if(pg==="fundos"){$("saldo").textContent=TR(`Você tem ${S.pts} pontos.`);$("fundos").replaceChildren(...FU.L.map(f=>{const b=botao(""),v=document.createElement("div"),n=document.createElement("span"),p=document.createElement("b"),tem=fundo.tem(f.id),usa=(S.pz?.fu||"ceu")===f.id;v.className="ver";v.style.background=f.bg||"#7fd0f2";if(!f.bg)v.style.cssText+=";--sun:#fff;--h1:#4b8df0;--h2:#23306b";v.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f.d()}<rect x="118" y="225" width="164" height="212" rx="52" fill="#ff7a35"/><rect x="138" y="244" width="124" height="126" rx="16" fill="#fff3dc"/><rect x="150" y="256" width="100" height="102" rx="4" fill="#e4ecd6"/></svg>`;
     n.textContent=TR(f.n);p.textContent=TR(usa?"Em uso":tem?"Usar":certo===f.id?S.pts<f.p?`Faltam ${f.p-S.pts} pontos`:"Toque para comprar":`${f.p} pontos`);b.setAttribute("aria-pressed",usa);b.append(v,n,p);b.onclick=()=>{wake();if(tem)fundo.usa(f.id);else if(certo===f.id&&fundo.compra(f.id))certo=null;else{certo=f.id;tune(SOM.key)}pinta()};return b}))}}
  function vai(p){pg=p;certo=null;for(const q of d.querySelectorAll("[data-pg]"))q.hidden=q.dataset.pg!==p;d.querySelector(".pgs").scrollTop=0;pinta()}
  const fecha=()=>d.open&&d.close(),volta=()=>pg==="menu"?fecha():vai("menu");
  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)vai(b.dataset.p);else if(e.target===d)fecha()});d.addEventListener("cancel",e=>{if(pg!=="menu"){e.preventDefault();vai("menu")}});
- $("fv").onclick=volta;$("fx").onclick=fecha;$("mn").onclick=()=>{wake();d.showModal();sync();vai("menu")};
+ for(const[b,t]of[["njb","j"],["npb","p"]])$(b).onclick=()=>window.MopaluNome.pede(t,{sai:true}).then(()=>{pinta();sync()});$("fv").onclick=volta;$("fx").onclick=fecha;$("mn").onclick=()=>{wake();d.showModal();sync();vai("menu")};
  $("ovo").onclick=()=>{fecha();if(S.st==="dead")novoOvo();sync()};$("hora").onclick=()=>{fecha();if(S.st==="off"){if(ui.mode==="main")press("B");return}if(S.st==="name"||["play","name","praca"].includes(ui.mode))return;if(S.paused){S.paused=false;sync()}sc=null;home();go("set",{fi:0})};
  return{pinta,fecha,volta,get aberta(){return d.open}}})();
 /* o fundo da tela: o que está à mostra, e o que a pessoa só está olhando */
@@ -413,8 +415,8 @@ const fundo={tem:id=>PZ.Z().fus.includes(id),ver(id){verF=id},usa(id){PZ.Z().fu=
 const cuida={vis:()=>vis(),jogo:()=>JSON.stringify(S),troca(j){try{const o=JSON.parse(j);if(o?.v!==1)return false;adopt(o);return true}catch{return false}},sono:()=>!!yawn(),bebe:()=>!!S.P&&stg()==="baby",fase:()=>S.P?stg():"",
 /* jogos clássicos: devolve o motivo quando ele não pode jogar */
 naoPode(k){const p=S.P;return!petsOK()?"mal":SR[stg()]<MINST[k]?"peq":p.wt<MINW[stg()]+3?"leve":null},peso:()=>S.P.wt,conta,
-nome(n){S.P.name=n;S.st="on";note("Nome: "+n);save();if(calling())tune(SOM.call)},ovo:novoOvo,remedioBebe(){if(!S.fam?.sick)return false;S.fam.sick=0;save();return true},
-pretendente,semMM(){S.mm=0;save()},casa(m,arr){marry(m,arr)},LET,rival:()=>one(cast(x=>x.st==="adult")).id,jogou(w,n=1){const p=S.P;if(!petsOK())return false;p.wt=Math.max(MINW[stg()],p.wt-w);p.ha=Math.min(5,p.ha+n);heal();save();return true},
+nome(){S.st="on";note("Nome: "+S.P.name);save();if(calling())tune(SOM.call)},ovo:novoOvo,remedioBebe(){if(!S.fam?.sick)return false;S.fam.sick=0;save();return true},
+pretendente,semMM(){S.mm=0;save()},casa(m,arr){marry(m,arr)},rival:()=>one(cast(x=>x.st==="adult")).id,jogou(w,n=1){const p=S.P;if(!petsOK())return false;p.wt=Math.max(MINW[stg()],p.wt-w);p.ha=Math.min(5,p.ha+n);heal();save();return true},
 luz(){const p=S.P;p.light=!p.light;if(p.sleep){if(p.light&&!p.litE)p.call.light=p.call.light??0;else delete p.call.light}else if(!p.light&&yawn()){p.sleep=true;p.lit=0;p.litE=false;p.ha=Math.min(5,p.ha+1);p.early=1;note("Dormiu cedo")}else p.light=true;save();return p.sleep},
 remedio(){const p=S.P;if(!p.sick&&!p.tooth)return 0;if(p.sick)p.sick--;else p.tooth=0;const ok=!p.sick&&!p.tooth;if(ok){p.sickM=0;delete p.call.sick;note("Curado")}save();return ok?2:1},
 limpa(){const n=S.P.poop;S.P.poop=0;save();return n},
@@ -443,7 +445,7 @@ addEventListener("pagehide",()=>{save();push(true)});
 let ht="",hU=0,shown="";const hint=(t,ms=3500)=>{ht=t;hU=T+ms};
 const ICN=["","Estado dele","Comida","Banheiro","Jogos, itens e loja","Conexão","Disciplina","Remédio","Luz","Caderno"];
 function tip(){let t=T<hU?ht:"";const p=S.P,m=ui.mode;
- if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?(ui.bd?"Seu aniversário: A muda, B troca dia e mês, C confirma.":"A muda o número, B passa ao próximo, C confirma."):m==="name"?"A troca a letra, B grava, C termina. São até 5 letras.":S.st==="off"?"Aperte B para acertar a data e a hora.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="wait"?(NET.room?"Procurando outro Mopalu com esta página aberta…":"Sem rede aqui. Use o vizinho de teste, na bancada."):m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":"Dormindo. Boa noite."):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":"Tudo bem com ele. A escolhe um ícone.";
+ if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?(ui.bd?"Seu aniversário: A muda, B troca dia e mês, C confirma.":"A muda o número, B passa ao próximo, C confirma."):m==="name"?"Aperte B para escrever o nome.":S.st==="off"?"Aperte B para acertar a data e a hora.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="wait"?(NET.room?"Procurando outro Mopalu com esta página aberta…":"Sem rede aqui. Use o vizinho de teste, na bancada."):m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":"Dormindo. Boa noite."):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":"Tudo bem com ele. A escolhe um ícone.";
  if(t!==shown||tipL!==LG()){shown=t;tipL=LG();const e=$("hint");e.textContent=TR(t);e.style.fontSize="";if(ui.mode==="praca"){const r=(Math.min(innerWidth,576)-34)/e.scrollWidth;if(r<1)e.style.fontSize=Math.max(10.5,Math.floor(15*r*2)/2)+"px"}}if($("bench").open&&T-nT>500){nT=T;bench()}if($("pw").textContent!==daily().replace(/(.{5})/,"$1 "))$("pw").textContent=daily().replace(/(.{5})/,"$1 ")}
 let nT=0,lg="",tipL="";const LG=()=>window.MopaluLang?.get()||"pt",TR=s=>window.MopaluTr?window.MopaluTr(s):s;
 function bench(){const p=S.P,a=S.st==="on"&&p,d=D(),r=[["Data",pad2(d.getUTCDate())+"/"+pad2(d.getUTCMonth()+1)+" "+pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())],["Forma",p?C[p.f].n:"Ovo"],["Fome",a?p.hu+"/6":"–"],["Felicidade",a?p.ha+"/5":"–"],["Treino",a?p.tr+"/10":"–"],["Peso",a?p.wt+" lb":"–"],["Erros físicos",p?.ph??0],["Erros mentais",p?.me??0],["Doenças na fase",p?.ills??0],["Muda em",a&&LEN[stg()]?Math.max(0,LEN[stg()]-p.m)+" min":"–"],["Geração",S.gen],["Pontos",S.pts]];
@@ -486,7 +488,7 @@ dp.addEventListener("pointerdown",e=>{e.preventDefault();try{dp.setPointerCaptur
 dp.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b&&e.detail===0){dir(b.dataset.d);setTimeout(()=>dir(null),120)}});
 for(const[id,k]of[["gA","A"],["gB","B"]]){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add("dn");dn(k)});for(const n of["pointerup","pointercancel","lostpointercapture"])b.addEventListener(n,()=>{b.classList.remove("dn");up(k)});b.addEventListener("click",e=>{if(e.detail===0){dn(k);up(k)}})}
 $("stage").addEventListener("contextmenu",e=>e.preventDefault());$("pzc").addEventListener("contextmenu",e=>e.preventDefault());
-const AR={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"};addEventListener("keydown",e=>{if(!pzUI||e.target===TY)return;const a=AR[e.key];if(a){e.preventDefault();if(!e.repeat)dir(a)}else if(e.key==="Enter"&&e.target===document.body){e.preventDefault();openType()}});addEventListener("keyup",e=>{if(pzUI&&AR[e.key]===dcur)dir(null)});
+const AR={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"};addEventListener("keydown",e=>{if(!pzUI||e.target.tagName==="INPUT"||document.querySelector("dialog[open]"))return;const a=AR[e.key];if(a){e.preventDefault();if(!e.repeat)dir(a)}else if(e.key==="Enter"&&e.target===document.body){e.preventDefault();openType()}});addEventListener("keyup",e=>{if(pzUI&&AR[e.key]===dcur)dir(null)});
 {const L=PZ.lab,HH=[null,9,14,18,20,21.5,5.3],HN=["real","9 h","14 h","18 h","20 h","21h30","5h18"];let a=0,b=0,c=0,d=0;$("ll").onclick=e=>{L.full=L.full?null:true;e.currentTarget.textContent="Lua: "+(L.full?"cheia":"real")};$("lh").onclick=e=>{a=(a+1)%HH.length;L.h=HH[a];e.currentTarget.textContent="Hora: "+HN[a]};$("lr").onclick=e=>{b=(b+1)%3;L.rain=[null,true,false][b];e.currentTarget.textContent="Tempo: "+["real","chuva","sol"][b]};$("ls").onclick=e=>{c=(c+1)%5;L.sea=c?c-1:null;e.currentTarget.textContent="Estação: "+(c?PZ.SN[c-1]:"real")};$("le").onclick=e=>{d=(d+1)%8;L.ev=d?d-1:null;e.currentTarget.textContent="Evento: "+(d?PZ.EV[d-1][0].toLowerCase():"real")}}
 /* aparelho 3D */
 const flat=()=>{D3?.destroy();D3=null;document.body.classList.remove("d3")};document.body.classList.add("d3");
@@ -495,6 +497,11 @@ if(!D3)flat();
 window.MopaluLang?.start(sync);sync();loop();
 /* o aplicativo de Android (aparelho.js): simula os próximos minutos numa cópia, sem sorte e sem tocar no jogo de verdade */
 function simula(n,f){const g=[S,evq,bulk,Math.random];S=JSON.parse(JSON.stringify(S));S.t-=S.t%60000;evq=[];bulk=true;Math.random=()=>.999;try{for(let i=1;i<=n&&S.st==="on";i++){S.t+=60000;minute();const e=evq;evq=[];f(S,e,i)}}finally{[S,evq,bulk,Math.random]=g}}
-window.MopaluAparelho?.liga({S:()=>S,ui:()=>ui,cena:()=>sc,corre:running,simula,sono:()=>yawn(),PZ,press,casa:home,folha,digita:()=>typeOn,fecha:closeType});
+/* os nomes: um só dono para cada um. A tela (nome.js) escreve, e o servidor, quando há, diz se está livre. */
+window.MopaluNome=window.NomeMod({TR,S:()=>S,livre:(t,n)=>PZ.REDE.nomeLivre(t,n),grava(t,n){if(t==="j")S.owner=n;else S.P.name=n;save()},som:ok=>tune(ok?SOM.good:SOM.no)});
+/* o segredo do volume: 15 toques para baixo dão pontos; 20 enchem tudo, sem pontos */
+function truque(n){const diz=s=>{hint(s,4000);if(ui.mode==="praca")PZ.avisa(s)};wake();if(n===15){S.pts=Math.min(99999,S.pts+1000);tune(SOM.coin);save();return diz("Segredo! +1000 pontos.")}
+ if(S.st!=="on"||!S.P)return diz("Isso só funciona com o bichinho vivo.");const p=S.P;Object.assign(p,{hu:6,ha:5,tr:10,sick:0,sickM:0,tooth:0,poop:0,pre:0,wt:Math.max(p.wt,MINW[stg()]+5)});p.call=p.call.light!=null?{light:p.call.light}:{};if(S.fam)S.fam.sick=S.fam.sickM=0;PZ.TEMPO.cura();note("Segredo do volume");tune(SOM.evo);save();diz("Segredo! Todas as barras no máximo.")}
+window.MopaluAparelho?.liga({truque,S:()=>S,ui:()=>ui,cena:()=>sc,corre:running,simula,sono:()=>yawn(),PZ,press,casa:home,folha,digita:()=>typeOn,fecha:closeType});
 if(LAB)window.__duo={PZ,PT,goOut,canGo,go,get buf(){return[...buf].join('')},set buf(v){},render,get T(){return T},get S(){return S},get ui(){return ui},get sc(){return sc},get D3(){return D3},NET,minute,advance,press,C,FOOD,ITEM,SOUV,decide,meet,clean,conta,marry,enter,born,shop,daily,DATE,play:(d,f)=>play(d,f),G,games:()=>G,adopt,openIcon,clearQ(){evq=[];queue=[];sc=null;ui={mode:"main",ic:0}},bulk(v){bulk=v},buy,use,wedding,matchmaker,prize};
 }

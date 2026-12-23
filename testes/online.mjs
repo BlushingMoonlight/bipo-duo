@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import WebSocket from 'ws';
 import {bancoVazio, ligar} from './apoio.mjs';
-import {bicho, casa, fala, nomeLimpo} from '../servidor/regras.mjs';
+import {bicho, casa, fala, nomeLimpo, nomeNao} from '../servidor/regras.mjs';
 
 // 1. As regras, sem servidor.
 for (const s of ['oi, tudo bem?', 'Vamos pescar no lago', 'classe de computação', 'I love this shop', 'ça va bien ?', 'Está linda a sua casa!', 'skate às 15h']) assert.equal(fala(s).texto, s, s);
@@ -16,7 +16,8 @@ for (const n of ['NAZIR', 'HOERA', 'CUTE', 'DUDA', 'TOM', 'ASSIS', 'KUTI', 'PUTR
 for (const n of ['KURWA', 'MERDE', 'PUTE', 'VADIA', 'JODER', 'PENIS', 'ANUS', 'ASS', 'F.U.C', 'NAZI', 'PUTA', 'SH1T']) if (n !== 'F.U.C') assert.equal(nomeLimpo(n), false, n);
 assert.equal(fala('\u200b  ').nao, 'vazia'); assert.equal(fala('a'.repeat(99)).texto.length, 60);
 assert.equal(nomeLimpo('PALU'), true); assert.equal(nomeLimpo('CUTE'), true); assert.equal(nomeLimpo('FUCK'), false);
-const eu = (o = {}) => ({n: 'TICO', f: 's1', g: 'M', st: 'adult', w: {hat: 'palha'}, c: null, s: 3, a: 'normal', d: true, b: false, ...o});
+let vez = 0;
+const eu = (o = {}) => ({n: 'TICO', j: 'JOANA', f: 's1', g: 'M', st: 'adult', w: {hat: 'palha'}, c: null, s: 3, a: 'normal', d: true, b: false, ...o});
 assert.equal(bicho({...eu(), f: '<b>'}), null); assert.equal(bicho({...eu(), n: 'tico'}), null); assert.deepEqual(bicho({...eu(), w: {hat: '<i>', x: 'a'}, z: 1}).w, {});
 const CASA = {ap: false, n: 0, cs: {quarto: {wall: 1, floor: 0, rm: [{i: 'casal', x: 1, y: 1}]}, sala: {wall: 6, floor: 1, rm: [{i: 'sofa', x: 1, y: 0}]}}, fishN: {'Carpa dourada': 1}, bugN: {}};
 assert.deepEqual(casa(CASA), CASA); assert.equal(casa({cs: {sala: CASA.cs.sala}}), null); assert.equal(casa({cs: {...CASA.cs, sala: {wall: 1, floor: 1, rm: Array(99).fill({i: 'a', x: 0, y: 0})}}}), null);
@@ -30,10 +31,27 @@ async function jogador(o, c, op) {
   ws.on('message', d => { const m = JSON.parse(d); l.push(m); for (const e of [...esp]) if (e.f(m)) { esp.splice(esp.indexOf(e), 1); e.ok(m); } });
   const j = {...c, c, ws, l, fechou: new Promise(ok => ws.on('close', ok)), manda: (...m) => ws.send(JSON.stringify(m)), tem: k => l.filter(m => m[0] === k), limpa: () => { l.length = 0; },
     espera: (k, f = () => true, ms = 3000) => { const g = m => m[0] === k && f(m), i = l.findIndex(g); if (i >= 0) return Promise.resolve(l.splice(i, 1)[0]); return new Promise((ok, nao) => { esp.push({f: g, ok: m => { l.splice(l.indexOf(m), 1); ok(m); }}); setTimeout(() => nao(new Error(`${o?.n}: não chegou ${k}; veio ${JSON.stringify(l).slice(0, 300)}`)), ms).unref(); }); }};
-  await new Promise((ok, nao) => { ws.on('open', ok); ws.on('error', nao); }); j.manda('ola', {v: 1, ...c, eu: eu(o), x: 22, y: 24}); await j.espera('correio'); return j;
+  await new Promise((ok, nao) => { ws.on('open', ok); ws.on('error', nao); }); j.manda('ola', {v: 1, ...c, eu: eu({j: `JOG${++vez}`, n: `BICHO${vez}`, ...o}), x: 22, y: 24}); await j.espera('correio'); return j;
 }
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${Date.now() - t} ms)`); } catch (e) { console.error(`RUIM ${n}: ${e.stack}`); process.exitCode = 1; } };
 let A, B, C;
+for (const n of ['NAZIR', 'DISPUTA', 'ASSIS', 'COMPUTADOR', 'CUTE', 'REPUTACAO', 'DUDA', 'CLASSE', 'JEAN', 'LUA27', '3IRMAOS', 'ABCDEFGHIJ']) assert.equal(nomeNao(n), null, n);
+for (const n of ['AB', 'ABCDEFGHIJK', 'jean', 'JO AO', 'JOÃO', 'A.B.', null]) assert.equal(nomeNao(n), 'forma', String(n));
+for (const n of ['CARALHO', 'BUCETA', 'PUTINHA', 'MIERDA', 'MOTHERFUCK', 'XNIGGER', 'SEXO18', '4799999999', 'INSTAJOAO', 'ADMIN1', 'MOPALU', 'PALU', 'FUCK', 'SH1T']) assert.equal(nomeNao(n), 'feia', n);
+await caso('nome de jogador e de bichinho têm um dono só', async () => {
+  const livre = async (t, n, c) => (await api('POST', 'nome', c, {t, n})).nao;
+  assert.equal(await livre('j', 'MARINA'), null); const p = await jogador({j: 'MARINA', n: 'PIPOCA'});
+  assert.deepEqual([await livre('j', 'MARINA'), await livre('p', 'PIPOCA'), await livre('p', 'MARINA'), await livre('j', 'MARINA', p.c), await livre('j', 'X')], ['dono', 'dono', null, null, 'forma']);
+  // Quem chega com o nome de outro não entra: recebe quais nomes trocar.
+  const recusa = async o => { const c = await api('POST', 'conta'), ws = new WebSocket(s.url.replace('http', 'ws') + '/online'); let m; ws.on('message', d => { m = JSON.parse(d); }); ws.on('open', () => ws.send(JSON.stringify(['ola', {v: 1, ...c, eu: eu(o), x: 22, y: 24}]))); const k = await new Promise(ok => ws.on('close', ok)); return [k, m]; };
+  assert.deepEqual(await recusa({j: 'MARINA', n: 'PIPOCA'}), [4004, ['nomes', {j: 'dono', p: 'dono'}]]); assert.deepEqual(await recusa({j: 'FUCK', n: 'LIVRE1'}), [4004, ['nomes', {j: 'feia'}]]); assert.deepEqual(await recusa({j: 'ADMIN', n: 'EQUIPE'}), [4004, ['nomes', {j: 'feia', p: 'feia'}]]); assert.deepEqual(await recusa({j: 'PALU', n: 'PALU'}), [4004, ['nomes', {j: 'forma'}]]);
+  // Trocar de nome já dentro: solta o antigo; o que é de outro não vale, e os demais seguem vendo o de antes.
+  const q = await jogador({j: 'OUTRA', n: 'BOLHA'}); p.limpa(); q.manda('eu', eu({j: 'OUTRA', n: 'PIPOCA'})); assert.deepEqual((await q.espera('nomes'))[1], {p: 'dono'}); assert.equal((await p.espera('eu'))[2].n, 'BOLHA');
+  q.manda('eu', eu({j: 'OUTRA', n: 'ESPUMA'})); assert.equal((await p.espera('eu'))[2].n, 'ESPUMA'); assert.deepEqual([await livre('p', 'BOLHA'), await livre('p', 'ESPUMA')], [null, 'dono']);
+  // Os dois pedindo o mesmo nome no mesmo instante: só um fica. E apagar a conta solta os nomes.
+  p.manda('eu', eu({j: 'MARINA', n: 'DISPUTA'})); q.manda('eu', eu({j: 'OUTRA', n: 'DISPUTA'})); await dorme(300); assert.equal((await banco.q("SELECT 1 FROM nome WHERE nome = 'DISPUTA'")).length, 1);
+  await api('DELETE', 'conta', p.c); assert.equal(await livre('j', 'MARINA'), null); q.ws.close(); await dorme(100);
+});
 await caso('a conta, a cópia do jogo e a recuperação', async () => {
   assert.equal((await api('GET', 'estado')).online, true);
   const c = await api('POST', 'conta'); assert.match(c.id, /^[A-Z2-9]{10}$/);

@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -188,6 +189,12 @@ class Tela : ComponentActivity() {
             ultimoVoltar = agora
             Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** O jogo conta os toques no volume para baixo (jogo/aparelho.js); o volume continua mudando como sempre. */
+    override fun onKeyDown(tecla: Int, e: KeyEvent): Boolean {
+        if (tecla == KeyEvent.KEYCODE_VOLUME_DOWN && e.repeatCount == 0) web?.evaluateJavascript("window.MopaluAparelho?.volume()", null)
+        return super.onKeyDown(tecla, e)
     }
 
     private fun sair() { ultimoVoltar = -SAIR; moveTaskToBack(true) }

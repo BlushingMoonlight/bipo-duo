@@ -3,7 +3,30 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-018**.
+Próximo número livre: **DEC-022**.
+
+## DEC-021 — O ícone é o rosto do bichinho
+
+23/12/2026. Pedido do Jean: sem o aparelho físico, que dava cara de jogo barato. O desenho é um só, em `scripts/icones.mjs`, e vira SVG, PNG,
+o vetor do Android e o banner da loja.
+
+## DEC-020 — O tempo bravo pode fazer mal, com aviso
+
+23/12/2026. Pedido do Jean. Muda a DEC-003 num ponto: na cidade só o tempo bravo pune, e sempre depois de um aviso com tempo de achar um teto e
+de uma seta até ele. Quem fica ao relento perde corações; sem nenhum, desmaia e acorda doente. Nunca morre na hora, e o desmaio não entra na
+conta das doenças da fase.
+
+## DEC-019 — O nome do jogador e o do bichinho têm um dono só
+
+23/12/2026. Pedido do Jean. De 3 a 10 letras sem acento e números; cada tipo tem a sua lista, então um jogador e um bichinho podem ter o mesmo
+nome. A reserva é da conta, no banco, ao entrar no online: antes disso não há conta de quem o nome possa ser. Trocar de nome, a geração
+nova e apagar a conta soltam o antigo. Nome curto ou com ponto, de antes desta regra, continua valendo se estiver livre.
+
+## DEC-018 — O mundo cresce para o leste
+
+23/12/2026. Pedido do Jean: um mapa muito maior, com coisas para juntar, enigmas, mistérios, missões e lendas. O mapa antigo não muda de lugar;
+o novo começa onde a rua acaba, e o chão é desenhado em pedaços. A distância se resolve com os marcos e o balão. Quem abre caminho é
+ferramenta ganha em missão, nunca comprada. Nenhuma missão tem prazo e nada do que se coleta estraga.
 
 ## DEC-017 — O catálogo de móveis é uma tabela, e tudo se vê antes de comprar
 
@@ -95,7 +118,7 @@ banco guarda só o resumo dos dois. Quem está online manda uma cópia do jogo a
 Decisões do Jean, de dezembro de 2026, reunidas aqui:
 
 - só setas, A e B na cidade; intuitivo, sem manual;
-- sem batalha e sem castigo na cidade: a horta não murcha, os pedidos esperam;
+- sem batalha e sem castigo na cidade: a horta não murcha, os pedidos esperam (o tempo bravo é a exceção, DEC-020);
 - a casa passa para a geração seguinte;
 - um mistério leve, sem susto;
 - português e mais 7 idiomas;
