@@ -75,7 +75,7 @@ function room(vis,back,o0={}){V();const own=!vis?.id,r0=own?null:vis;if(own&&!Z(
   case"come":own?I.eat(V):n0();break;case"le":T0(one(READ));break;
   case"dim":{const n=(e+3)%4;off[k]=n;api.tune([[900+n*350,60]]);T0(["Luz apagada.","Luz baixinha.","Luz média.","Luz no máximo."][n]);api.save();break}
   case"liga":{off[k]=e?0:1;api.tune(api.SOM.key);if(!e){festa(3);T0("Ligado!")}else T0("Desligado.");api.save();break}
-  case"som":api.tune({piano:[[1047,160],[1319,160],[1568,160],[2093,320],[1568,160],[1319,320]],guitarra:[[660,120],[880,120],[990,240],[880,120],[1320,360]],bateria:[[300,60],[0,60],[300,60],[900,40],[0,40],[300,60],[1800,120]],microfone:[[1200,240],[1500,240],[1800,480]]}[f.k]);festa(5);me.dn=X.t+4;glad();T0("Que show!");break;
+  case"som":api.tune({sapor:[[320,90],[0,60],[260,120],[0,80],[320,90],[0,60],[400,200]],piano:[[1047,160],[1319,160],[1568,160],[2093,320],[1568,160],[1319,320]],guitarra:[[660,120],[880,120],[990,240],[880,120],[1320,360]],bateria:[[300,60],[0,60],[300,60],[900,40],[0,40],[300,60],[1800,120]],microfone:[[1200,240],[1500,240],[1800,480]]}[f.k]);festa(5);me.dn=X.t+4;glad();T0("Que show!");break;
   case"painel":own?painelLuz(i):n0();break;case"doce":lanche("candy","Saiu uma bala!");break;case"pipoca":lanche("popcorn","Pipoca quentinha!");break;case"refri":lanche("soda","Um refrigerante gelado!");break;
   case"cafe":me.joy=X.t+4;T0("Café passado na hora!");glad();break;
   case"dado":{const n=1+rnd(6);off[k]=n;api.tune([[1800,40],[0,40],[1500,40],[0,40],[1200,80]]);T0(`O dado deu ${n}.`);if(n===6)festa(4);break}

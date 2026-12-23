@@ -26,9 +26,13 @@ function mostra(){const b=$("avb");b.textContent=TR(cel.avisos?"Avisos ligados":
 /* a pergunta vem uma vez só, com ele já nascido e a tela parada */
 function pergunta(){const u=J.ui();if(cel.perguntou||J.folha.aberta||document.hidden||J.S().st!=="on"||!J.S().P?.name||u.mode!=="main"||u.ic||J.cena())return;cel.perguntou=true;
  manda({t:"perguntar",titulo:TR("Quer que o celular avise?"),texto:TR("O celular avisa quando ele estiver com fome, triste, doente, com sono ou quando crescer. São no máximo três avisos por saída, nunca das 22h às 8h."),sim:TR("Quero"),nao:TR("Agora não")})}
+/* ---------- segredo do volume ---------- */
+/* 15 toques seguidos no volume para baixo e uma pausa: pontos. Se seguir até 20, em vez dos pontos, tudo no máximo. */
+let toques=0,espera=0;function volume(){if(!J)return;clearTimeout(espera);if(++toques===20){toques=0;return J.truque(20)}espera=setTimeout(()=>{const n=toques;toques=0;if(n>=15)J.truque(15)},toques>=15?1500:2500)}
 /* ---------- botão Voltar ---------- */
 /* o Voltar é o B da cidade e o C do aparelho, onde o B confirma. Devolve o texto do aviso de saída quando não há o que fechar. */
 function voltar(){const u=J.ui(),m=u.mode,sair=TR("Aperte voltar de novo para sair.");
+ if(window.MopaluNome.aberta){if(document.getElementById("nms").hidden)return sair;window.MopaluNome.fecha();return""}
  if(J.folha.aberta)return J.folha.volta(),"";
  if(J.digita())return J.fecha(),"";
  if(m==="praca"&&!J.cena()){if(!J.PZ.busy())return sair;J.PZ.key("B");return""}
@@ -36,7 +40,7 @@ function voltar(){const u=J.ui(),m=u.mode,sair=TR("Aperte voltar de novo para sa
  if(m==="code")return J.casa(),"";
  if(J.cena()||m!=="main"||u.ic)return J.press(m==="clock"&&!J.cena()?"B":"C"),"";
  return sair}
-window.MopaluAparelho={preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
+window.MopaluAparelho={volume,preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
 liga(api){J=api;N.onmessage=e=>{cel=JSON.parse(e.data);mostra();if(cel.avisos)planeja()};$("avisos").hidden=false;$("avb").onclick=this.trocaAvisos;mostra();manda({t:"oi"});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)guarda()});addEventListener("pagehide",guarda);
  setInterval(()=>{if(!document.hidden)guarda()},MIN);setInterval(()=>{mostra();pergunta()},2500);setTimeout(copia,3000)}}})();

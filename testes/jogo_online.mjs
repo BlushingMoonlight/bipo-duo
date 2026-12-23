@@ -13,7 +13,7 @@ const toca = async (j, nome) => { await ate(j, `n=>__duo.PZ.T.menu?.opts.some(o=
 const id = j => j.pg.evaluate(() => __duo.PZ.REDE._.conta.id), titulo = j => j.pg.evaluate(() => __duo.PZ.T.menu?.title);
 async function novo(nome, sexo) {
   const j = await abrir(nav, s.url); await j.cidade();
-  await j.jogo(({S}, [n, g]) => { S.P.name = n; S.P.g = g; S.P.m = 2000; S.P.f = 's1'; S.P.sleep = false; }, [nome, sexo]);
+  await j.jogo(({S}, [n, g]) => { S.P.name = n; S.owner = 'J' + n; S.P.g = g; S.P.m = 2000; S.P.f = 's1'; S.P.sleep = false; }, [nome, sexo]);
   await j.jogo(({P}) => P.mainMenu()); await ate(j, '()=>__duo.PZ.REDE.ha'); await toca(j, 'Online'); await toca(j, 'Entrar no online'); await toca(j, 'Tenho 13 anos ou mais'); await ate(j, '()=>__duo.PZ.REDE.on()'); await j.jogo(({T}) => T.shut()); return j;
 }
 let A, B, ida, idb;
@@ -22,6 +22,15 @@ await caso('os dois entram e se veem andar', async () => {
   await ate(A, 'i=>__duo.PZ.REDE._.gente.has(i)', idb); await B.jogo(({T}) => T.place(T.my, 22, 24)); await A.jogo(({T}) => T.place(T.my, 23, 24));
   await ate(A, 'i=>{const p=__duo.PZ.REDE._.gente.get(i);return p.x===22&&p.y===24}', idb); await B.pg.keyboard.down('ArrowDown'); await ate(B, '()=>__duo.PZ.T.my.y>=26'); await B.pg.keyboard.up('ArrowDown'); const y = await B.jogo(({T}) => T.my.y); await ate(A, '([i,y])=>__duo.PZ.REDE._.gente.get(i).y===y', [idb, y]);
   await B.jogo(({T}) => T.place(T.my, 22, 24)); await B.jogo(({P}) => P.phrases()); await toca(B, 'Vamos pescar?'); await ate(A, 'i=>__duo.PZ.REDE._.gente.get(i).sy==="Vamos pescar?"', idb); await A.foto('online-praca');
+});
+await caso('nome repetido: a tela pede outro e ele entra', async () => {
+  const c = await abrir(nav, s.url); await c.cidade(); await c.jogo(({S}) => { S.P.name = 'ANA'; S.owner = 'JANA'; S.P.sleep = false; });
+  await c.jogo(({P}) => P.mainMenu()); await ate(c, '()=>__duo.PZ.REDE.ha'); await toca(c, 'Online'); await toca(c, 'Entrar no online'); await toca(c, 'Tenho 13 anos ou mais');
+  for (const [velho, novo] of [['JANA', 'Clara 9'], ['ANA', 'nuvem']]) {
+    await ate(c, `()=>document.querySelector('#nome').open&&document.querySelector('#nmi').value==='${velho}'&&document.querySelector('#nma').dataset.k==='dono'&&document.querySelector('#nmo').disabled`); await c.foto(`nome-${velho}`);
+    await c.pg.fill('#nmi', velho === 'ANA' ? 'BETO' : 'JBETO'); await ate(c, "()=>document.querySelector('#nma').dataset.k==='dono'"); await c.pg.fill('#nmi', novo); await ate(c, "()=>document.querySelector('#nma').dataset.k==='livre'"); await c.pg.click('#nmo');
+  }
+  await ate(c, '()=>__duo.PZ.REDE.on()'); assert.deepEqual(await c.jogo(({S}) => [S.owner, S.P.name]), ['CLARA9', 'NUVEM']); assert.deepEqual(c.erros, []); await c.fechar(); await A.pg.waitForTimeout(300);
 });
 await caso('amizade pela tela', async () => {
   await ate(A, 'i=>{const p=__duo.PZ.REDE._.gente.get(i);return Math.hypot(p.px-23,p.py-24)<1.3}', idb); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await A.pg.waitForTimeout(80); await A.foto('online-perfil'); await toca(A, 'Pedir amizade');
@@ -67,7 +76,7 @@ await caso('opinião e página de privacidade nos 8 idiomas', async () => {
   await pg.fill('#cod', 'AAAA-AAAA-AAAA-AAAA'); await pg.click('#apaga button'); await pg.click('#apaga button'); await pg.waitForFunction(() => document.querySelector('#fim').textContent.startsWith('Esse código')); assert.deepEqual(er.filter(e => !/404/.test(e)), []); if (process.env.CAPTURAS) await pg.screenshot({path: `${process.env.CAPTURAS}/privacidade.png`});
 });
 await caso('o jogo que volta do backup não entra sozinho nem passa por cima do servidor', async () => {
-  const c = await abrir(nav, s.url); await c.cidade(); await c.jogo(({S}) => { S.pts = 1000; S.pz.net = 1; }); await c.jogo(({P}) => P.REDE.liga()); await ate(c, '()=>__duo.PZ.REDE.on()'); const quem = await id(c); await c.jogo(({P}) => P.REDE.leave()); await c.pg.waitForTimeout(300); await banco.q("UPDATE conta SET jogo = '{\"novo\":1}' WHERE id = $1", [quem]); const antes = (await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n;
+  const c = await abrir(nav, s.url); await c.cidade(); await c.jogo(({S}) => { S.pts = 1000; S.pz.net = 1; S.owner = 'JCOPIA'; S.P.name = 'COPIA'; }); await c.jogo(({P}) => P.REDE.liga()); await ate(c, '()=>__duo.PZ.REDE.on()'); const quem = await id(c); await c.jogo(({P}) => P.REDE.leave()); await c.pg.waitForTimeout(300); await banco.q("UPDATE conta SET jogo = '{\"novo\":1}' WHERE id = $1", [quem]); const antes = (await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n;
   // Como o Copia.kt faz: sem a chave da conta e com a marca.
   await c.jogo(({D}) => D.S.pz.net = 1); await c.pg.evaluate(() => { dispatchEvent(new Event('pagehide')); localStorage.removeItem('mopalu-conta'); localStorage.setItem('mopalu-backup', '1'); }); await c.pg.addInitScript(() => {}); await c.pg.reload(); await c.pg.waitForFunction(() => window.__duo); await c.pg.click('#out'); await ate(c, '()=>__duo.PZ.REDE.ha'); await c.pg.waitForTimeout(1500);
   assert.equal(await c.jogo(({P, S}) => P.REDE.on() || !!S.pz.net), false); assert.equal((await banco.q('SELECT jogo FROM conta WHERE id = $1', [quem]))[0].jogo, '{"novo":1}'); assert.equal((await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n, antes); await c.fechar();
@@ -76,7 +85,7 @@ await caso('o endereço de dentro do aplicativo fala com o servidor', async () =
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}}), pg = await ctx.newPage(), raiz = path.join(import.meta.dirname, '../jogo'), tipo = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2'};
   await ctx.route('https://appassets.androidplatform.net/jogo/**', r => { const f = path.join(raiz, new URL(r.request().url()).pathname.slice(6)); return r.fulfill({body: fs.readFileSync(f), contentType: tipo[path.extname(f)] ?? 'text/plain'}); });
   await pg.addInitScript(u => { window.MOPALU_SERVIDOR = u; }, s.url); await pg.goto('https://appassets.androidplatform.net/jogo/index.html#lab'); await pg.waitForFunction(() => window.__duo); const j = {pg};
-  await pg.evaluate(() => { MopaluLang.set('pt'); [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Astro').click(); __duo.S.P.name = 'APP'; __duo.S.pz && (__duo.S.pz.net = 1); }); await pg.click('#out'); await pg.evaluate(() => { __duo.PZ.T.shut(); __duo.S.pz.net = 1; }); await ate(j, '()=>{__duo.PZ.REDE.liga();return __duo.PZ.REDE.on()}');
+  await pg.evaluate(() => { MopaluLang.set('pt'); [...document.querySelectorAll('#cast button')].find(b => b.textContent === 'Astro').click(); __duo.S.P.name = 'APP'; __duo.S.owner = 'JAPP'; __duo.S.pz && (__duo.S.pz.net = 1); }); await pg.click('#out'); await pg.evaluate(() => { __duo.PZ.T.shut(); __duo.S.pz.net = 1; }); await ate(j, '()=>{__duo.PZ.REDE.liga();return __duo.PZ.REDE.on()}');
   await ate(B, '()=>[...__duo.PZ.REDE._.gente.values()].some(p=>p.eu.n==="APP")'); await ctx.close();
 });
 for (const j of [A, B]) if (j && j.erros.filter(e => !/WebSocket|ERR_INTERNET|Failed to load/.test(e)).length) { console.error('erros na página:', j.erros); process.exitCode = 1; }

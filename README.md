@@ -7,7 +7,7 @@ que o entrega e o aplicativo.
 ## Como funciona
 
 - **O aparelho:** três botões, dez ícones, seis jogos e o ciclo de vida completo, do ovo à geração seguinte.
-- **A cidade:** setas, A e B. Casa própria, moradores, cuidados, jogos, pesca, horta, praia e montanha.
+- **A cidade:** setas, A e B. Casa própria, moradores, cuidados, jogos, pesca, horta, praia, montanha e as terras do leste, com missões, lendas e enigmas.
 - **O jogo salvo** fica no próprio aparelho. Sozinho, todos na cidade são moradores do próprio jogo.
 - **Online**, só para quem escolhe: outros jogadores na praça, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
   sem senha: a conta é uma chave no aparelho, com um código de recuperação.
@@ -35,7 +35,7 @@ O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/de
 
 Dentro de `jogo/`: `game.js` é o aparelho e o ciclo de vida; `art.js` e `d3.js`, os desenhos e o aparelho 3D; `praca.js` e
 `praca2.js`, a cidade; `mapa.js`, o mapa; `casa.js`, `lar.js` e `terraco.js`, a casa e o prédio; `cuidar.js`, os cuidados;
-`vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `tenda.js`, a
+`vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `terras.js`, `mundo.js`, `historias.js` e `enigmas.js`, o leste; `tempo.js`, o tempo bravo; `nome.js`, os nomes; `tenda.js`, a
 loja de fora; `rede.js`, o online; `luz.js` e `musica.js`, a luz e o som; `lingua.js` e `textos.js`, os idiomas;
 `aparelho.js`, a ponte com o aplicativo.
 

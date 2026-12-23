@@ -1,7 +1,7 @@
 /* A parte online: outros jogadores na praça, amigos, visitas, cartas, casamento e a casa doada. Sem servidor, nada daqui aparece. */
 window.RedeMod=function(X,C){
 "use strict";
-const{api,S,Z,h,F,clamp,open,shut,toast,emote,pts,diary,sprite,colOf,HP,D,Q,RES}=X,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),BASE=window.MOPALU_SERVIDOR||"",VER="0.3.0";
+const{api,S,Z,h,F,clamp,open,shut,toast,emote,pts,diary,sprite,colOf,HP,D,Q,RES}=X,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),BASE=window.MOPALU_SERVIDOR||"",VER="0.4.0";
 const PH=["Oi!","Tudo bem?","Vamos brincar?","Vem comigo!","Que legal!","Obrigado!","Boa noite!","Tchau!","Bom dia!","Sim!","Não, obrigado.","Espera um pouco.","Vamos pescar?","Vamos para a praia?","Vamos subir a montanha?","Vamos para a fonte?","Adorei a sua roupa!","Vamos ser amigos?","Posso visitar você?","Parabéns!","Que fofo!","Desculpa!","Já volto.","Achei um tesouro!"];
 const CARTA=["Oi! Pensei em você hoje.","Vem me visitar qualquer dia!","Um abraço bem longe daqui.","Feliz dia para você!","Adorei a sua casa!","Obrigado pela visita!","Vamos pescar juntos amanhã?","Parabéns pelo bebê!","Feliz aniversário!","Senti sua falta na praça.","Trouxe um presente da praia.","Boa noite e bons sonhos!"];
 const NAO={contato:"Sem links, contatos nem números longos na praça.",feia:"Essa palavra não pode aqui.",calma:"Calma, uma mensagem de cada vez.",longe:"Essa pessoa não está por aqui agora.",ocupado:"Agora não dá para receber visita.",recusou:"A resposta foi: ainda não.",casar:"Para casar, os dois precisam ser adultos há um dia, menino e menina, e sem bebê.",cartas:"Por hoje já foram cartas demais. Amanhã tem mais.",presente:"Um presente por dia para cada amigo.",doacao:"Só uma casa doada por semana.",lista:"A lista de amigos está cheia.",juntos:"Vocês já estão na mesma praça.",cheia:"A praça dessa pessoa está cheia."};
@@ -16,13 +16,13 @@ const tem=()=>perg||(perg=(async()=>{if(!BASE&&(window.claude||!/^http/.test(loc
 function veioDoBackup(){try{if(!localStorage.getItem("mopalu-backup"))return;localStorage.removeItem("mopalu-backup");if(!conta&&Z().net){Z().net=0;api.save();toast("O bichinho voltou do backup do celular. Para o online, use o seu código em Menu, Online.",7000)}}catch{}}
 /* ---------- a ligação ---------- */
 let ws=null,st="off",sala=0,eu=null,gente=new Map(),amigos=[],cartas=[],doa=[],calado=false,tenta=0,volta=0,ult=[],cena=null,sess=null,ultCasa="",tCasa=0,tEu=0,ped=[],tJogo=0,uso={},digo=null;
-const on=()=>st==="on",manda=(...m)=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))},conhece=e=>e&&typeof e==="object"&&Object.hasOwn(X.C,e.f)&&/^[A-Z0-9.]{1,5}$/.test(e.n);
-const ficha=()=>{const v=K.vis();return{n:v.n&&/^[A-Z0-9.]{1,5}$/.test(v.n)?v.n:"PALU",f:v.f,g:v.g,st:K.fase(),w:{...Z().wear},c:X.my.col,s:v.luck,a:v.ad||"normal",d:!!v.day,b:!!S().fam}};
+const on=()=>st==="on",manda=(...m)=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))},NOME=/^[A-Z0-9.]{1,10}$/,conhece=e=>e&&typeof e==="object"&&Object.hasOwn(X.C,e.f)&&NOME.test(e.n)&&(e.j===undefined||NOME.test(e.j));
+const ficha=()=>{const v=K.vis();return{n:NOME.test(v.n||"")?v.n:"PALU",j:NOME.test(S().owner||"")?S().owner:"PALU",f:v.f,g:v.g,st:K.fase(),w:{...Z().wear},c:X.my.col,s:v.luck,a:v.ad||"normal",d:!!v.day,b:!!S().fam}};
 const modo=()=>(X.my.bike?1:0)|(X.my.boat?2:0)|(X.my.dance>X.t?4:0);
 async function liga(){if(st!=="off"||!Z().net)return;st="liga";try{if(!await tem())throw 0;if(!conta){const c=await pede("POST","conta");if(!c.id)throw 0;guarda({id:c.id,chave:c.chave})}if(st!=="liga")return;
  const w=ws=new WebSocket((BASE||location.origin).replace(/^http/,"ws")+"/online");w.onopen=()=>{eu=ficha();ult=[X.my.x,X.my.y,modo()];cena=!!X.scene;w.send(JSON.stringify(["ola",{v:1,id:conta.id,chave:conta.chave,eu,x:ult[0],y:ult[1],cena}]))};
  w.onmessage=e=>{if(w!==ws)return;let m;try{m=JSON.parse(e.data)}catch{return}if(Object.hasOwn(R,m[0]))R[m[0]](...m.slice(1))};
- w.onclose=e=>{if(w!==ws)return;const era=on();solta();if(e.code===4401){guarda(null);tenta=0;return agenda(2)}if(e.code===4001){Z().net=0;api.save();return X.on()&&toast("Esta conta entrou em outro aparelho. Aqui ele segue sem os outros jogadores.",6000)}if(e.code===4002)return;if(era&&X.on())toast("A conexão caiu. Tentando de novo…");agenda(Math.min(60,3*2**tenta++))}}
+ w.onclose=e=>{if(w!==ws)return;const era=on();solta();if(e.code===4401){guarda(null);tenta=0;return agenda(2)}if(e.code===4001){Z().net=0;api.save();return X.on()&&toast("Esta conta entrou em outro aparelho. Aqui ele segue sem os outros jogadores.",6000)}if(e.code===4002||e.code===4004)return;if(era&&X.on())toast("A conexão caiu. Tentando de novo…");agenda(Math.min(60,3*2**tenta++))}}
  catch{st="off";ws=null;agenda(Math.min(120,10*2**tenta++))}}
 const agenda=s=>{volta=X.t+s*(.8+Math.random()*.4)};
 function solta(){if(sess)fimSess();ws=null;st="off";gente.clear();sala=0;ped=[]}
@@ -30,7 +30,13 @@ function desliga(){const w=ws;solta();volta=0;w?.close()}
 /* ---------- o que chega ---------- */
 const novo=([id,e,x,y,m,c])=>{if(!conhece(e))return;const p=X.ent({j:1,id,sp:4.2});X.place(p,x,y);gente.set(id,p);veste(p,e);modoDe(p,m);p.cena=!!c};
 const veste=(p,e)=>{p.eu=e;p.f=e.f;p.col=e.c||colOf(e.f);p.wear=e.w||{}},modoDe=(p,m)=>{p.bike=!!(m&1);p.boat=!!(m&2);if(m&4)p.dance=X.t+3};
+/* o nome já tem dono: escolhe outro e entra de novo. Sem um nome só seu, o online fica desligado. */
+async function outroNome(n){const era=on();for(const t of["j","p"])if(n?.[t]&&!await window.MopaluNome.pede(t,{nao:n[t],sai:!era||t==="j"})){if(!era){Z().net=0;api.save();toast("Sem um nome livre, o online fica desligado.",5000)}return}
+ api.save();if(on()){eu=ficha();manda("eu",eu)}else{tenta=0;liga()}}
+/* a tela do nome pergunta se ele está livre: null é sim, "sem" é sem servidor */
+async function nomeLivre(t,n){if(!await tem())return"sem";try{const o=await pede("POST","nome",{t,n},true);return o.st===200?o.nao:"sem"}catch{return"sem"}}
 const R={
+ nomes(n){outroNome(n)},
  oi(o){st="on";tenta=0;chat=!!o.chat;calado=false;conta1("online")},
  sala(n,l){sala=n;gente.clear();l.forEach(novo);toast(l.length?l.length===1?"Tem mais 1 jogador nesta praça.":`Tem mais ${l.length} jogadores nesta praça.`:"Você é o primeiro nesta praça.",3500)},
  entra(p){novo(p)},sai(id){gente.delete(id);const g=sess?.scene.gs;if(g)tiraG(id)},
@@ -80,7 +86,7 @@ const casaNova=d=>open(d.minha?"A casa voltou!":"Casa nova!",[d.minha?"A Casa da
 /* ---------- telas ---------- */
 const VO=f=>["Voltar",f];
 function perfil(id){const p=gente.get(id)||null,a=am(id),e=p?.eu||a?.eu||sess?.scene.gs.find(q=>q.r.id==="@"+id)?.r;if(!e)return toast(NAO.longe);const cs=!!sess?.scene.gs.some(q=>q.r.id==="@"+id);if(p&&!cs){X.my.flip=p.px>X.my.px?1:0}
- open(e.n,[a?.ok?"Amigo, de outra casa.":"Jogador de outra casa."],[
+ open(e.n,[...(e.j?[`De ${e.j}.`]:[]),a?.ok?"Amigo, de outra casa.":"Jogador de outra casa."],[
   ...(p||cs?[["Cumprimentar",()=>{V();emote(X.my,"heart");manda("cara","heart")}],["Frases",()=>X.phrases()]]:[]),
   ...(!a?[["Pedir amizade",()=>{V();manda("amigo","pedir",id);toast("Pedido enviado.")}]]:!a.ok?a.pedi?[]:[["Aceitar amizade",()=>{V();manda("amigo","aceita",id)}]]:[
    ...(chat&&a.on!=null?[["Falar só com ele",()=>{V();api.digita("Só ele vai ler",60,s=>{manda("texto",s,id)})}]]:[]),
@@ -123,5 +129,5 @@ const fora=()=>[...gente.values()].filter(p=>!p.cena&&!(sess&&sess.scene.gs.some
 const perto=()=>{const l=fora().filter(p=>X.near(p,X.my)<1.7).sort((a,b)=>X.near(a,X.my)-X.near(b,X.my))[0];return l?[l.eu.n,()=>perfil(l.id)]:null};
 function rotulos(){for(const p of fora()){const x=(p.px*Q-X.cam.x+8)*4,y=(p.py*Q-X.cam.y)*4+70;if(x<-20||x>660||y<0||y>HP)continue;h.font=F(22,600);const w=h.measureText(p.eu.n).width+14;h.fillStyle=am(p.id)?.ok?"#d8344acc":"#1a1f3acc";h.fillRect(x-w/2,y,w,26);h.fillStyle="#fff";h.textAlign="center";h.textBaseline="middle";h.fillText(p.eu.n,x,y+14)}}
 conta1("abriu");setTimeout(()=>tem().then(mandaUso),4000);
-return{PH,CARTA,menu,opina,tick,liga,fora,perto,rotulos,anda,perfil,falha,conta1,on,tem,get ha(){return ha},get novas(){return cartas.length+doa.filter(d=>!d.minha).length+amigos.filter(a=>!a.ok&&!a.pedi).length},
+return{nomeLivre,PH,CARTA,menu,opina,tick,liga,fora,perto,rotulos,anda,perfil,falha,conta1,on,tem,get ha(){return ha},get novas(){return cartas.length+doa.filter(d=>!d.minha).length+amigos.filter(a=>!a.ok&&!a.pedi).length},
  livre:()=>!on()||chat,fala(i){if(!on())return;manda("frase",i)},cara(k){if(on())manda("cara",k)},escrita(s){if(on()&&chat)manda("texto",s)},enter(){tenta=0;veioDoBackup();conta1("cidade");tem().then(()=>{if(X.on()&&Z().net)liga()})},leave(){mandaJogo();desliga();mandaUso()},get _(){return{gente,amigos,cartas,doa,st,sala,sess,conta,manda,R}}}};

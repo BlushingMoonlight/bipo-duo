@@ -161,6 +161,31 @@ const casos = {
     await j.pg.waitForTimeout(5200); await A();
     assert.equal(await j.jogo(({S}) => S.gen), 2, 'a despedida passa para a geração seguinte');
     assert.equal(await j.jogo(({S}) => S.st), 'name');
+    await j.pg.waitForSelector('#nome[open]'); assert.equal(await j.pg.isDisabled('#nmo'), true); await j.pg.fill('#nmi', 'zé 2'); assert.equal(await j.pg.inputValue('#nmi'), 'ZE2'); await j.foto('nome'); await j.pg.keyboard.press('Enter');
+    await j.pg.waitForFunction(() => __duo.S.st === 'on'); assert.deepEqual(await j.jogo(({S}) => [S.P.name, S.gen]), ['ZE2', 2]);
+    return j;
+  },
+  async 'os nomes no começo e na folha'({abre}) {
+    const j = await abre(); assert.equal(await j.jogo(({S}) => S.st), 'off');
+    for (const k of ['b', 'c', 'c']) { await j.pg.keyboard.press(k); await j.pg.waitForTimeout(120); } await j.pg.waitForSelector('#nome[open]');
+    assert.equal(await j.pg.textContent('#nmt'), 'Seu nome de jogador'); await j.pg.fill('#nmi', 'Jô 27'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __duo.S.st === 'egg'); assert.equal(await j.jogo(({S}) => S.owner), 'JO27');
+    await j.jogo(({D}) => { for (let i = 0; i < 3; i++) D.minute(); }); await j.pg.waitForFunction(() => document.querySelector('#nome').open, null, {timeout: 20000}); assert.equal(await j.pg.textContent('#nmt'), 'Nome do bichinho');
+    await j.pg.fill('#nmi', 'CAPITAO77'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __duo.S.st === 'on'); assert.equal(await j.jogo(({S}) => S.P.name), 'CAPITAO77');
+    await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.foto('nomes'); await j.pg.click('#njb'); await j.pg.fill('#nmi', 'jean'); await j.pg.click('#nmo'); assert.equal(await j.pg.textContent('#njv'), 'JEAN');
+    return j;
+  },
+  async 'o tempo bravo: aviso, abrigo, corações e o desmaio'({abre}) {
+    const j = await abre(); await j.cidade();
+    const r = await j.jogo(({P, T, S}) => {
+      const t = P.TEMPO, v = {}, corre = (seg, f) => { for (let i = 0; i < seg * 20 && !f?.(); i++) T.tick(.05); }; S.pz.nov = 9;
+      const fora = [22, 33];
+      for (const k of Object.keys(t.TP)) { T.shut(); T.place(T.my, ...fora); if (!t.comeca(k)) { v[k] = 'não começou'; continue; } const c = t.rota(); corre(30); if (t.st !== 1 || t.coracoes !== 5) v[k] = 'machucou no aviso'; T.place(T.my, ...c.at(-1)); if (!t.seguro()) v[k] = 'o abrigo não vale'; T.my.path = []; corre(130, () => { T.my.path = []; T.my.x !== c.at(-1)[0] && T.place(T.my, ...c.at(-1)); return !t.st; }); if (t.st || S.P.sick) v[k] = 'não passou a salvo'; }
+      // De todo canto da cidade e do leste, há um teto a menos de 60 passos, longe o bastante para caber no aviso.
+      const M = P.MUNDO, N = M.T.M.N; let sem = 0, total = 0; for (let y = 2; y < 84; y += 7) for (let x = 2; x < N; x += 7) { const ok = x < 44 ? P.MAIS.X?.reachT?.(x, y) ?? M.T.M.free(x, y) : M.T.alcance[y * N + x]; if (!ok || !M.T.M.free(x, y)) continue; T.place(T.my, x, y); total++; if (!t.rota()) sem++; } v.sem = Math.round(sem / total * 100);
+      // Ao relento o tempo todo: perde um coração por vez, demora mais de 25 segundos e acorda em casa, doente, vivo.
+      T.shut(); T.place(T.my, ...fora); t.comeca('furacao'); corre(46); const c0 = S.P.ills; let n = 0; while (t.st && n < 4000) { n++; T.tick(.05); if (t.st) T.place(T.my, ...fora); } v.seg = n / 20; v.fim = [S.P.sick, S.st, S.P.ills - c0, T.menu?.title]; return v;
+    });
+    assert.ok(r.seg > 25 && r.seg < 55, `aguentou ${r.seg} s`); assert.ok(r.sem <= 6, `${r.sem}% dos lugares sem abrigo perto`); delete r.seg; delete r.sem; assert.deepEqual(r, {fim: [2, 'on', 0, 'Ele desmaiou']});
     return j;
   },
   async 'a ponte com o aplicativo de Android'({abre}) {
@@ -193,6 +218,9 @@ const casos = {
     await j.pg.evaluate(() => { __rec.length = 0; dispatchEvent(new Event('pagehide')); });
     const recados = await j.pg.evaluate(() => __rec);
     assert.ok(Object.keys(recados.find(r => r.t === 'copia').d).includes('mopalu-v1-1')); assert.ok(recados.some(r => r.t === 'avisos'));
+    // O segredo do volume: 14 toques, nada; 15 e uma pausa, 1000 pontos; 20 seguidos, tudo cheio e nenhum ponto.
+    const toca = async n => { const p = await j.pg.evaluate(n => { const S = __duo.S; Object.assign(S.P, {hu: 1, ha: 1, tr: 1, sick: 2}); for (let i = 0; i < n; i++) MopaluAparelho.volume(); return S.pts; }, n); await j.pg.waitForTimeout(3000); return j.pg.evaluate(p => { const {S} = __duo; return [Math.floor((S.pts - p) / 1000) * 1000, S.P.hu, S.P.ha, S.P.tr, S.P.sick]; }, p); };
+    assert.deepEqual([await toca(14), await toca(15), await toca(18), await toca(20)], [[0, 1, 1, 1, 2], [1000, 1, 1, 1, 2], [1000, 1, 1, 1, 2], [0, 6, 5, 10, 0]]);
     return j;
   },
   async 'jogo salvo antigo e campo que falta'({abre}) {
