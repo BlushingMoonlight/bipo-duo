@@ -2,7 +2,7 @@
 
 O jogo da pasta `jogo/` dentro de um aplicativo próprio, em `android/`: Kotlin puro, sem casca de terceiro. O jogo é copiado na
 montagem e servido de dentro do aplicativo por um endereço `https` fixo, por isso funciona sem internet e o jogo salvo não muda de
-lugar. As permissões são três: avisar, reagendar os avisos depois que o celular reinicia e vibrar. **Não há permissão de internet.**
+lugar. As permissões são quatro: internet, só para o online, avisar, reagendar os avisos depois que o celular reinicia e vibrar.
 
 ## O que ele faz além da página
 
@@ -40,6 +40,12 @@ do computador. O Gradle procura, nesta ordem:
 
 No GitHub, a versão assinada sai em Actions › Aplicativo de Android › Run workflow, com os segredos `BIPO_KEYSTORE_BASE64` (o arquivo da
 chave em base64), `BIPO_KEYSTORE_SENHA` e `BIPO_ALIAS`. O resultado fica 14 dias em Artifacts.
+
+## O endereço do servidor
+
+O online precisa saber onde está o servidor. O endereço não entra no repositório: vai na linha `servidor` do `android/assinatura.properties`
+ou na variável `BIPO_SERVIDOR` (no GitHub, o segredo de mesmo nome), com `https://` e sem barra no fim. Sem ele, o Menu não mostra o Online e o
+resto funciona igual. O aplicativo só fala com esse endereço.
 
 ## Instalar no celular
 

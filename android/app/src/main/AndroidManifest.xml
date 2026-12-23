@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Sem INTERNET: o jogo inteiro está dentro do aplicativo e nada sai do aparelho. -->
+    <!-- A internet é só para o online, com o servidor do jogo: o jogo inteiro está dentro do aplicativo e abre sem ela. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -14,7 +15,8 @@
         android:icon="@mipmap/icone"
         android:label="@string/nome"
         android:supportsRtl="false"
-        android:theme="@style/Tema">
+        android:theme="@style/Tema"
+        android:usesCleartextTraffic="false">
 
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 

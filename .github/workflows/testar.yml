@@ -3,7 +3,7 @@ name: Testar o jogo
 # Só no PR que mexe no jogo, no servidor ou na imagem: o jogo inteiro no Chromium e a imagem do Dokploy montada e saudável.
 on:
   pull_request:
-    paths: ['jogo/**', 'servidor/**', 'testes/**', 'Dockerfile', '.dockerignore', 'package.json', 'package-lock.json', '.github/workflows/testar.yml']
+    paths: ['jogo/**', 'idiomas/**', 'servidor/**', 'testes/**', 'Dockerfile', '.dockerignore', 'package.json', 'package-lock.json', '.github/workflows/testar.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,15 @@ concurrency:
 jobs:
   testar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
+    env:
+      BANCO_TESTE: postgres://postgres@127.0.0.1:5432/postgres
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,6 +38,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: node testes/jogo.mjs
+      - run: node testes/jogo_online.mjs
       - name: A imagem do Dokploy monta e fica saudável
         run: |
           docker build -t bipo-duo .

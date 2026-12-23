@@ -86,7 +86,7 @@ class Tela : ComponentActivity() {
         }
     }
 
-    // O JavaScript é o próprio jogo, que vem de dentro do aplicativo; o Cliente recusa qualquer outro endereço.
+    // O JavaScript é o próprio jogo, que vem de dentro do aplicativo; o Cliente recusa qualquer outro endereço, fora o do servidor.
     @SuppressLint("SetJavaScriptEnabled")
     private fun abrir() {
         val w = WebView(this)
@@ -106,6 +106,7 @@ class Tela : ComponentActivity() {
         w.webViewClient = Cliente()
         // Numa WebView antiga demais para isto, o jogo abre do mesmo jeito, só sem a cópia e sem os avisos.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            if (SERVIDOR.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(w, "window.BIPO_SERVIDOR=${JSONObject.quote(SERVIDOR)}", setOf(ORIGEM))
             copia.ler()?.let { WebViewCompat.addDocumentStartJavaScript(w, Copia.repor(it), setOf(ORIGEM)) }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -231,11 +232,21 @@ class Tela : ComponentActivity() {
         private val carregador = WebViewAssetLoader.Builder()
             .addPathHandler("/jogo/") { nome -> arquivos.handle("jogo/$nome")?.apply { responseHeaders = CABECALHOS } }.build()
 
-        override fun shouldInterceptRequest(v: WebView, p: WebResourceRequest): WebResourceResponse =
-            carregador.shouldInterceptRequest(p.url)
+        override fun shouldInterceptRequest(v: WebView, p: WebResourceRequest): WebResourceResponse? =
+            if (doServidor(p.url.toString())) null
+            else carregador.shouldInterceptRequest(p.url)
                 ?: WebResourceResponse("text/plain", "utf-8", 403, "Fora do jogo", emptyMap(), ByteArray(0).inputStream())
 
-        override fun shouldOverrideUrlLoading(v: WebView, p: WebResourceRequest) = !p.url.toString().startsWith("$ORIGEM/jogo/")
+        private fun doServidor(url: String) = SERVIDOR.isNotEmpty() && url.startsWith("$SERVIDOR/")
+
+        // A página de regras e privacidade abre no navegador da pessoa; qualquer outro endereço não abre.
+        override fun shouldOverrideUrlLoading(v: WebView, p: WebResourceRequest): Boolean {
+            if (p.url.toString().startsWith("$ORIGEM/jogo/")) return false
+            if (doServidor(p.url.toString())) {
+                try { startActivity(Intent(Intent.ACTION_VIEW, p.url)) } catch (e: ActivityNotFoundException) { responder() }
+            }
+            return true
+        }
 
         // O Android matou a página (falta de memória, por exemplo): abre de novo, do ponto salvo, em vez de cair junto.
         override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
@@ -251,12 +262,13 @@ class Tela : ComponentActivity() {
 
     companion object {
         private const val ORIGEM = "https://" + WebViewAssetLoader.DEFAULT_DOMAIN
+        private const val SERVIDOR = BuildConfig.SERVIDOR
         private const val SAIR = 2_500L
 
-        /** A mesma política de segurança do servidor (servidor/servidor.mjs). */
+        /** A mesma política de segurança do servidor (servidor/servidor.mjs), mais o endereço dele. */
         private val CABECALHOS = mapOf(
             "Content-Security-Policy" to "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
-                "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                "connect-src 'self' $SERVIDOR ${SERVIDOR.replaceFirst("https:", "wss:")}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
             "X-Content-Type-Options" to "nosniff",
             "Cache-Control" to "no-cache",
         )

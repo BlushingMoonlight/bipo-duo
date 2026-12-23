@@ -43,6 +43,7 @@ jobs:
           ARQUIVO: ${{ secrets.BIPO_KEYSTORE_BASE64 }}
           BIPO_KEYSTORE_SENHA: ${{ secrets.BIPO_KEYSTORE_SENHA }}
           BIPO_ALIAS: ${{ secrets.BIPO_ALIAS }}
+          BIPO_SERVIDOR: ${{ secrets.BIPO_SERVIDOR }}
         run: |
           if [ -n "$ARQUIVO" ]; then
             printf '%s' "$ARQUIVO" | base64 -d > "$RUNNER_TEMP/bipo.p12"

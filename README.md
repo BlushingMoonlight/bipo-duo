@@ -8,14 +8,16 @@ que o entrega e o aplicativo.
 
 - **O aparelho:** três botões, dez ícones, seis jogos e o ciclo de vida completo, do ovo à geração seguinte.
 - **A cidade:** setas, A e B. Casa própria, moradores, cuidados, jogos, pesca, horta, praia e montanha.
-- **O jogo salvo** fica no próprio aparelho. Hoje não há conta, banco nem conexão entre jogadores: todos na cidade são moradores
-  do próprio jogo.
-- **O servidor** entrega os arquivos do jogo e responde `ok` em `/saude`. Não guarda nada.
+- **O jogo salvo** fica no próprio aparelho. Sozinho, todos na cidade são moradores do próprio jogo.
+- **Online**, só para quem escolhe: outros jogadores na praça, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
+  sem senha: a conta é uma chave no aparelho, com um código de recuperação.
+- **O servidor** entrega o jogo, responde `ok` em `/saude` e cuida do online quando tem banco (`DATABASE_URL`).
 - **O aplicativo de Android** traz o jogo inteiro dentro, funciona sem internet e avisa quando ele precisa de você.
 - **Nada de fora:** o three.js e as letras são servidos daqui; a política de segurança da página barra qualquer outro endereço.
 
 O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/decisoes.md`](docs/decisoes.md). Como pôr no ar:
-[`docs/dokploy.md`](docs/dokploy.md). O aplicativo: [`docs/aplicativo.md`](docs/aplicativo.md).
+[`docs/dokploy.md`](docs/dokploy.md). Como cuidar da praça: [`docs/praca.md`](docs/praca.md). O aplicativo:
+[`docs/aplicativo.md`](docs/aplicativo.md).
 
 ## Arquivos
 
@@ -26,16 +28,16 @@ O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/de
 | `jogo/icones/`, `docs/loja/` | Os ícones da página e as imagens da loja, montados pelo `scripts/icones.mjs` |
 | `android/` | O aplicativo: a tela, a cópia do jogo salvo e os avisos |
 | `idiomas/` | Os textos: `pt.json` é a lista; os outros 7 seguem a mesma ordem |
-| `servidor/` | O servidor, só com Node |
+| `servidor/` | O servidor: `servidor.mjs` entrega o jogo, `online.mjs` cuida do online, `regras.mjs` confere o que chega, `sql/` é o banco |
 | `scripts/` | `verificar.mjs` (a conferência leve), `textos.mjs` (monta o `jogo/textos.js`) e `icones.mjs` (monta os ícones) |
-| `testes/` | O servidor e o jogo no Chromium do Playwright |
+| `testes/` | O servidor, o online com jogadores simulados e o jogo no Chromium do Playwright, sozinho e em dois navegadores |
 | `Dockerfile` | A imagem que o Dokploy monta |
 
 Dentro de `jogo/`: `game.js` é o aparelho e o ciclo de vida; `art.js` e `d3.js`, os desenhos e o aparelho 3D; `praca.js` e
 `praca2.js`, a cidade; `mapa.js`, o mapa; `casa.js`, `lar.js` e `terraco.js`, a casa e o prédio; `cuidar.js`, os cuidados;
 `vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `tenda.js`, a
-loja de fora; `luz.js` e `musica.js`, a luz e o som; `lingua.js` e `textos.js`, os idiomas; `aparelho.js`,
-a ponte com o aplicativo.
+loja de fora; `rede.js`, o online; `luz.js` e `musica.js`, a luz e o som; `lingua.js` e `textos.js`, os idiomas;
+`aparelho.js`, a ponte com o aplicativo.
 
 ## Rodar e conferir
 
@@ -44,7 +46,7 @@ npm ci
 npm start                       # http://localhost:3000
 node scripts/verificar.mjs      # a conferência leve
 npx playwright install chromium
-npm run teste                   # o servidor e o jogo
+BANCO_TESTE=postgres://postgres@127.0.0.1:5432/postgres npm run teste   # tudo, com um Postgres de teste
 ```
 
 ## Padrões

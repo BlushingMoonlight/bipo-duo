@@ -1,0 +1,61 @@
+// O que o servidor aceita de um aparelho. Tudo o que chega é conferido aqui antes de ir para outra pessoa ou para o banco.
+export const LIMITE = {sala: 24, salaAmigo: 30, ligacoes: 600, porRede: 30, amigos: 100, jogo: 400_000};
+export const MOTIVOS = ['nome', 'fala', 'incomoda', 'outro'];
+export const EVENTOS = ['abriu', 'cidade', 'online', 'visita', 'carta', 'casamento', 'doacao'];
+export const FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
+
+const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const curto = (v, n = 12) => typeof v === 'string' && v.length > 0 && v.length <= n && /^[A-Za-z0-9_-]+$/.test(v);
+const nomeia = v => typeof v === 'string' && v.length > 0 && v.length <= 24 && /^[\p{L}\p{N} _.'-]+$/u.test(v);
+
+const plano = s => s.normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/ł/g, 'l');
+// Trocas comuns de letra por número ou sinal, para o filtro não ser driblado com "0" no lugar de "o".
+const solto = s => plano(s).replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/[5$]/g, 's').replace(/7/g, 't');
+// Letra repetida conta uma vez ("fuuuck"), sem estragar palavra com letra dobrada de verdade: vale comparar os dois jeitos.
+const unica = s => s.replace(/([a-z])\1+/g, '$1');
+const FEIO = /\b(porra\w*|caralh\w*|merda\w*|fod(a|e|i|er|ase|ido|ida)(-?se)?|foda\w*|buceta\w*|cu|cuzao|put[ao]s?|putaria|viad(o|os|inho|agem)|bicha|vadias?|arrombad\w*|piroca|pau no|xota|xoxota|fdp|vsf|vtnc|pqp|nazis?|nazista\w*|hitler|estupr\w*|suicid\w*|se mata|kys|kill yourself|(mother)?fuc?k\w*|f\*+c?k\w*|shit\w*|bitch\w*|cunts?|dick(head|s)?|cocks?|pussy|asshole\w*|nigg\w*|fag(s|got|gots)?|whores?|sluts?|rap(e|ed|ist)|porn\w*|sexo?|sexy|nudes?|penis|vagina|anus|mierda\w*|jod(er|ete|ido)|gilipollas|pendej\w*|cabron\w*|polla|maricon\w*|putain|putes?|merdes?|salope|encul\w*|connards?|connasse|scheiss\w*|fotze|hure|huren\w*|arschloch|wichs\w*|cazzo|stronz\w*|puttan\w*|frocio|vaffanculo|minchia|kut(wijf)?|hoer|hoeren|kanker\w*|flikker|kurw\w*|chuj\w*|pizd\w*|jeba\w*|pierdol\w*|cipa)\b/;
+const FEIO5 = /^(porra|merda|merde|foda|bucet|puta|puto|putas|putes?|viado|vadia|bicha|piroc|xota|nazis?|fuck|shit|bitch|cunts?|pussy|nigg|niger|whore|sluts?|porno?|cuzao|hitl|polla|joder|hure|cazzo|hoer|chuj|pizd|kurw|penis|anus)$|^(fuck|nigg|kurw|chuj|pizd|porn|shit|hitl)|^(cu|fuk|fck|fdp|pqp|ass|dick|dicks|cock|cocks|fag|fags|rape|sex|sexo|sexy|nude|nudes|troia|kut|lul|cipa|kys)$/;
+const CONTATO = /https?:|www\.|\b[\w-]{2,}(\.|\s*\(?(dot|ponto|punto|punkt)\)?\s*)(com|net|org|br|gg|io|me|tv|app|link)\b|[@#]\w|\S+@\S+|\b(whats(app)?|wpp|zap(zap)?|insta(gram)?|telegram|facebook|discord|snap(chat)?|tik ?tok)\b/;
+
+export const nomeLimpo = n => !FEIO5.test(solto(n).replace(/\./g, ''));
+/** A fala do teclado: devolve {texto} para mandar, ou {nao: motivo}. */
+export function fala(s) {
+  if (typeof s !== 'string') return {nao: 'vazia'};
+  s = s.normalize('NFC').replace(/[\p{C}\u200b-\u200f]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!s) return {nao: 'vazia'};
+  const p = plano(s);
+  if (CONTATO.test(p) || (p.match(/\d/g) ?? []).length >= 6) return {nao: 'contato'};
+  if (FEIO.test(p) || FEIO.test(unica(p)) || FEIO.test(solto(s)) || FEIO.test(unica(solto(s))) || FEIO.test(p.replace(/(?<=\b\w)[\s.*_-]+(?=\w\b)/g, ''))) return {nao: 'feia'};
+  return {texto: s};
+}
+
+const ROUPAS = ['hat', 'face', 'neck', 'body', 'back'];
+/** O bichinho como os outros veem. Devolve só o que se conhece, ou null. */
+export function bicho(o) {
+  if (!o || typeof o !== 'object' || !curto(o.f, 4) || typeof o.n !== 'string' || !/^[A-Z0-9.]{1,5}$/.test(o.n) || !['M', 'F'].includes(o.g)) return null;
+  if (!['baby', 'kid', 'teen', 'adult', 'elder', 'secret'].includes(o.st)) return null;
+  const w = {};
+  for (const k of ROUPAS) if (curto(o.w?.[k])) w[k] = o.w[k];
+  return {n: nomeLimpo(o.n) ? o.n : 'BIPO', f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
+    s: inteiro(o.s, 1, 5) ? o.s : 2, a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
+}
+export const lugar = (x, y) => inteiro(x, 0, 43) && inteiro(y, 0, 147);
+
+const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora'];
+/** A casa por dentro: os cômodos e os móveis no lugar. */
+export function casa(o) {
+  if (!o || typeof o !== 'object' || typeof o.cs !== 'object' || !o.cs) return null;
+  const cs = {};
+  for (const k of COMODOS) {
+    const q = o.cs[k];
+    if (!q) continue;
+    if (!inteiro(q.wall, 0, 60) || !inteiro(q.floor, 0, 60) || !Array.isArray(q.rm) || q.rm.length > 60) return null;
+    cs[k] = {wall: q.wall, floor: q.floor, rm: []};
+    for (const m of q.rm) { if (!curto(m?.i) || !inteiro(m.x, 0, 14) || !inteiro(m.y, -1, 6)) return null; cs[k].rm.push({i: m.i, x: m.x, y: m.y}); }
+  }
+  if (!cs.sala || !cs.quarto) return null;
+  const conta = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, n]) => nomeia(k) && inteiro(n, 1, 9999)).slice(0, 40));
+  return {ap: !!o.ap, n: inteiro(o.n, 0, 20) ? o.n : 0, cs, fishN: conta(o.fishN), bugN: conta(o.bugN)};
+}
+export const presente = v => (nomeia(v) ? v : null);
+export const texto = (v, n) => (typeof v === 'string' ? v.replace(/[^\P{C}\n]/gu, '').trim().slice(0, n) : '');

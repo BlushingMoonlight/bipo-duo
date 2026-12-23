@@ -20,6 +20,7 @@ flowchart TD
   cuidar --> salvar[(Salvo no aparelho)]
   jogos --> salvar
   cidade --> salvar
+  cidade -->|Menu, Online| online[Outros jogadores: online.md]
 ```
 
 ## A vida
@@ -52,6 +53,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Montanha (`montanha.js`) | O teleférico | Hora e estação | Achados, cabras, recordes | Praia, pelo teleférico |
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
+| Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas e casas, no servidor | A praça |
 | Idiomas (`lingua.js`) | A lista no topo da página | `textos.js` | O idioma escolhido | Toda a tela |
 
 ## No aplicativo de Android
@@ -77,7 +79,8 @@ aviso.
 
 ## O que sai do aparelho
 
-No endereço do jogo, nada. O servidor recebe só os pedidos dos arquivos do jogo. O que se digita na cidade é visto só ali. O jogo também
+Sozinho: só os números de uso e as falhas, sem dizer de quem (dá para desligar), e a opinião que a pessoa escreve. Online: o que está em
+[`online.md`](online.md). A lista para quem joga é a `/privacidade.html`. O jogo também
 sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no endereço do jogo isso não existe, e a
 parte "Conectar dois aparelhos" fica escondida.
 

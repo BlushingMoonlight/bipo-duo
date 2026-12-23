@@ -3,13 +3,23 @@
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-export async function ligar() {
-  const filho = spawn(process.execPath, [path.join(import.meta.dirname, '../servidor/servidor.mjs')], {env: {...process.env, PORT: '0'}, stdio: ['ignore', 'pipe', 'inherit']});
+export async function ligar(env = {}) {
+  const filho = spawn(process.execPath, [path.join(import.meta.dirname, '../servidor/servidor.mjs')], {env: {...process.env, DATABASE_URL: '', PORT: '0', ...env}, stdio: ['ignore', 'pipe', 'inherit']});
+  let saida = '';
   const porta = await new Promise((ok, erro) => {
-    filho.stdout.on('data', d => { const m = String(d).match(/porta (\d+)/); if (m) ok(m[1]); });
+    filho.stdout.on('data', d => { saida += d; const m = saida.match(/porta (\d+)/); if (m && (!env.DATABASE_URL || saida.includes('online ligada'))) ok(m[1]); });
     filho.on('exit', c => erro(new Error(`o servidor saiu com ${c}`)));
   });
   return {url: `http://127.0.0.1:${porta}`, filho, parar: () => new Promise(ok => { filho.on('exit', ok); filho.kill('SIGTERM'); })};
+}
+/** Um banco vazio só para o teste, dentro do Postgres de BANCO_TESTE. */
+export async function bancoVazio() {
+  const base = process.env.BANCO_TESTE; if (!base) return null;
+  const pg = (await import('pg')).default, nome = `teste_${process.pid}_${Date.now()}`, c = new pg.Client({connectionString: base});
+  await c.connect(); await c.query(`CREATE DATABASE ${nome}`);
+  const u = new URL(base); u.pathname = `/${nome}`;
+  const b = new pg.Client({connectionString: u.href}); await b.connect();
+  return {url: u.href, q: async (s, v) => (await b.query(s, v)).rows, apagar: async () => { await b.end(); await c.query(`DROP DATABASE ${nome} WITH (FORCE)`); await c.end(); }};
 }
 export async function navegador(tresD) {
   const {chromium} = await import('playwright');

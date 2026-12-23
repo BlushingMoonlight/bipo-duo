@@ -38,6 +38,8 @@ android {
         versionCode = ajuste("versaoCodigo").toInt()
         versionName = ajuste("versao")
         resValue("string", "nome", ajuste("nome"))
+        // O endereço do servidor do online, sem barra no fim. Não fica no repositório; sem ele, o aplicativo é só o jogo sozinho.
+        buildConfigField("String", "SERVIDOR", "\"${segredo("servidor").orEmpty().trimEnd('/')}\"")
     }
     signingConfigs {
         segredo("keystore")?.let { arquivo ->
@@ -59,7 +61,7 @@ android {
             signingConfig = signingConfigs.findByName("final")
         }
     }
-    buildFeatures { resValues = true }
+    buildFeatures { resValues = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

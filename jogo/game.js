@@ -381,7 +381,7 @@ function events(){while(evq.length)queue.push(evq.shift());if(queue.length>12)qu
   if(n==="evo"){home();evolve(d);break}
   if(n==="date"){home();play(9000,DATE[d],{end:home,snd:SOM.song});break}
   if(["poke","call","rest","yawn","mm"].includes(n)){if(ui.mode!=="main"||sc){sc=null;home()}if(n==="call"||n==="mm"){tune(SOM.call);if(!bulk)navigator.vibrate?.([120,80,120])}}}}
-let erros=0;function loop(){requestAnimationFrame(loop);try{passo()}catch(e){if(erros++<5)console.error(e)}}
+let erros=0;function loop(){requestAnimationFrame(loop);try{passo()}catch(e){if(erros++<5){console.error(e);PZ.REDE.falha(e)}}}
 function passo(){T=performance.now();const now=Date.now(),d=Math.max(0,now-last);last=now;
  if(running()){const f=speed>1&&d<3000;if(!(f&&(sc||S.st==="name"||ui.mode==="play")))advance(d*(f?speed:1));if(evq.length)save()}
  events();netTick();if(ui.mode==="play"&&!sc)ui.tick?.();
@@ -394,7 +394,7 @@ function passo(){T=performance.now();const now=Date.now(),d=Math.max(0,now-last)
 const PT={};`pear pera|milk leite|juice suco|fries batata frita|corn milho|cherry cerejas|fish peixe assado|popcorn pipoca|cheese queijo|noodles macarrão|corndog salsicha no palito|donut rosquinha|sausage salsicha|puff carolina|cupcake bolinho|icebar picolé|soda refrigerante|parfait taça de sorvete|bananas bananas|energy energético|pizza pizza|pineapple abacaxi|cheesecake torta de queijo|applepie torta de maçã|hotdog cachorro-quente|taco taco|cookie biscoito|sandwich sanduíche|grapes uvas|bowl arroz com carne|skewer espetinho|burger hambúrguer|omelet omelete|pasta massa|drum1 coxa de frango|melon melão|yogurt iogurte|cake bolo inteiro|turkey peru|steak bife|heartch coração de chocolate|chicken frango frito|lolly pirulito|candy bala|crepe crepe|waffle waffle|choco chocolate|plant planta|shovel pá|makeup maquiagem|darts dardos|pencil lápis|ball bola|chest baú|rod vara de pesca|bow laço|umbrella guarda-chuva|record disco|weights halteres|tie gravata|cap boné|lamp luminária|blocks blocos|shades óculos escuros|car carrinho|wig peruca|wings asas|shirt camisa|robot robô|doll boneca|radio rádio|music teclado|toycar carro de brinquedo|drum tambor|skates patins|trumpet trompete|shoes sapatos|tCL passagem Chile|tHI passagem Havaí|tAU passagem Austrália|tCN passagem China|tCH passagem Suíça|mirror espelho|gramo gramofone|throne trono|tv televisão`.split("|").forEach(s=>{const i=s.indexOf(" ");PT[s.slice(0,i)]=s[i+1].toUpperCase()+s.slice(i+2)});
 Object.assign(PT,{bread:"Pão",pudding:"Pudim",cereal:"Cereal",cone:"Casquinha",scone:"Pãozinho",apple:"Maçã",sushi:"Sushi",tart:"Tortinha"});
 const MUS=window.BipoMusica(()=>ac,()=>S.sound);/* cuidados usados pela cidade: mesma conta dos ícones do aparelho */
-const cuida={sono:()=>!!yawn(),bebe:()=>!!S.P&&stg()==="baby",fase:()=>S.P?stg():"",
+const cuida={vis:()=>vis(),jogo:()=>JSON.stringify(S),troca(j){try{const o=JSON.parse(j);if(o?.v!==1)return false;adopt(o);return true}catch{return false}},sono:()=>!!yawn(),bebe:()=>!!S.P&&stg()==="baby",fase:()=>S.P?stg():"",
 /* jogos clássicos: devolve o motivo quando ele não pode jogar */
 naoPode(k){const p=S.P;return!petsOK()?"mal":SR[stg()]<MINST[k]?"peq":p.wt<MINW[stg()]+3?"leve":null},peso:()=>S.P.wt,conta,
 nome(n){S.P.name=n;S.st="on";note("Nome: "+n);save();if(calling())tune(SOM.call)},ovo:novoOvo,remedioBebe(){if(!S.fam?.sick)return false;S.fam.sick=0;save();return true},
@@ -405,7 +405,7 @@ limpa(){const n=S.P.poop;S.P.poop=0;save();return n},
 disciplina(i){const p=S.P,k=i?"praise":"scold";if(p.call[k]!=null){delete p.call[k];p.tr=Math.min(10,p.tr+1);p.ha=clamp(p.ha+(i?1:-1),0,5);note(i?"Elogio certo":"Castigo certo");save();return true}if(!i){p.ha=Math.max(0,p.ha-1);save()}return false},
 serve:i=>!!ITEM[i]&&i!=="potion"&&i!=="chest"&&ITEM[i].art!=="ticket",
 brinca(i){const p=S.P;if(!petsOK()||p.sleep||ADULT.has(i)&&!["adult","elder","secret"].includes(stg()))return false;if(ITEM[i].once)take("i",i);p.ha=Math.min(5,p.ha+1);heal();save();return true}};
-const PZ=window.makePraca({cuida,mus:MUS,som(){wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else hush();MUS.sync();sync();save()},feed,wc,SNK,DEF:()=>DEF[stg()],S:()=>S,C,pose,t16,T8,tune,hush,SOM,shop,cat,give,take,FOOD,ITEM,PT,heal,save,home});
+const PZ=window.makePraca({cuida,mus:MUS,som(){wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else hush();MUS.sync();sync();save()},feed,wc,SNK,DEF:()=>DEF[stg()],digita:(...a)=>digita(...a),S:()=>S,C,pose,t16,T8,tune,hush,SOM,shop,cat,give,take,FOOD,ITEM,PT,heal,save,home});
 /* ---------- salvar ---------- */
 let slot=1;try{slot=localStorage.getItem("bipo-duo-slot")==="2"?2:1}catch{}
 let KEY="bipo-duo-v1-"+slot,base=null;const DEV=Math.random().toString(36).slice(2);let cloud=null,dirty=false,isNew=true,lastC=0;
@@ -457,10 +457,12 @@ for(const g in GN){const h=document.createElement("h3"),z=document.createElement
 /* comandos da praça */
 let typeOn=false;const TY=$("ty"),vv=window.visualViewport;
 function fit(){if(typeOn&&vv)document.documentElement.style.setProperty("--vh",Math.round(vv.height)+"px")}vv?.addEventListener("resize",fit);
-function openType(){if(typeOn||!pzUI)return;typeOn=true;document.body.classList.add("typing");fit();TY.value="";TY.focus();scrollTo({top:0})}
-function closeType(){if(!typeOn)return;typeOn=false;document.body.classList.remove("typing");TY.value="";PZ.setType("");TY.blur()}
-$("out").onclick=()=>{wake();goOut()};$("bsay").onclick=openType;$("bph").onclick=()=>PZ.phrases();$("bbag").onclick=()=>{if(PZ.busy())PZ.key("C");else PZ.mainMenu()};$("bhome").onclick=()=>PZ.homeBtn();
-TY.oninput=()=>PZ.setType(TY.value);$("tyf").onsubmit=e=>{e.preventDefault();if(PZ.speak(TY.value))TY.value="";else PZ.setType(TY.value);if(!TY.value)TY.focus()};$("tyx").onclick=closeType;
+let pedeT=null;const TY0=TY.placeholder;/* pede um texto e devolve por cb: opinião, código, conversa com um amigo */
+function digita(ph,max,cb){if(!pzUI)return;closeType();pedeT=null;openType(1);pedeT=cb;TY.maxLength=max;TY.placeholder=TR(ph)}
+function openType(so){if(typeOn||!pzUI)return;if(so!==1&&!PZ.falaLivre())return PZ.phrases();typeOn=true;document.body.classList.add("typing");fit();TY.value="";TY.focus();scrollTo({top:0})}
+function closeType(){if(!typeOn)return;typeOn=false;document.body.classList.remove("typing");pedeT=null;TY.maxLength=60;TY.placeholder=TR(TY0);TY.value="";PZ.setType("");TY.blur()}
+$("out").onclick=()=>{wake();goOut()};$("bsay").onclick=()=>openType();$("bph").onclick=()=>PZ.phrases();$("bbag").onclick=()=>{if(PZ.busy())PZ.key("C");else PZ.mainMenu()};$("bhome").onclick=()=>PZ.homeBtn();
+TY.oninput=()=>pedeT||PZ.setType(TY.value);$("tyf").onsubmit=e=>{e.preventDefault();if(pedeT){const f=pedeT,s=TY.value.trim();closeType();if(s)f(s);return}if(PZ.speak(TY.value))TY.value="";else PZ.setType(TY.value);if(!TY.value)TY.focus()};$("tyx").onclick=closeType;
 const DP={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},dp=$("dp");let dcur=null,drep=0;
 function dir(k){if(k===dcur)return;dcur=k;clearTimeout(drep);dp.dataset.on=k||"";PZ.setPad(null);if(!k)return;wake();idle=T;closeType();PZ.setPad(DP[k]);if(PZ.busy()){const r=()=>{if(dcur!==k)return;PZ.setPad(DP[k]);drep=setTimeout(r,130)};drep=setTimeout(r,420)}}
 const dAt=e=>{const r=dp.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;return Math.hypot(x,y)<.09?dcur:Math.abs(x)>Math.abs(y)?x>0?"R":"L":y>0?"D":"U"};
