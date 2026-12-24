@@ -1,0 +1,5 @@
+import {abre} from './base.mjs';import fs from 'node:fs';import {spawn} from 'node:child_process';
+for(const seg of process.argv[2]){const a=await abre();await a.pg.evaluate(fs.readFileSync(new URL('filme.js',import.meta.url),'utf8'));const n=await a.pg.evaluate(s=>SEG[s].n,seg);
+const f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf','scale=in_range=full:out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-preset','veryfast','-threads','1','-r','30',`_${seg}.mp4`]),fim=new Promise(r=>f.on('close',r));f.stderr.pipe(process.stderr);
+for(let k=0;k<n;k++){const d=await a.pg.evaluate(([s,k])=>{SEG[s].q(k);return document.querySelector('canvas[data-v]')?0:F.V.toDataURL('image/jpeg',.93)},[seg,k]);if(!f.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>f.stdin.once('drain',r))}
+f.stdin.end();const c=await fim;if(c===0)fs.renameSync(`_${seg}.mp4`,seg+'.mp4');console.log(seg,n,c);await a.fim()}process.exit()

@@ -17,7 +17,7 @@ que o entrega e o aplicativo.
 
 O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/decisoes.md`](docs/decisoes.md). Como pôr no ar:
 [`docs/dokploy.md`](docs/dokploy.md). Como cuidar da praça: [`docs/praca.md`](docs/praca.md). O aplicativo:
-[`docs/aplicativo.md`](docs/aplicativo.md).
+[`docs/aplicativo.md`](docs/aplicativo.md). Vai continuar o projeto? Comece por [`docs/continuar.md`](docs/continuar.md).
 
 ## Arquivos
 
@@ -31,6 +31,8 @@ O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/de
 | `servidor/` | O servidor: `servidor.mjs` entrega o jogo, `online.mjs` cuida do online, `regras.mjs` confere o que chega, `sql/` é o banco |
 | `scripts/` | `verificar.mjs` (a conferência leve), `textos.mjs` (monta o `jogo/textos.js`) e `icones.mjs` (monta os ícones) |
 | `testes/` | O servidor, o online com jogadores simulados e o jogo no Chromium do Playwright, sozinho e em dois navegadores |
+| `video/` | O que monta o vídeo de divulgação |
+| `docs/loja/textos.md` | Os posts e a página da loja, prontos para colar |
 | `Dockerfile` | A imagem que o Dokploy monta |
 
 Dentro de `jogo/`: `game.js` é o aparelho e o ciclo de vida; `art.js` e `d3.js`, os desenhos e o aparelho 3D; `praca.js` e

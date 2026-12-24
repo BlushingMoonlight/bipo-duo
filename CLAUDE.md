@@ -18,6 +18,8 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 
 ## Específico deste projeto
 
+Chegou agora? Leia o [`docs/continuar.md`](docs/continuar.md).
+
 O Mopalu é um bichinho virtual com uma cidade para passear. Um repositório só, com o jogo e o servidor dele (DEC-001).
 
 - **Público:** nada de nome, telefone, e-mail, token, senha, chave nem endereço de servidor. Exemplo é inventado.
