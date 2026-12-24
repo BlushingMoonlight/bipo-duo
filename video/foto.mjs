@@ -1,0 +1,2 @@
+import {abre} from './base.mjs';import fs from 'node:fs';const [,,seg,qs]=process.argv,a=await abre();await a.pg.evaluate(fs.readFileSync(new URL('filme.js',import.meta.url),'utf8'));const ks=qs.split(',').map(Number),n=await a.pg.evaluate(s=>SEG[s].n,seg);
+let i=0;for(let k=0;k<=Math.max(...ks)&&k<n;k++){const f=ks.includes(k);await a.pg.evaluate(([s,k,f])=>{const {R}=F;R.__r??=R.render;R.render=f?R.__r:()=>{};SEG[s].q(k)},[seg,k,f]);if(f)await a.foto(`q${seg}${i++}.jpg`)}console.log(seg,n,(n/30).toFixed(2));await a.fim();process.exit()
