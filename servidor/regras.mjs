@@ -1,5 +1,5 @@
 // O que o servidor aceita de um aparelho. Tudo o que chega é conferido aqui antes de ir para outra pessoa ou para o banco.
-export const LIMITE = {sala: 24, salaAmigo: 30, ligacoes: 600, porRede: 30, amigos: 100, jogo: 400_000};
+export const LIMITE = {cidade: 200, perto: 40, ligacoes: 600, porRede: 30, amigos: 100, jogo: 400_000};
 export const MOTIVOS = ['nome', 'fala', 'incomoda', 'outro'];
 export const EVENTOS = ['abriu', 'cidade', 'online', 'visita', 'carta', 'casamento', 'doacao'];
 export const FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
@@ -48,7 +48,15 @@ export function bicho(o) {
 }
 export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
 
-const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora'];
+// O prédio (docs/fluxo/predio.md): oito portas por andar; nos sete primeiros, as portas dos moradores do jogo, como no jogo/predio.js.
+export const ANDARES = 28, PORTAS = 8;
+export const doJogo = (n, i) => n <= 7 && i < 4 && !(n > 1 && i === (n - 1) * 3 % 4);
+export const portaBoa = (n, i, andares) => inteiro(n, 1, andares) && inteiro(i, 0, PORTAS - 1) && !doJogo(n, i);
+/** Onde os jogadores se veem: a rua, o saguão, o terraço ou um corredor ("a12"). Dentro, a posição é em pontos da tela. */
+export const espaco = (e, andares) => e === 'rua' || e === 'saguao' || e === 'terraco' || typeof e === 'string' && /^a[1-9]\d{0,2}$/.test(e) && +e.slice(1) <= andares;
+export const ponto = (x, y) => inteiro(x, -10, 500) && inteiro(y, 0, 200);
+
+const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora', 'escada', 'escada2', 'banho2', 'fora2'];
 /** A casa por dentro: os cômodos e os móveis no lugar. */
 export function casa(o) {
   if (!o || typeof o !== 'object' || typeof o.cs !== 'object' || !o.cs) return null;
@@ -62,7 +70,7 @@ export function casa(o) {
   }
   if (!cs.sala || !cs.quarto) return null;
   const conta = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, n]) => nomeia(k) && inteiro(n, 1, 9999)).slice(0, 40));
-  return {ap: !!o.ap, n: inteiro(o.n, 0, 20) ? o.n : 0, cs, fishN: conta(o.fishN), bugN: conta(o.bugN)};
+  return {ap: !!o.ap, n: inteiro(o.n, 0, 999) ? o.n : 0, ...(o.cob ? {cob: true} : {}), cs, fishN: conta(o.fishN), bugN: conta(o.bugN)};
 }
 export const presente = v => (nomeia(v) ? v : null);
 export const texto = (v, n) => (typeof v === 'string' ? v.replace(/[^\P{C}\n]/gu, '').trim().slice(0, n) : '');

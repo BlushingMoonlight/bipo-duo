@@ -19,17 +19,20 @@ Para o Jean, uma vez só. Depois disso, todo Merge na `main` entra no ar sozinho
 6. Volte ao projeto e toque em **Create Service › Database › PostgreSQL**. Nome `mopalu-banco`, banco `mopalu`, usuário `mopalu`, e a senha que o
    Dokploy sugere. Toque em **Deploy**. Não ligue porta externa (External Port): o banco fica só dentro do projeto.
 7. Na página do banco, copie a **Internal Connection URL**.
-8. No serviço do jogo, em **Environment**, escreva a linha abaixo com o endereço copiado e salve. Ela é segredo: não vai para nenhum
-   arquivo, conversa ou Issue.
+8. No serviço do jogo, em **Environment**, escreva as duas linhas abaixo e salve. A primeira é segredo: não vai para nenhum
+   arquivo, conversa ou Issue. A segunda é o seu nome de jogador no Mopalu, e dá a cobertura do prédio a você.
 
    ```
    DATABASE_URL=<cole aqui a Internal Connection URL>
+   DONO=<o seu nome de jogador>
    ```
 
 9. Em **General**, toque em **Deploy**. Espere ficar verde.
 10. Em **Domains**, toque em **Generate Domain** (o dado). Edite o domínio: Container Port `3000`, **HTTPS** ligado, Certificate
     **Let's Encrypt**. Salve.
 11. Abra o endereço no celular: o jogo aparece. Com `/api/estado` no fim, a página mostra `"online":true`.
+12. No jogo, com esse mesmo nome de jogador, entre no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a
+    primeira conta que entra com o nome. Aparece "A cobertura é sua!". Guarde o código em Minha conta.
 
 O banco se monta sozinho na primeira vez. O teclado livre entre jogadores fica desligado; para ligar, a variável é `CHAT_LIVRE=sim` (DEC-009).
 
@@ -38,5 +41,6 @@ O banco se monta sozinho na primeira vez. O teclado livre entre jogadores fica d
 - **O Deploy falhou:** a aba **Deployments** mostra o motivo.
 - **O jogo abre, mas `/api/estado` mostra `"online":false`:** a `DATABASE_URL` está errada ou o banco está parado; os **Logs** do jogo dizem qual.
   Ele tenta de novo sozinho.
+- **A cobertura não apareceu:** o `DONO` está diferente do seu nome de jogador (Folha › Nomes mostra qual é). Corrija, salve e faça o Deploy.
 - **O endereço dá erro 502:** a porta do domínio não é a `3000`.
 - **A versão nova veio com defeito:** o conserto é reverter o PR no GitHub; o Dokploy põe a versão de antes no ar sozinho.

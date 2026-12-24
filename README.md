@@ -9,14 +9,14 @@ que o entrega e o aplicativo.
 - **O aparelho:** três botões, dez ícones, seis jogos e o ciclo de vida completo, do ovo à geração seguinte.
 - **A cidade:** setas, A e B. Casa própria, moradores, cuidados, jogos, pesca, horta, praia, montanha e as terras do leste, com missões, lendas e enigmas.
 - **O jogo salvo** fica no próprio aparelho. Sozinho, todos na cidade são moradores do próprio jogo.
-- **Online**, só para quem escolhe: outros jogadores na praça, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
+- **Online**, só para quem escolhe: até 200 jogadores na mesma cidade e no mesmo prédio, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
   sem senha: a conta é uma chave no aparelho, com um código de recuperação.
 - **O servidor** entrega o jogo, responde `ok` em `/saude` e cuida do online quando tem banco (`DATABASE_URL`).
 - **O aplicativo de Android** traz o jogo inteiro dentro, funciona sem internet e avisa quando ele precisa de você.
 - **Nada de fora:** o three.js e as letras são servidos daqui; a política de segurança da página barra qualquer outro endereço.
 
 O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/decisoes.md`](docs/decisoes.md). Como pôr no ar:
-[`docs/dokploy.md`](docs/dokploy.md). Como cuidar da praça: [`docs/praca.md`](docs/praca.md). O aplicativo:
+[`docs/dokploy.md`](docs/dokploy.md). Como cuidar da cidade: [`docs/praca.md`](docs/praca.md). O aplicativo:
 [`docs/aplicativo.md`](docs/aplicativo.md). Vai continuar o projeto? Comece por [`docs/continuar.md`](docs/continuar.md).
 
 ## Arquivos
@@ -36,7 +36,7 @@ O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/de
 | `Dockerfile` | A imagem que o Dokploy monta |
 
 Dentro de `jogo/`: `game.js` é o aparelho e o ciclo de vida; `art.js` e `d3.js`, os desenhos e o aparelho 3D; `praca.js` e
-`praca2.js`, a cidade; `mapa.js`, o mapa; `casa.js`, `lar.js` e `terraco.js`, a casa e o prédio; `cuidar.js`, os cuidados;
+`praca2.js`, a cidade; `mapa.js`, o mapa; `predio.js`, `casa.js`, `lar.js` e `terraco.js`, o prédio e a casa; `cuidar.js`, os cuidados;
 `vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `terras.js`, `mundo.js`, `historias.js` e `enigmas.js`, o leste; `tempo.js`, o tempo bravo; `nome.js`, os nomes; `tenda.js`, a
 loja de fora; `rede.js`, o online; `luz.js` e `musica.js`, a luz e o som; `lingua.js` e `textos.js`, os idiomas;
 `aparelho.js`, a ponte com o aplicativo.

@@ -5,15 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {abrir, bancoVazio, ligar, navegador} from './apoio.mjs';
 const banco = await bancoVazio(); if (!banco) { console.log('Sem BANCO_TESTE: não rodou.'); process.exit(process.env.CI ? 1 : 0); }
-const s = await ligar({DATABASE_URL: banco.url}), nav = await navegador();
+const s = await ligar({DATABASE_URL: banco.url, DONO: 'chefe'}), nav = await navegador();
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.error(`RUIM ${n}: ${e.message}`, A?.erros, B?.erros); await A?.foto('erro-a').catch(() => {}); await B?.foto('erro-b').catch(() => {}); } };
 const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;;) { let r; try { r = await j.pg.evaluate(`(${f})(${JSON.stringify(a ?? null)})`); } catch {} if (r) return; if (Date.now() > fim) throw new Error(`não aconteceu: ${f} ${JSON.stringify(a) ?? ''}`); await j.pg.waitForTimeout(50); } };
 // Escolhe no menu aberto, como o jogador: pelo nome da opção.
 const toca = async (j, nome) => { await ate(j, `n=>__duo.PZ.T.menu?.opts.some(o=>o[0]===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0] === n); P.key('A'); }, nome); };
 const id = j => j.pg.evaluate(() => __duo.PZ.REDE._.conta.id), titulo = j => j.pg.evaluate(() => __duo.PZ.T.menu?.title);
-async function novo(nome, sexo) {
+async function novo(nome, sexo, dono = 'J' + nome) {
   const j = await abrir(nav, s.url); await j.cidade();
-  await j.jogo(({S}, [n, g]) => { S.P.name = n; S.owner = 'J' + n; S.P.g = g; S.P.m = 2000; S.P.f = 's1'; S.P.sleep = false; }, [nome, sexo]);
+  await j.jogo(({S}, [n, g, d]) => { S.P.name = n; S.owner = d; S.P.g = g; S.P.m = 2000; S.P.f = 's1'; S.P.sleep = false; }, [nome, sexo, dono]);
   await j.jogo(({P}) => P.mainMenu()); await ate(j, '()=>__duo.PZ.REDE.ha'); await toca(j, 'Online'); await toca(j, 'Entrar no online'); await toca(j, 'Tenho 13 anos ou mais'); await ate(j, '()=>__duo.PZ.REDE.on()'); await j.jogo(({T}) => T.shut()); return j;
 }
 let A, B, ida, idb;
@@ -40,7 +40,31 @@ await caso('visita: a campainha, a casa do outro e os dois se veem', async () =>
   await B.jogo(({P}, i) => P.REDE.perfil(i), ida); await toca(B, 'Tocar a campainha'); await ate(A, '()=>__duo.PZ.T.menu?.title==="Ding-dong!"'); await A.pg.waitForTimeout(80); await A.foto('online-campainha'); await toca(A, 'Deixar entrar'); await ate(B, '()=>__duo.PZ.T.scene?.room&&!__duo.PZ.T.scene.own');
   await ate(A, '()=>__duo.PZ.T.scene?.gs.some(g=>g.r.n==="BETO")'); assert.deepEqual(await B.jogo(({T}) => T.scene.KS), await A.jogo(({T}) => T.scene.KS));
   await A.jogo(({T}) => { T.scene.me.x -= 24; }); const x = await A.jogo(({T}) => Math.round(T.scene.me.x)); await ate(B, 'x=>Math.abs(__duo.PZ.T.scene.gs[0].x-x)<2', x); await B.foto('online-visita'); await A.jogo(({P}) => P.phrases()); await toca(A, 'Que fofo!'); await ate(B, '()=>__duo.PZ.T.scene.gs[0].sy==="Que fofo!"');
-  await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(A, '()=>!__duo.PZ.T.scene.gs.some(g=>g.r.j)'); await A.jogo(({T}) => { T.scene = null; }); assert.equal(await B.jogo(({T}) => !!T.scene), false);
+  await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(A, '()=>!__duo.PZ.T.scene.gs.some(g=>g.r.j)'); await A.jogo(({T}) => { T.scene = null; }); assert.match(await B.jogo(({T}) => T.scene.lug), /^a\d+$/, 'sai no corredor da casa que visitou'); await B.jogo(({T}) => { T.scene = null; });
+});
+await caso('o mesmo prédio para os dois: a porta, o corredor e o terraço', async () => {
+  for (const j of [A, B]) await j.jogo(({S, P, T}, l) => { T.shut(); S.pz.lar = l; P.CASA.meus(); }, j === A ? {t: 'ap', n: 12, i: 5} : {t: 'ap', n: 12, i: 6});
+  await ate(B, 'i=>__duo.PZ.PREDIO.porta(12,5).j?.id===i', ida); await ate(A, 'i=>__duo.PZ.PREDIO.porta(12,6).j?.id===i', idb);
+  // A porta escolhida sem conexão já tinha dono: ganha outra, e o que pagou volta.
+  await B.jogo(({S, P}) => { S.pts = 1000; P.LAR.flat(12, 4); }); await toca(B, 'Morar aqui'); await ate(B, '()=>__duo.S.pts===900'); await ate(A, 'i=>__duo.PZ.PREDIO.porta(12,4).j?.id===i', idb); await B.jogo(({T}) => T.shut());
+  await B.jogo(({S}) => { S.pz.lar = {t: 'ap', n: 12, i: 5}; }); await ate(B, '()=>__duo.S.pz.lar.i===4'); assert.equal(await B.jogo(({S}) => S.pts), 900);
+  // No corredor, os dois se veem andar e falar.
+  await A.jogo(({P}) => P.PREDIO.hall(12)); await B.jogo(({P}) => P.PREDIO.hall(12, P.PREDIO.emFrente(4))); await ate(A, 'i=>__duo.PZ.REDE.dentro().some(p=>p.id===i)', idb); await ate(B, 'i=>__duo.PZ.REDE.dentro().some(p=>p.id===i)', ida); await A.jogo(({T, P}) => Object.assign(T.scene.me, P.PREDIO.emFrente(4), {x: P.PREDIO.emFrente(4).x + 24, y: 90}));
+  await ate(B, 'i=>{const p=__duo.PZ.REDE.dentro().find(p=>p.id===i);return Math.abs(p.y-90)<2}', ida); await B.jogo(({P}) => P.phrases()); await toca(B, 'Que legal!'); await ate(A, 'i=>__duo.PZ.REDE.dentro().find(p=>p.id===i).sy==="Que legal!"', idb); await A.pg.waitForTimeout(200); await A.foto('predio-corredor');
+  await A.jogo(({P}) => P.PREDIO.panel(12)); await toca(A, 'Procurar morador'); await A.pg.waitForTimeout(150); await A.pg.keyboard.type('jbeto'); await A.pg.keyboard.press('Enter'); await toca(A, 'Ir até lá'); await ate(A, '()=>__duo.PZ.T.scene?.lug==="a12"');
+  // O terraço é de todos; quando o dono fecha, quem está lá desce.
+  for (const j of [A, B]) await j.jogo(({P}) => P.TER.roof()); await ate(A, 'i=>__duo.PZ.REDE.dentro().some(p=>p.id===i)', idb); await A.pg.waitForTimeout(200); await A.foto('predio-terraco');
+  await B.jogo(({T}) => { T.scene = null; T.place(T.my, 22, 24); }); await ate(A, '()=>__duo.PZ.REDE.dentro().length===0'); await A.jogo(({T}) => { T.scene = null; T.place(T.my, 23, 24); }); await ate(A, 'i=>__duo.PZ.REDE._.gente.has(i)', idb);
+});
+await caso('o dono da cobertura muda, abre o terraço e recebe visita no duplex', async () => {
+  const c = await novo('REI', 'M', 'CHEFE'); await ate(c, '()=>__duo.PZ.REDE.dono&&__duo.S.pz.cobV===1'); await c.jogo(({P}) => P.LAR.oferta()); await c.pg.waitForTimeout(80); await c.foto('cobertura-sua'); await toca(c, 'Mudar para lá'); await toca(c, 'Ver a casa'); await ate(c, '()=>__duo.PZ.T.scene?.room'); assert.deepEqual(await c.jogo(({T}) => T.scene.KS), ['banho', 'estudio', 'escada', 'sala', 'fora']);
+  await c.pg.waitForTimeout(200); await c.foto('cobertura-sala'); await c.jogo(({T}) => T.scene.troca()); assert.deepEqual(await c.jogo(({T}) => T.scene.KS), ['quarto2', 'banho2', 'escada2', 'quarto', 'fora2']); await c.pg.waitForTimeout(200); await c.foto('cobertura-em-cima');
+  // O elevador particular sai no terraço; o dono fecha, e quem está lá desce.
+  await c.jogo(({T, P}) => { T.scene.me.x += 44; T.scene.me.y = 70; P.key('A'); }); await ate(c, '()=>__duo.PZ.T.scene?.lug==="terraco"'); await B.jogo(({P}) => P.TER.roof()); await ate(c, 'i=>__duo.PZ.REDE.dentro().some(p=>p.id===i)', idb); await c.pg.waitForTimeout(200); await c.foto('cobertura-terraco');
+  await c.jogo(({P}) => P.key('C')); await toca(c, 'Fechar o terraço'); await ate(B, '()=>__duo.PZ.T.scene?.lug==="saguao"'); assert.equal(await c.jogo(({T}) => T.scene.lug), 'terraco'); await B.jogo(({P}) => P.PREDIO.panel(0)); await B.pg.waitForTimeout(80); await B.foto('elevador'); await toca(B, 'Terraço'); await B.pg.waitForTimeout(300); assert.equal(await B.jogo(({T}) => T.scene.lug), 'saguao'); await c.jogo(({P}) => P.key('C')); await toca(c, 'Abrir o terraço');
+  // Visita no duplex: os dois andares, com as mesmas peças, e um não vê o outro quando estão em andares diferentes.
+  await banco.q('INSERT INTO amizade VALUES ($1, $2, true)', [idb, await id(c)]); for (const j of [c, B]) await j.jogo(({P, T}) => { T.shut(); T.scene = null; P.REDE.leave(); P.REDE.enter(); }); await ate(B, '()=>__duo.PZ.REDE._.amigos.some(a=>a.eu.j==="CHEFE"&&a.ok&&a.on)', null, 15000); await B.jogo(async ({P}, i) => P.REDE.perfil(i), await id(c)); await B.pg.waitForTimeout(80); await B.foto('cobertura-ficha'); await toca(B, 'Tocar a campainha'); await toca(c, 'Deixar entrar'); await ate(B, '()=>__duo.PZ.T.scene?.room&&!__duo.PZ.T.scene.own');
+  assert.deepEqual(await B.jogo(({T}) => T.scene.KS), await c.jogo(({T}) => T.scene.KS)); await B.jogo(({T}) => T.scene.troca()); await ate(c, '()=>__duo.PZ.T.scene.gs.find(p=>p.r.j)?.an===1'); await B.pg.waitForTimeout(150); assert.deepEqual(c.erros, []); await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(B, '()=>__duo.PZ.T.scene?.lug==="saguao"'); await B.jogo(({T}) => { T.scene = null; }); await c.fechar();
 });
 await caso('carta com presente', async () => {
   await A.jogo(({S}) => { S.pz.pan = {Tomate: 2}; }); await B.jogo(({S}) => { S.pz.pan = {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Mandar carta'); await toca(A, 'Obrigado pela visita!'); await toca(A, 'Tomate'); await ate(B, '()=>__duo.PZ.REDE._.cartas.length===1');

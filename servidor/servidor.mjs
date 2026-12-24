@@ -3,6 +3,7 @@
 // Uso: node servidor/servidor.mjs
 //   PORT          a porta (o padrão é 3000)
 //   DATABASE_URL  o Postgres; sem ela, o jogo funciona inteiro e a parte online fica desligada
+//   DONO          o nome de jogador de quem é a cobertura do prédio (docs/dokploy.md)
 //   CHAT_LIVRE    "sim" liga o teclado livre entre jogadores (o padrão é desligado, só frases prontas)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ arquivos.set('/', arquivos.get('/index.html'));
 let online = null, banco = null, fechando = false;
 async function ligarOnline(espera = 1000) {
   if (!process.env.DATABASE_URL || fechando) return;
-  try { banco = await abrirBanco(process.env.DATABASE_URL); online = criarOnline(banco, {chat: process.env.CHAT_LIVRE === 'sim'}); console.log('Parte online ligada.'); }
+  try { banco = await abrirBanco(process.env.DATABASE_URL); online = criarOnline(banco, {chat: process.env.CHAT_LIVRE === 'sim', dono: (process.env.DONO ?? '').trim().toUpperCase()}); console.log('Parte online ligada.'); }
   catch (e) { console.error('Parte online esperando o banco:', e.message); setTimeout(ligarOnline, espera, Math.min(espera * 2, 60_000)).unref(); }
 }
 
