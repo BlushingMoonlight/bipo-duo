@@ -12,7 +12,7 @@ tamanho (uns 75 MB): estes arquivos o montam de novo.
 | `rende.mjs` | Grava os trechos pedidos, um arquivo por trecho |
 | `mus.mjs`, `som.py` | A música do jogo e a trilha, com os efeitos |
 
-Trabalhe numa pasta fora do repositório, porque tudo sai na pasta em que se está. Precisa do ffmpeg, do Python com numpy, scipy e Pillow, e do
+Rode `npm ci` no repositório e trabalhe numa pasta fora do repositório, porque tudo sai na pasta em que se está. Precisa do ffmpeg, do Python com numpy, scipy e Pillow, e do
 Chromium do Playwright (ou `NAVEGADOR` com o caminho do Chrome).
 
 ```
@@ -24,5 +24,6 @@ for x in A B C D E F G H I J; do echo "file '$PWD/$x.mp4'"; done > l.txt
 ffmpeg -f concat -safe 0 -i l.txt -i s.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 224k -movflags +faststart mopalu-video.mp4
 ```
 
-Mudou um trecho só, grave só a letra dele e junte de novo. Mudou a duração, ajuste os começos (`sA` a `sJ`) no `som.py`.
+Mudou um trecho só, grave só a letra dele e junte de novo. Mudou a duração, ajuste os começos (`sA` a `sJ`) e o total (`D`) no `som.py`;
+passando de 70 segundos, aumente também o tempo do `mus.mjs`.
 O vídeo mostra jogadores na praça: só se publica com o online no ar.

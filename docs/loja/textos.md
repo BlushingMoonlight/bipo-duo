@@ -1,8 +1,7 @@
 # Os textos do lançamento
 
 Os posts, a mensagem aos moderadores e a página da loja, em inglês e português, prontos para colar. Mudou o jogo de um jeito que contradiga um
-deles, corrija aqui no mesmo PR. O que falta fazer para lançar mora só na lista única (saas-standards#88). As regras das comunidades não
-foram lidas, porque o site bloqueou a leitura automática: quem lê é o Jean, no aplicativo, antes de postar.
+deles, corrija aqui no mesmo PR. O que falta fazer para lançar mora só na lista única (saas-standards#88).
 
 ## A mensagem aos moderadores
 
