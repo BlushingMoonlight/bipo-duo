@@ -57,7 +57,7 @@ h1{font-size:34px;font-weight:800;color:var(--tit)}
 .pz #hint{white-space:nowrap}
 @media (max-height:700px) and (max-width:500px){.d3.pz #stage{min-height:92vw}.pz .hero{gap:6px;padding-bottom:10px}.pz #hint{padding:3px 12px}.pz #pzc{row-gap:6px}}
 @media (max-width:380px){.pz #pzc{column-gap:6px}.pb{gap:6px}.ab{width:158px}}
-@media (max-height:700px){.pz:not(.d3) .dev{width:min(80vw,calc((100svh - 300px)*.79));min-width:0}}
+.pz:not(.d3){overflow-x:hidden}.pz:not(.d3) .dev{--w:min(156vw,780px,calc((100svh - 330px)*1.12));width:var(--w);max-width:none;min-width:0;margin:0 calc(50% - var(--w)/2) calc(var(--w)*-.35);clip-path:inset(-20% 0 27.5% 0)}
 .typing .hero{min-height:0;height:var(--vh,60svh);padding:8px 12px;gap:6px}.typing #hint,.typing #pzc{display:none!important}.typing #tyf{display:flex}.d3.typing #stage{min-height:160px}
 </style>
 <main>
