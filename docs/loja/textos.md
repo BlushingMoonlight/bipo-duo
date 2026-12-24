@@ -123,24 +123,18 @@ Fonte: [verificação de desenvolvedor](https://developer.android.com/developer-
 - A conta da Play também serve para registrar app distribuído fora dela.
 - Existe conta limitada, sem taxa nem documento, para até 50 aparelhos. É pouco para um post público.
 
-### O que muda no projeto
+### Como o jogo atende
 
-1. **Público 13+.** Recomendo marcar 13 a 15, 16 a 17 e 18 ou mais, sem as faixas de criança. O próprio Google diz que contato direto entre jogadores
-   pode não servir para 9 a 12 anos, e com criança no público a praça online precisaria de controle por adulto. Atenção: em alguns países 13 a 15 ainda conta como criança.
-2. **Declarar 13+ não basta.** Bichinho fofo atrai criança, e o Google julga pela imagem e pelo texto. Na loja: nada de crianças nas imagens, nem
-   "para crianças". Se o Google discordar, resta trocar a arte da página ou assumir o público infantil.
-3. **Lançar primeiro sem bate-papo.** A versão de um jogador sai com muito menos exigência. Depois, frases prontas. O teclado livre só com termos, denúncia,
-   bloqueio, filtro e alguém que olhe as denúncias. Nome de bichinho visto por outros também deve contar como conteúdo de jogador (leitura minha).
-4. **Não virar app de bate-papo.** Não usar a categoria Social nem conversa com desconhecidos como centro do jogo, para não cair nas regras extras.
-5. **Conta automática também é conta** (leitura minha): prever "Apagar minha conta" no jogo e uma página web para o mesmo pedido.
-6. **Privacidade antes do teste fechado.** Hoje a resposta é "não coleta". Quando entrarem "Mandar opinião", falhas ou uso anônimo, o formulário e o
-   aviso mudam na mesma versão.
-7. **O app leva os arquivos do jogo dentro dele**, em vez de só abrir o site.
-8. **Conta da Play mais cedo.** O teste de 14 dias mais a análise dão cerca de 3 semanas no mínimo. A beta do Reddit pode render os 12 testadores; convém
-   convidar uns 20, porque quem sai deixa de contar.
-9. **Mesma assinatura no APK e na Play.** Com chaves diferentes, o app da loja não atualiza o da beta, e o jogo salvo pode se perder na
-   reinstalação. Isto é conhecimento geral, não conferido agora; decidir antes do primeiro APK.
-10. **Classificação:** responder com exatidão sobre morte do bichinho, remédio, a opção "Pagar uma bebida" e, depois, interação entre jogadores.
+| Exigência | No jogo |
+| --- | --- |
+| Público | Marcar 13 a 15, 16 a 17 e 18 ou mais, sem as faixas de criança. Declarar não basta: o Google julga pela imagem e pelo texto, então nada de crianças nas imagens nem "para crianças" |
+| Conversa | Só frases prontas, com bloqueio e denúncia (DEC-010). A categoria é de jogo, nunca Social |
+| Conta | Apaga-se no jogo e, com o código, na página `/privacidade.html`, que precisa do servidor no ar |
+| Segurança de dados | O formulário declara o que a `/privacidade.html` conta: o online, a opinião, as falhas e os números de uso. Mudou um, muda o outro |
+| Arquivos | O jogo inteiro vai dentro do aplicativo, que não é janela de site |
+| Assinatura | A chave da Play precisa ser a mesma do APK; com outra, o aplicativo da loja não atualiza o que já está instalado |
+| Classificação | Responder com exatidão sobre a morte do bichinho, o remédio, a opção "Pagar uma bebida" e a interação entre jogadores |
+| Teste de 14 dias | Com a análise, dá umas 3 semanas no mínimo. Convém convidar uns 20 testadores, porque quem sai deixa de contar |
 
 ## A página da loja
 
