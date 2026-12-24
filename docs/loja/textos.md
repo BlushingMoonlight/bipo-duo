@@ -38,7 +38,7 @@ Some things you should know before trying it:
 - It is in 8 languages: English, Portuguese, Spanish, French, German, Italian, Dutch and Polish. The translations were reviewed by AI, not by native speakers, so some lines may sound strange.
 - It is a beta. There will be bugs.
 - It is free. No ads, no e-mail, no password. Your save stays on your device.
-- Online play is optional and for ages 13 and up. You can see other players in the plaza, make friends, visit homes, send letters, and even get married. Player and pet names are unique. You talk with ready-made phrases only, no free chat. Going online keeps a copy of your save, and a recovery code brings it back.
+- Online play is optional and for ages 13 and up. Everyone shares one town and one tall building, where your home has a door with your player name. You can see other players, make friends, visit homes, send letters, and even get married. Player and pet names are unique. You talk with ready-made phrases only, no free chat. Going online keeps a copy of your save, and a recovery code brings it back.
 
 What does not exist yet:
 
@@ -78,7 +78,7 @@ Algumas coisas para saber antes de testar:
 - Está em 8 idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês e polonês. As traduções foram revisadas por IA, não por nativos, então alguma frase pode soar estranha.
 - É uma beta. Vai ter defeito.
 - É grátis. Sem anúncio, sem e-mail e sem senha. O jogo salvo fica no seu aparelho.
-- Jogar online é opcional e para quem tem 13 anos ou mais. Dá para ver outros jogadores na praça, fazer amigos, visitar casas, mandar cartas e até casar. Os nomes do jogador e do bichinho são únicos. A conversa é só com frases prontas, sem bate-papo livre. Quem entra no online tem uma cópia do jogo guardada, e um código traz tudo de volta.
+- Jogar online é opcional e para quem tem 13 anos ou mais. Todo mundo divide a mesma cidade e o mesmo prédio alto, onde a sua casa tem uma porta com o seu nome de jogador. Dá para ver outros jogadores, fazer amigos, visitar casas, mandar cartas e até casar. Os nomes do jogador e do bichinho são únicos. A conversa é só com frases prontas, sem bate-papo livre. Quem entra no online tem uma cópia do jogo guardada, e um código traz tudo de volta.
 
 O que ainda não existe:
 
@@ -189,7 +189,7 @@ The house, furniture, points and friends pass on to the next pet, so your story 
 
 GOOD TO KNOW
 • Play alone, offline, for as long as you like. Your progress is saved on your device.
-• Going online is optional and for ages 13 and up: see other players, make friends, visit homes, send letters and get married. You talk with ready-made phrases only. You can block and report.
+• Going online is optional and for ages 13 and up: share one town and one tall building with everyone, make friends, visit homes, send letters and get married. You talk with ready-made phrases only. You can block and report.
 • No e-mail and no password. A recovery code brings your pet back on a new device, and you can delete your account at any time.
 • Free, with no ads.
 • 8 languages: English, Portuguese, Spanish, French, German, Italian, Dutch and Polish.
@@ -247,7 +247,7 @@ A casa, os móveis, os pontos e os amigos passam para o próximo bichinho, e a h
 
 BOM SABER
 • Jogue sozinho, sem internet, o quanto quiser. O progresso fica salvo no seu aparelho.
-• O online é opcional e para quem tem 13 anos ou mais: veja outros jogadores, faça amigos, visite casas, mande cartas e case. A conversa é só com frases prontas. Dá para bloquear e denunciar.
+• O online é opcional e para quem tem 13 anos ou mais: divida a mesma cidade e o mesmo prédio alto com todo mundo, faça amigos, visite casas, mande cartas e case. A conversa é só com frases prontas. Dá para bloquear e denunciar.
 • Sem e-mail e sem senha. Um código traz o bichinho de volta em outro aparelho, e dá para apagar a conta quando quiser.
 • Grátis e sem anúncios.
 • 8 idiomas: português, inglês, espanhol, francês, alemão, italiano, holandês e polonês.
@@ -262,9 +262,9 @@ Cuide do seu bichinho, abra a porta e veja quem está na praça hoje.
 | --- | --- | --- |
 | Título, inglês | 22 | 30 |
 | Curta, inglês | 78 | 80 |
-| Completa, inglês | 2512 | 4000 |
+| Completa, inglês | 2545 | 4000 |
 | Título, português | 25 | 30 |
 | Curta, português | 74 | 80 |
-| Completa, português | 2474 | 4000 |
+| Completa, português | 2511 | 4000 |
 
 Contado por programa, com espaços e quebras de linha.

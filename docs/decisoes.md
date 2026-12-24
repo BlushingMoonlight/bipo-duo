@@ -3,7 +3,16 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-022**.
+Próximo número livre: **DEC-023**.
+
+## DEC-022 — Uma cidade só e um prédio só, com a cobertura do dono
+
+24/12/2026. Pedido do Jean: os 200 jogadores no mesmo mundo e no mesmo prédio. Substitui a DEC-007. São 28 andares de 8 portas, com 202 para
+jogadores; lotou, nasce outro andar embaixo da cobertura. A porta é uma por conta, no banco, com o nome do jogador à vista de todos. Quem fica 60 dias
+sem entrar solta a porta e não perde mais nada. A cobertura é um duplex só do Jean, sem preço nem sorteio: é da primeira conta que entra com o nome
+da variável `DONO`, e fica com ela mesmo que troque de nome. O elevador particular vai ao terraço, que é dele e de uso de todos: ele abre e fecha.
+Para 200 pessoas caberem no celular, cada aparelho recebe só quem está perto, até 40. A Casa da rua continua sendo de cada um: cada jogador vê a sua.
+O fluxo: [`fluxo/predio.md`](fluxo/predio.md).
 
 ## DEC-021 — O ícone é o rosto do bichinho
 
@@ -90,7 +99,7 @@ servidor, não no aparelho. Bloquear e denunciar funcionam desde o começo; trê
 resposta em 14 dias, ou com um não, ela volta. Cada um casa no próprio aparelho e tem o próprio bebê. Só a Casa da rua se doa, uma por
 semana. O jogo salvo é do aparelho: o servidor não tenta impedir quem muda o próprio jogo, só confere a forma do que vai para os outros.
 
-## DEC-007 — Praças de até 24, com os amigos juntos
+## DEC-007 — Praças de até 24, com os amigos juntos (substituída por DEC-022)
 
 23/12/2026. O servidor põe a pessoa na praça onde há mais amigos; sem amigo, na mais cheia que ainda tem lugar. Para amigo, a praça estica até
 30. As praças vivem só na memória: reiniciar o servidor não perde nada, e os aparelhos voltam sozinhos.

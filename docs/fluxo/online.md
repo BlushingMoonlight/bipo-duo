@@ -1,6 +1,6 @@
 # Fluxo: o online
 
-Outros jogadores na praça. É opcional: sem ele, o jogo é o mesmo. Tudo começa no Menu › Online ou ao chegar perto de alguém e apertar A.
+Outros jogadores na cidade, que é uma só para todos. É opcional: sem ele, o jogo é o mesmo. Tudo começa no Menu › Online ou ao chegar perto de alguém e apertar A.
 
 ## Entrar e sair
 
@@ -11,9 +11,11 @@ flowchart TD
   tem -- sim --> idade[Entrar no online: o que os outros veem, 13 anos ou mais]
   idade -->|Tenho 13 anos ou mais| conta[Conta automática: chave no aparelho] --> nomes{Os dois nomes estão livres?}
   nomes -- não --> outro[Escolher outro] --> nomes
-  nomes -- sim, ficam reservados --> praca[Praça com mais amigos, até 24]
+  nomes -- sim, ficam reservados --> vaga{Há lugar entre os 200?}
+  vaga -- não --> espera[Joga sozinho e tenta de novo sozinho] --> vaga
+  vaga -- sim --> praca[A cidade]
   idade -->|Agora não| volta[Jogo sozinho]
-  praca -->|voltar ao aparelho| sai[Sai da praça e manda a cópia do jogo]
+  praca -->|voltar ao aparelho| sai[Sai da cidade e manda a cópia do jogo]
   sai -->|voltar à cidade| praca
   praca -->|a conexão cai| tenta[Tenta de novo sozinho] --> praca
 ```
@@ -37,9 +39,10 @@ flowchart LR
 
 | O quê | Quem vê | O servidor guarda |
 | --- | --- | --- |
-| Nome do jogador; nome, forma e roupa do bichinho | Quem está na praça e os amigos | A última versão |
-| Onde ele está | Quem está na mesma praça | Não |
-| Frases, carinhas e o teclado (desligado) | Quem está na praça ou na casa | Só as últimas 20 falas de quem é denunciado |
+| Nome do jogador; nome, forma e roupa do bichinho | Quem está na cidade e os amigos | A última versão |
+| A porta dele no prédio, com o nome do jogador | Todos na cidade, mesmo com ele fora | Até ele se mudar ou ficar 60 dias sem entrar ([`predio.md`](predio.md)) |
+| Onde ele está | Quem está perto, na rua, no saguão, no corredor ou no terraço; os amigos podem perguntar | Não |
+| Frases, carinhas e o teclado (desligado) | Quem está perto ou na casa | Só as últimas 20 falas de quem é denunciado |
 | A casa por dentro | Quem o dono deixa entrar | Só a casa doada, até ela ser aceita |
 | Cartas | Quem recebe | Até 30 dias depois de lida |
 | Amigos e bloqueios | Os dois | Até desfazer |

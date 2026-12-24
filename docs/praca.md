@@ -1,4 +1,4 @@
-# Cuidar da praça
+# Cuidar da cidade
 
 Para o Jean: as consultas de quem cuida do online. No Dokploy, abra o banco `mopalu-banco` › **Open Terminal**.
 
@@ -30,6 +30,12 @@ Apagar uma conta de vez, com tudo o que é dela (não tem volta):
 
 ```
 DELETE FROM conta WHERE id = 'CONTA';
+```
+
+Quem mora no prédio, do alto para baixo, e a última vez que entrou:
+
+```
+SELECT p.andar, p.porta + 1 AS porta, c.eu->>'j' AS jogador, c.vista::date AS entrou FROM porta p JOIN conta c ON c.id = p.conta ORDER BY p.andar DESC, p.porta;
 ```
 
 As opiniões mais novas:
