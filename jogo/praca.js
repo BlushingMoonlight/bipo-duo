@@ -23,7 +23,7 @@ const icC={};function iconC(k){let nc=0;if(icC[k])return icC[k];const a=t16(k),c
 const tr=s=>window.MopaluTr?window.MopaluTr(s):String(s);
 /* jogo salvo de versão antiga: completa o que ainda não existia */
 let pzV=null;const S=()=>api.S(),Z=()=>{const s=S();if(s.pz?.ok!==2){const o=s.pz||{};s.pz=Object.assign(base(),MAIS.base(),o,{ok:2});for(const k in o.fish||{})if(!s.pz.fishN[k])s.pz.fishN[k]=o.fish[k]}if(pzV!==s.pz){pzV=s.pz;const d={...base(),...MAIS.base()};for(const k in d)if(s.pz[k]===undefined)s.pz[k]=d[k]}return s.pz};
-const base=()=>({mu:null,codN:0,fr:{},di:[],tree:0,wat:0,coin:0,cave:0,fish:{},mail:[],box:[],alb:{},cobV:0,nb:["momo","kofi","ines","amir","tess"],fu:"ceu",fus:["ceu"],room:[null,null,null,null,null,null],pts:0,ptD:0,visit:{},solo:true,seen:false,out:false,news:0,start:0,ha:0});
+const base=()=>({mu:null,codN:0,fr:{},di:[],tree:0,wat:0,coin:0,cave:0,fish:{},mail:[],box:[],alb:{},cobV:0,pgP:0,nb:["momo","kofi","ines","amir","tess"],fu:"ceu",fus:["ceu"],room:[null,null,null,null,null,null],pts:0,ptD:0,visit:{},solo:true,seen:false,out:false,news:0,start:0,ha:0});
 const day=()=>Math.floor(S().t/864e5),lab={h:null,rain:null,ev:null,sea:null,full:null};
 const hour=()=>{if(lab.h!=null)return lab.h;const d=new Date(S().t);return d.getUTCHours()+d.getUTCMinutes()/60};
 const south=(()=>{try{return/^(Australia|Antarctica)|Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Cuiaba|Belem|Maceio|Campo_Grande|Porto_Velho|Rio_Branco|Buenos|Argentina|Santiago|Montevideo|Asuncion|La_Paz|Lima|Johannesburg|Auckland|Maputo|Luanda/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{return false}})();

@@ -25,7 +25,7 @@ async function liga(){if(st!=="off"||!Z().net)return;st="liga";try{if(!await tem
  w.onclose=e=>{if(w!==ws)return;const era=on();solta();if(e.code===4401){guarda(null);tenta=0;return agenda(2)}if(e.code===4001){Z().net=0;api.save();return X.on()&&toast("Esta conta entrou em outro aparelho. Aqui ele segue sem os outros jogadores.",6000)}if(e.code===4002||e.code===4004)return;if(e.code===4005){if(!cheia){cheia=1;X.on()&&toast("A cidade está cheia: 200 jogadores. Ele entra assim que abrir lugar.",6000)}return agenda(45)}if(era&&X.on())toast("A conexão caiu. Tentando de novo…");agenda(Math.min(60,3*2**tenta++))}}
  catch{st="off";ws=null;agenda(Math.min(120,10*2**tenta++))}}
 const agenda=s=>{volta=X.t+s*(.8+Math.random()*.4)};
-function solta(){if(sess)fimSess();ws=null;st="off";gente.clear();ped=[];pred.ok=0;pend=0;pedida=""}
+function solta(){if(sess)fimSess();ws=null;st="off";gente.clear();ped=[];pred={...PRED0(),a:pred.a};pedida=""}
 function desliga(){const w=ws;solta();volta=0;w?.close()}
 /* ---------- o que chega ---------- */
 const novo=([id,e,x,y,m])=>{if(!conhece(e))return;if(espS!=="rua"){const p=C.I.walkIn(e.f,e.c||colOf(e.f),e.w,{id:"@"+id,n:e.n,f:e.f,j:1},x);Object.assign(p,{j:1,id,eu:e,esp:espS,y,w:1,pl:0,alvo:null});gente.set(id,p);return dentroDe(p,m)}const p=X.ent({j:1,id,sp:4.2});X.place(p,x,y);gente.set(id,p);p.esp="rua";veste(p,e);modoDe(p,m)};
@@ -44,9 +44,10 @@ const R={
  /* a partir daqui as posições são do espaço novo */
  lugar(e){espS=e;gente.clear()},
  terraco(){espM="";if(X.scene?.lug==="terraco")pred.ab=0},
- predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pend=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&!z.cobV)ped.push({t:"cob",u:1e9});if(!o.eu&&z.lar?.cob){z.lar={t:"ap",n:8,i:0};X.CASA.meus();api.save()}},
+ predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&!z.cobV)ped.push({t:"cob",u:1e9});if(!o.eu&&z.lar?.cob){z.lar={t:"ap",n:8,i:0};X.CASA.meus();api.save()}},
  porta(n,i,c){poePorta(n,i,c)},andares(a){pred.a=a},cobertura(c,ab){pred.c=cartao(c);pred.ab=ab;pred.eu=c&&c[0]===conta?.id?1:0},
- minha(n,i){pend=Math.max(0,pend-1);const l=Z().lar;if(pend||n==null||l?.t!=="ap"||l.cob)return;if(l.n===n&&l.i===i)return X.LAR.semPago();pedida=n+":"+i;X.LAR.corrige(n,i)},
+ /* só vale a resposta do último pedido; o que o servidor não pôde fazer agora, ele pede de novo daqui a pouco */
+ minha(n,i,ok,k){if(k!==nPed)return;const l=Z().lar,quer=l?.t==="ap"&&!l.cob;if(quer?n==null:n!=null){pedida="";tMora=X.t+6;return}if(!quer)return;if(l.n===n&&l.i===i)return X.LAR.semPago();pedida=n+":"+i;X.LAR.corrige(n,i)},
  onde(id,e,x,y){const a=am(id),n=nome(a);if(e==="rua"&&!X.scene)return open(n,["Está passeando na cidade."],[["Ir até lá",()=>X.LAR.guia([x,y])],["Fechar",V]]);toast(e==="rua"?"Está passeando na cidade.":e==="casa"?"Está em casa ou num jogo.":e==="saguao"?"Está no saguão do prédio.":e==="terraco"?"Está no terraço do prédio.":`Está no ${e.slice(1)}º andar do prédio.`,4500)},
  entra(p){novo(p)},sai(id){gente.delete(id)},
  anda(l){for(const[id,x,y,m]of l){const p=gente.get(id);if(!p)continue;if(p.esp!=="rua"){p.alvo=[x,y];dentroDe(p,m);continue}const d=Math.abs(p.x-x)+Math.abs(p.y-y);modoDe(p,m);if(d>9){X.place(p,x,y);continue}if(!d)continue;const f=p.path.at(-1)||[p.x,p.y];if(p.path.length<6&&Math.abs(f[0]-x)+Math.abs(f[1]-y)===1)p.path.push([x,y]);else p.path=X.route(p.x,p.y,x,y);if(p.path.length>12)X.place(p,x,y);p.sp=(p.boat?6.5:p.bike?8.5:4.2)*(1+Math.max(0,p.path.length-2)*.35)}},
@@ -60,17 +61,17 @@ const R={
  campainha(id,e){if(conhece(e))ped.push({t:"visita",id,e,u:X.t+30})},pedido(id,e){if(conhece(e))ped.push({t:"casar",id,e,u:X.t+45})},
  casou(id,e){if(!conhece(e)||S().fam||!pronto())return;X.scene=null;V();if(sess)fimSess();X.VIDA.casar({f:e.f,n:e.n,luck:clamp(e.s|0||2,1,5),ad:X.C[e.f].grp||e.a||"normal",j:1})},
  entrou(id,e,c,l){const k=arruma(c);if(!k||!conhece(e))return manda("casaSai");X.scene=null;V();X.my.rest=null;X.CASA.room({id:"@"+id,n:e.n,f:e.f,j:1,casa:k,w:e.w,col:e.c},k.cob?()=>X.PREDIO.tower({x:72,y:58}):k.ap&&k.nv?()=>X.PREDIO.hall(k.nv,mora(id)?X.PREDIO.emFrente(mora(id).i):null):null);sess={scene:X.scene,dono:0};l.forEach(([i,q])=>poeG(i,q));toast(`Visita na casa de ${e.n}.`);diary(`visitou ${e.n}`);api.save()},
- chegou(id,e){if(sess&&conhece(e)){poeG(id,e);if(sess.dono){api.tune(api.SOM.good);diary(`recebeu ${e.n} em casa`)}}},
+ chegou(id,e){if(sess&&conhece(e)){poeG(id,e);ultCasa="";if(sess.dono){api.tune(api.SOM.good);diary(`recebeu ${e.n} em casa`)}}},
  casaFim(id){if(!sess)return;const h0=sess.scene.gs.find(p=>p.r.id==="@"+id);if(!sess.dono&&h0?.host){const s=sess.scene;sess=null;if(X.scene===s)X.scene=null;return toast("A visita acabou.")}tiraG(id);if(sess.dono&&!sess.scene.gs.some(p=>p.r.j))sess=null},
  casa(id,x,y,f,a){const p=sess?.scene.gs.find(p=>p.r.id==="@"+id);if(p){if((p.an||0)!==a){p.an=a;p.x=x;p.y=y}p.alvo=[x,y];p.f=f}},
  doou(id){saiuCasa(id);open("Casa doada!",["A chave está a caminho.","Se a pessoa não quiser, a casa volta em até 14 dias.","A Cora dá outra casa, de graça."],[["Certo",V]])},
  doacaoR(e,ok){if(conhece(e))toast(ok?`${e.n} adorou a casa nova!`:`${e.n} não pôde ficar com a casa.`,5000)},denunciou(){toast("Obrigado por avisar. Você não vai mais ver essa pessoa.",5000)}};
 /* ---------- o prédio: as portas de todos (docs/fluxo/predio.md) ---------- */
-let pred={ok:0,a:0,d:new Map(),c:null,ab:1,eu:0},pend=0,pedida="",cheia=0,tMora=0;
+const PRED0=()=>({ok:0,a:0,d:new Map(),c:null,ab:1,eu:0});let pred=PRED0(),nPed=0,pedida="",cheia=0,tMora=0;
 const cartao=c=>Array.isArray(c)&&typeof c[1]==="string"&&NOME.test(c[1])&&NOME.test(c[2])&&Object.hasOwn(X.C,c[3])?{id:c[0],j:c[1],n:c[2],f:c[3],c:c[4],on:!!c[5]}:c===null?{id:null,j:"",on:false}:null,
  poePorta=(n,i,c)=>{const v=cartao(c);v?pred.d.set(n*10+i,{...v,a:n,i}):pred.d.delete(n*10+i)},mora=id=>{for(const v of pred.d.values())if(v.id===id)return v;return null},vizinho=id=>mora(id)||(pred.c?.id===id?pred.c:null);
 /* a porta que ele quer, sempre que muda: quem responde com a porta que ficou é o servidor */
-function pedePorta(){if(!pred.ok||X.t<tMora)return;tMora=X.t+.5;const l=Z().lar,q=l?.t==="ap"&&!l.cob?l.n+":"+l.i:"não";if(q===pedida)return;pedida=q;pend++;q==="não"?manda("mora",null):manda("mora",l.n,l.i)}
+function pedePorta(){if(!pred.ok||X.t<tMora)return;tMora=X.t+.5;const l=Z().lar,q=l?.t==="ap"&&!l.cob?l.n+":"+l.i:"não";if(q===pedida)return;pedida=q;nPed++;q==="não"?manda("mora",null,null,nPed):manda("mora",l.n,l.i,nPed)}
 /* o presente sai da mochila ao mandar e volta se a carta não for: cair no meio não duplica */
 let env=null;const devolve=()=>{if(env){C.add(env,1);env=null;api.save()}};
 let vistos=0;const am=id=>amigos.find(a=>a.id===id),nome=a=>a?.eu?.n||"PALU",quem=id=>{const g=sess?.scene.gs.find(p=>p.r.id==="@"+id);if(g)return{p:g,out:1};const p=gente.get(id);return p?{p,out:p.esp!=="rua"}:null};
@@ -90,7 +91,7 @@ const rosto=(e,y,x=256)=>{h.imageSmoothingEnabled=false;h.drawImage(sprite(e.f,"
 const pronto=()=>{const v=K.vis();return!!v.day&&!S().fam&&!S().P.sleep&&["adult","elder"].includes(K.fase())},combina=e=>pronto()&&e.d&&!e.b&&e.g!==S().P.g&&e.st===K.fase();
 function noivado(p){if(!combina(p.e)||X.scene&&!X.scene.own&&!sess)return manda("casarR",p.id,0);api.tune(api.SOM.call);open("Um pedido!",[`${p.e.n} quer casar com ele.`,"Vem um bebê e uma nova geração, uma em cada casa."],[["Ainda não",()=>{V();manda("casarR",p.id,0)}],["Sim, casar",()=>{V();manda("casarR",p.id,1)}]],{art:y=>{rosto({f:X.my.f,c:X.my.col},y,190);rosto(p.e,y,324)},ah:130})}
 /* ---------- a casa doada ---------- */
-function tiraCasa(){const z=Z();for(const k in z.cs)for(const m of z.cs[k].rm)if((z.fur[m.i]=(z.fur[m.i]||0)-1)<=0)delete z.fur[m.i];delete z.cs;z.kit={};z.comodo=0;z.casa=0;z.lar=null;diary("doou a casa para um amigo")}
+function tiraCasa(){const z=Z();const vai=X.CASA.planta(),kit=z.kit||{};for(const k of vai)for(const m of z.cs[k]?.rm||[])if((z.fur[m.i]=(z.fur[m.i]||0)-1)<=0)delete z.fur[m.i];delete z.cs;z.kit=Object.fromEntries(Object.entries(kit).filter(([k])=>!vai.includes(k)));z.comodo=0;z.casa=0;z.lar=null;diary("doou a casa para um amigo")}
 function poeCasa(c){const k=arruma(c),z=Z();if(!k)return false;z.kit=z.kit||{};z.cs={};for(const q of k.ks){z.cs[q]=k.cs[q];z.kit[q]=1;for(const m of k.cs[q].rm)z.fur[m.i]=(z.fur[m.i]||0)+1}if(k.cs.estudio)z.comodo=1;z.casa=1;z.lar={t:"casa"};X.CASA.meus();return true}
 const LAR0=()=>X.LAR.casa();
 /* chaves que chegaram: a casa aceita entra uma vez só, mesmo se a conexão cair no meio */

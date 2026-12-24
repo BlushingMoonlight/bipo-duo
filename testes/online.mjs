@@ -147,9 +147,15 @@ await caso('60 dias sem entrar soltam a porta, e prédio cheio ganha um andar', 
 });
 await caso('a cobertura é de uma conta só, e o terraço abre e fecha', async () => {
   const x = await jogador({j: 'CHEFE', n: 'BICHEFE'}); const p = (x.l.find(m => m[0] === 'predio') ?? await x.espera('predio'))[1]; assert.equal(p.eu, 1); assert.equal(p.ab, 1); const v = await jogador({j: 'VISITA', n: 'BVISITA'}); const q = (v.l.find(m => m[0] === 'predio') ?? await v.espera('predio'))[1]; assert.equal(q.eu, 0); assert.equal(q.c[1], 'CHEFE');
-  v.manda('terraco', 0); v.manda('lugar', 'terraco', 18, 66, 0); assert.deepEqual(await v.espera('lugar'), ['lugar', 'terraco']); v.limpa(); x.manda('terraco', 0); assert.equal((await v.espera('cobertura'))[2], 0); v.manda('lugar', 'terraco', 18, 66, 0); await v.espera('terraco'); x.manda('lugar', 'terraco', 18, 66, 0); await x.espera('lugar');
+  v.manda('terraco', 0); v.manda('lugar', 'terraco', 18, 66, 0); assert.deepEqual(await v.espera('lugar'), ['lugar', 'terraco']); v.limpa(); x.manda('terraco', 0); assert.equal((await v.espera('cobertura'))[2], 0); await v.espera('terraco'); v.manda('lugar', 'terraco', 18, 66, 0); await v.espera('terraco'); x.manda('lugar', 'terraco', 18, 66, 0); await x.espera('lugar');
   // Trocou de nome: continua dono, e quem pega o nome antigo não ganha nada.
   x.manda('eu', eu({j: 'CHEFAO', n: 'BICHEFE'})); await v.espera('cobertura', m => m[1][1] === 'CHEFAO'); v.manda('eu', eu({j: 'CHEFE', n: 'BVISITA'})); await dorme(200); v.ws.close(); await v.fechou; const w = await jogador({j: 'CHEFE', n: 'BVISITA'}, v.c); assert.equal((w.l.find(m => m[0] === 'predio') ?? await w.espera('predio'))[1].eu, 0); assert.equal((await banco.q('SELECT count(*)::int AS n FROM cobertura'))[0].n, 1); for (const j of [x, w]) j.ws.close(); await dorme(100);
+});
+await caso('pedir demais não pesa: vale o último, e a porta responde sempre', async () => {
+  const a = await jogador({j: 'PRESSA', n: 'BPRESSA'}), b = await jogador({j: 'CALMO', n: 'BCALMO'}); b.limpa(); for (let i = 0; i < 12; i++) { a.manda('mora', i % 2 ? null : 15, i % 2 ? null : 5, i); } await a.espera('minha', m => m[4] === 11); await dorme(100); assert.ok(b.tem('porta').length <= 8, String(b.tem('porta').length));
+  for (let i = 0; i < 20; i++) a.manda('lugar', i % 2 ? 'rua' : 'saguao', 22, 24, 0); a.manda('lugar', 'a3', 30, 90, 0); await a.espera('lugar', m => m[1] === 'a3', 4000);
+  // O banco tem uma porta que a memória do servidor não sabia: a pessoa ganha outra, sem erro.
+  await banco.q("INSERT INTO conta (id, chave, eu) VALUES ('FORAMEM', '', $1)", [eu()]); await banco.q("INSERT INTO porta (conta, andar, porta) VALUES ('FORAMEM', 25, 4)"); b.manda('mora', 25, 4, 1); const m = await b.espera('minha'); assert.equal(m[1], 25); assert.notEqual(m[2], 4); await banco.q("DELETE FROM conta WHERE id = 'FORAMEM'"); for (const j of [a, b]) j.ws.close(); await dorme(100);
 });
 await caso('duzentos na mesma cidade; o 201º espera a vez', async () => {
   const ja = (await api('GET', 'estado')).gente, l = await Promise.all(Array.from({length: 200 - ja}, (_, i) => jogador({n: 'M' + i, j: 'MUITO' + i}))); await assert.rejects(jogador({j: 'SOBRA', n: 'SOBRA'}));

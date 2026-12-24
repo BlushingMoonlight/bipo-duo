@@ -111,6 +111,22 @@ const casos = {
     }
     await j.pg.evaluate(() => MopaluLang.set('pt')); return j;
   },
+  async 'o prédio sem internet, a cobertura e nenhum móvel perdido'({abre}) {
+    const j = await abreCidade(abre);
+    const r = await j.jogo(({P, S, T}) => {
+      const z = S.pz, soma = () => Object.values(z.fur).reduce((a, b) => a + b, 0), postos = () => Object.values(z.cs).reduce((n, c) => n + c.rm.length, 0), v = {};
+      z.lar = {t: 'ap', n: 3, i: 2}; P.CASA.meus(); const antes = soma(); v.vagas = P.PREDIO.vagas().length; v.andares = P.PREDIO.andares();
+      // O jogo salvo de antes: a porta antiga segue valendo, e nenhum morador do jogo mora nela.
+      v.eu = P.PREDIO.porta(3, 2).t; v.viz = P.PREDIO.porta(1, 1).t;
+      z.casa = 1; z.lar = {t: 'ap', n: 29, i: 0, cob: 1}; P.CASA.meus(); P.LAR.visit(); v.baixo = T.scene.KS.join(); T.scene.troca(); v.cima = T.scene.KS.join(); v.sobra = soma() - postos();
+      // Hora de dormir embaixo: ele sobe e deita na cama do quarto.
+      T.scene.troca(); S.P.sleep = true; P.frame(performance.now() + 5e6); P.frame(performance.now() + 5e6 + 50); v.dorme = [T.scene.an, T.scene.KS.length]; S.P.sleep = false; T.shut(); T.scene = null;
+      // Volta para a casa da rua e doa: só sai o que foi na casa; o que ficou no duplex continua guardado.
+      z.lar = {t: 'casa'}; P.CASA.meus(); const tinha = soma(), vai = P.CASA.planta().reduce((n, k) => n + z.cs[k].rm.length, 0); P.REDE._.R.doou(1); v.doou = [tinha - soma() === vai, z.lar, z.casa]; v.mais = tinha >= antes; T.shut(); return v;
+    });
+    assert.deepEqual(r, {vagas: 201, andares: 28, eu: 'eu', viz: 'npc', baixo: 'banho,estudio,escada,sala,fora', cima: 'quarto2,banho2,escada2,quarto,fora2', sobra: r.sobra, dorme: [1, 5], doou: [true, null, 0], mais: true}); assert.ok(r.sobra >= 0);
+    return j;
+  },
 };
 
 const s = await ligar(), nav = await navegador(false); let ruim = 0;
