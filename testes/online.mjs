@@ -185,5 +185,13 @@ await caso('opinião, falha e uso, sem dizer de quem', async () => {
   await api('POST', 'uso', null, {abriu: 1, outro: 5, jogo: -3}); assert.deepEqual((await banco.q("SELECT evento, vezes FROM uso WHERE evento IN ('abriu', 'outro', 'jogo')")), [{evento: 'abriu', vezes: 1}]);
   assert.deepEqual((await banco.q("SELECT table_name, column_name FROM information_schema.columns WHERE table_name IN ('opiniao', 'falha', 'uso') AND column_name IN ('conta', 'ip', 'de')")), []);
 });
+await caso('o cofre: a diferença conta uma vez, com teto por dia, menos para o dono', async () => {
+  const a = await jogador({j: 'POUPA', n: 'BPOUPA'}); assert.deepEqual(await a.espera('cofre'), ['cofre', null, 0]); a.manda('cofre', 800, 1); assert.deepEqual(await a.espera('cofre'), ['cofre', 800, 1]);
+  a.manda('cofre', 50, 2); assert.deepEqual(await a.espera('cofre'), ['cofre', 850, 2]); a.manda('cofre', 50, 2); assert.deepEqual(await a.espera('cofre'), ['cofre', 850, 2], 'o mesmo número não conta de novo');
+  a.manda('cofre', -2000, 3); assert.deepEqual(await a.espera('cofre'), ['cofre', 0, 3], 'não fica devendo'); a.manda('cofre', 90000, 4); const t = await a.espera('cofre'); assert.ok(t[1] >= 2900 && t[1] <= 3000, 'o teto do dia: ' + t[1]);
+  a.manda('cofre', 'x', 5); a.manda('cofre', 1.5, 6); a.manda('cofre', 5, -1); await dorme(150); assert.equal(a.tem('cofre').length, 0); a.ws.close(); await a.fechou;
+  await banco.q("UPDATE cofre SET em = now() - interval '3 days' WHERE conta = $1", [a.id]); const b = await jogador({j: 'POUPA', n: 'BPOUPA'}, a.c); assert.equal((await b.espera('cofre'))[2], 4); b.manda('cofre', 90000, 5); const u = await b.espera('cofre'); assert.ok(u[1] > 11900 && u[1] < 12100, 'três dias fora enchem a folga: ' + u[1]); b.ws.close();
+  const [d] = await banco.q('SELECT c.id FROM cobertura k JOIN conta c ON c.id = k.conta'); assert.ok(d);
+});
 for (const j of [A, B, C]) j?.ws.close(); await s.parar(); assert.equal(s.filho.exitCode, 0); await banco.apagar();
 process.exit(process.exitCode ?? 0);

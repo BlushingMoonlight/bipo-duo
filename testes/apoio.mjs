@@ -19,7 +19,8 @@ export async function bancoVazio() {
   await c.connect(); await c.query(`CREATE DATABASE ${nome}`);
   const u = new URL(base); u.pathname = `/${nome}`;
   const b = new pg.Client({connectionString: u.href}); await b.connect();
-  return {url: u.href, q: async (s, v) => (await b.query(s, v)).rows, apagar: async () => { await b.end(); await c.query(`DROP DATABASE ${nome} WITH (FORCE)`); await c.end(); }};
+  const q = async (s, v) => (await b.query(s, v)).rows;
+  return {url: u.href, q, tx: async f => { await b.query('BEGIN'); try { const r = await f(q); await b.query('COMMIT'); return r; } catch (e) { await b.query('ROLLBACK'); throw e; } }, apagar: async () => { await b.end(); await c.query(`DROP DATABASE ${nome} WITH (FORCE)`); await c.end(); }};
 }
 export async function navegador(tresD) {
   const {chromium} = await import('playwright');

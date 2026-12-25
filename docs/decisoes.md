@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-025**.
+Próximo número livre: **DEC-026**.
+
+## DEC-025 — Vontade de voltar, sem armadilha, e a moeda guardada no servidor
+
+25/12/2026. Planos aprovados pelo Jean. As metas são de hoje, da semana e de meses, e faltar nunca tira nada nem zera sequência; não há prêmio por
+tempo de tela. A moeda é uma só e se chama moeda. Quem joga online tem o saldo no servidor, com teto do que entra por dia; o dono do jogo não tem
+teto. Quem já jogava antes dela recomeça com até 500 moedas, fica com tudo o que comprou e ganha a insígnia de Fundador. O segredo do volume segue dando
+moedas, por escolha do Jean. Moeda nunca se troca por dinheiro.
 
 ## DEC-024 — Uma lista de amigos só, e cada morador com 40 conversas
 

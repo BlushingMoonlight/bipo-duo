@@ -93,6 +93,35 @@ const casos = {
     assert.deepEqual(await j.jogo(({P, T}) => { P.key('A'); const a = T.menu.title; P.AMI.lista(); P.nav([1, 0]); P.key('A'); const b = T.menu.title; T.shut(); return [!!P.AMI.POR && a.length > 1, b, P.AMI.doBolso().length]; }), [true, 'PALU', 10]);
     return j;
   },
+  async 'a economia: tarefas, nível, insígnias, empregos, conta e pó'({abre}) {
+    const j = await abre(); await j.cidade();
+    const v = await j.jogo(({P, T, S}) => {
+      const e = P.ECO, z = S.pz, r = {}, corre = (s) => { for (let i = 0; i < s * 20; i++) T.tick(.05); };
+      T.shut(); corre(2); r.tres = z.eco.t.length; for (const t of z.eco.t) t.q = -99; const m = S.pts; corre(4); r.fechou = z.eco.fe; r.ganhou = S.pts - m >= 180; const m2 = S.pts; corre(3); r.umaVez = S.pts === m2;
+      // O dia seguinte traz outras três, e faltar não tira nada.
+      S.t += 5 * 864e5; const x = z.eco.xp; corre(2); r.outro = [z.eco.t.length, z.eco.fe, z.eco.xp >= x, z.eco.dias];
+      r.nivel = [e.nivel(0), e.nivel(200), e.nivel(100000) > 25]; r.casa = z.ins.includes('casa');
+      // A conta: vence, a luz enfraquece, paga e volta; ausência longa não acumula.
+      z.eco.cv = 100; z.eco.cd = Math.floor(S.t / 864e5) - 1; r.luz = e.semLuz(); S.pts = 500; e.pagar(); P.key('A'); r.paga = [e.semLuz(), S.pts]; T.shut();
+      z.eco.cv = 0; const w = z.eco.w; S.t += 60 * 864e5; corre(2); r.uma = z.eco.cv > 0 && z.eco.cv <= 320 && z.eco.w > w; r.po = z.po > 0 && z.po <= 96;
+      const a = z.po; e.varre(); r.varre = z.po < a && z.limN === 1; T.shut(); return r;
+    });
+    assert.deepEqual(v, {tres: 3, fechou: 1, ganhou: true, umaVez: true, outro: [3, 0, true, 1], nivel: [1, 2, true], casa: true, luz: true, paga: [false, 400], uma: true, po: true, varre: true});
+    // Os seis turnos até o fim, com quem joga bem; o terceiro do dia não abre.
+    for (const id of ['bar', 'peixe', 'flor', 'carta', 'porta', 'museu']) {
+      const q = await j.jogo(({P, T, S}, id) => {
+        const z = S.pz; T.shut(); T.scene = null; z.tur = {d: 0, n: 0}; z.car[id] = 2; P.EMP.comeca(P.EMP.EI[id]); const c = T.scene, jo = c.j, SE = [[0, -1], [1, 0], [0, 1], [-1, 0]]; let n = 0;
+        for (let i = 0; i < 1300 && T.scene === c; i++) { T.tick(.05); c.draw(); c.over(); if (i % 5) continue;
+          if (jo.f?.[0] && jo.f[0].x <= 70) c.nav(...SE[jo.f[0].q]); else if (Array.isArray(jo.l) && id === 'peixe') { if (jo.l.some(p => !p.k && Math.abs(p.x - 80) < 13) && !jo.l.some(p => p.k && Math.abs(p.x - 80) < 16)) c.key('A'); }
+          else if (jo.q) { const k = [...jo.q.keys()][0]; if (k) { jo.p = k.split(',').map(Number); c.key('A'); } } else if (id === 'porta' && jo.vez?.()) { for (const s of [...jo.l]) c.nav(...SE[s]); } else if (id === 'museu' && jo.alvo >= 0) { jo.c = jo.alvo; c.key('A'); } }
+        const r = [T.menu?.title, z.tur.n, z.car[id], z.cl.length > 0]; T.shut(); return r;
+      }, id);
+      assert.deepEqual(q, ['Turno perfeito!', 1, 3, true], id); await j.foto(`turno-${id}`);
+    }
+    assert.equal(await j.jogo(({P, T, S}) => { S.pz.tur.n = 2; P.EMP.comeca(P.EMP.EM[0]); return T.scene; }), null);
+    await j.jogo(({P}) => P.ECO.hoje()); await j.foto('hoje'); await j.jogo(({P}) => P.ECO.insignias()); await j.foto('insignias');
+    return j;
+  },
   async 'o catálogo de móveis: olhar, experimentar, comprar e usar'({abre}) {
     const j = await abre(); await j.cidade();
     const r = await j.jogo(({P, T, S}) => {

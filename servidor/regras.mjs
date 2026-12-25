@@ -44,7 +44,7 @@ export function bicho(o) {
   const w = {};
   for (const k of ROUPAS) if (curto(o.w?.[k])) w[k] = o.w[k];
   return {n: o.n, j: o.j, f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
-    s: inteiro(o.s, 1, 5) ? o.s : 2, a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
+    s: inteiro(o.s, 1, 5) ? o.s : 2, nv: inteiro(o.nv, 1, 99) ? o.nv : 1, i: curto(o.i) ? o.i : '', a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
 export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
 

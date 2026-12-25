@@ -22,6 +22,7 @@ flowchart TD
   cidade -->|Start| menu[Menu]
   cidade -->|Select, ou o A quando ele precisa e não há nada por perto| cuidados[Cuidar dele] --> ficha[Ficha dele]
   menu --> ficha
+  menu --> hoje[Hoje: tarefas, trabalho, conta e insígnias]
   menu --> amigos[Amigos: moradores e jogadores]
   aparelho -->|caderno, FRIEND| amigos
   cidade -->|Casa, Teletransporte quântico| casa
@@ -68,6 +69,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
 | Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas, portas do prédio e casas, no servidor | A cidade |
 | Amigos e conversas (`amigos.js`, `falas.js`) | Menu › Amigos, Online › Amigos ou o caderno do aparelho; a conversa, perto do morador | Amizades, hora, clima, estação, roupa, pesca, dias de ausência, o que já foi ouvido | As conversas ouvidas e o último dia em que ele veio | O morador (leva até ele) ou a ficha do jogador |
+| Economia (`economia.js`, `trabalho.js`): [`economia.md`](economia.md) | Menu › Hoje, o mural, a casa | O que ele já pescou, colheu, conversou e trabalhou; os cômodos e aparelhos | Moedas, nível, insígnias, turnos, conta e poeira | O lugar da tarefa ou do turno |
 | Som da cidade (`som.js`, `musica.js`) | Andar pela cidade; Opções › Som | Lugar, hora, clima, chão e os três volumes | Os volumes de música, natureza e efeitos | Nada |
 | Orla (`praca.js`) | O cinema, a sorveteria e o hotel, acima do calçadão | O filme do dia, os pontos | O filme visto, a comida comprada | Rua |
 | Menu e ficha (`painel.js`) | Start; Select, pelos Cuidados | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |

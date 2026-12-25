@@ -38,7 +38,7 @@ O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/de
 Dentro de `jogo/`: `game.js` é o aparelho e o ciclo de vida; `art.js` e `d3.js`, os desenhos e o aparelho 3D; `praca.js` e
 `praca2.js`, a cidade; `mapa.js`, o mapa; `predio.js`, `casa.js`, `lar.js` e `terraco.js`, o prédio e a casa; `cuidar.js`, os cuidados;
 `vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `terras.js`, `mundo.js`, `historias.js` e `enigmas.js`, o leste; `tempo.js`, o tempo bravo; `nome.js`, os nomes; `tenda.js`, a
-loja de fora; `rede.js`, o online; `luz.js`, `musica.js` e `som.js`, a luz e o som; `amigos.js` e `falas.js`, os amigos e as conversas; `lingua.js` e `textos.js`, os idiomas;
+loja de fora; `rede.js`, o online; `luz.js`, `musica.js` e `som.js`, a luz e o som; `amigos.js` e `falas.js`, os amigos e as conversas; `economia.js` e `trabalho.js`, as tarefas, o nível, a conta e os empregos; `lingua.js` e `textos.js`, os idiomas;
 `aparelho.js`, a ponte com o aplicativo.
 
 ## Rodar e conferir

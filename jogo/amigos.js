@@ -10,7 +10,7 @@ const QD={manha:r=>{const a=r.a??5;return hour()>=a&&hour()<a+4},noite:()=>X.nig
 function escolhe(r){const f=FA[r.id];if(!f)return null;const z=Z(),v=lv(z.fr[r.id]?.p||0),m=z.ouvi[r.id]||(z.ouvi[r.id]=[]),pode=[];let i=0,seq={};
  for(const c in f)for(const s of f[c]){const n=i++;if(c==="amigo"&&v<2||c==="melhor"&&v<3||QD[c]&&!QD[c](r))continue;/* as histórias em capítulos vão na ordem */if((c==="outros"||c==="melhor")&&!m.includes(n)){if(seq[c])continue;seq[c]=1}pode.push([n,s,QD[c]?6:c==="melhor"||c==="outros"?3:c==="amigo"?2:1])}
  let l=pode.filter(q=>!m.includes(q[0]));if(!l.length){const u=m.at(-1);z.ouvi[r.id]=m.filter(n=>!pode.some(q=>q[0]===n));l=pode.filter(q=>q[0]!==u)}if(!l.length)return null;
- let t=Math.random()*l.reduce((a,q)=>a+q[2],0);const e=l.find(q=>(t-=q[2])<=0)||l[0];z.ouvi[r.id].push(e[0]);return e[1]}
+ let t=Math.random()*l.reduce((a,q)=>a+q[2],0);const e=l.find(q=>(t-=q[2])<=0)||l[0];z.ouvi[r.id].push(e[0]);z.ecoC++;return e[1]}
 /* ---------- a lista ---------- */
 const HF=v=>`${String(Math.floor(v%24)).padStart(2,"0")}h`;
 const estado=r=>r.leste?"":X.awake(r)?"acordado":"dormindo";

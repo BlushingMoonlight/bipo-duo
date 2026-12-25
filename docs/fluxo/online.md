@@ -45,6 +45,8 @@ flowchart LR
 | Frases, carinhas e o teclado (desligado) | Quem está perto ou na casa | Só as últimas 20 falas de quem é denunciado |
 | A casa por dentro | Quem o dono deixa entrar | Só a casa doada, até ela ser aceita |
 | Cartas | Quem recebe | Até 30 dias depois de lida |
+| O nível e a insígnia escolhida | Quem está perto, os amigos e, a insígnia, na porta | A última versão |
+| As moedas ([`economia.md`](economia.md)) | Ninguém | O saldo, e por 60 dias o que o servidor pagou ou cobrou |
 | Amigos e bloqueios | Os dois | Até desfazer |
 | A cópia do jogo | Ninguém | A última, para o código de recuperação |
 
