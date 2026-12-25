@@ -10,16 +10,18 @@ function menu(volta){if(!pode())return open("Empregos",["Só quando ele crescer 
 function vaga(e,volta){const n=Z().car[e.id]||0,k=nv(n),f=NV[k];open(e.n,[e.d,k<5?`Faltam ${f-n} turnos para o nível ${k+1}.`:"Ele é a chefia por aqui!",`O turno paga até ${paga(e.id,1)} moedas.`],[...(resta()?[["Ir trabalhar",()=>{V();if(e.id==="museu"&&!(Z().mu?.fg||[]).length)return toast("Fica na Vila Velha, no leste. Explore até lá primeiro.");if(X.my.boat)return toast("Primeiro desembarque.");X.scene=null;const c=X.my,va=()=>comeca(e);if(Math.abs(c.x-e.go[0])+Math.abs(c.y-e.go[1])<3)return va();X.vai(e.go[0],e.go[1],va);toast(`Indo: ${e.n}`)}]]:[]),["Voltar",()=>menu(volta)]],{art:y=>{h.imageSmoothingEnabled=false;h.drawImage(iconC(e.ic),268,y,104,104)},ah:112})}
 /* ---------- o turno: contagem, um minuto, placar e o fim ---------- */
 const DUR=55;let cena=null;
-function comeca(e){if(!resta())return toast("Por hoje chega. Amanhã tem mais turno.");Z().emp={id:e.id};const j=JO[e.id](),t0=X.t+3.2;let ok=0,no=0,fim=0,fx=0,fxc="";const st={get n(){return ok},t:0};
+/* ajuda paga por outro jogador: o turno de jardim, sem contar nos dois do dia nem na carreira */
+const servico=cb=>{if(!pode())return cb(false);comeca(EM.find(e=>e.id==="flor"),cb)};
+function comeca(e,cb){if(!cb&&!resta())return toast("Por hoje chega. Amanhã tem mais turno.");Z().emp={id:e.id};const j=JO[e.id](),t0=X.t+3.2;let ok=0,no=0,fim=0,fx=0,fxc="";const st={get n(){return ok},t:0};
  const bom=()=>{ok++;fx=X.t+.35;fxc="#5fc06a";api.tune([[1900,50],[2400,70]])},ruim=()=>{no++;fx=X.t+.35;fxc="#e8485f";api.tune(api.SOM.no)};
- const acaba=()=>{fim=1;const q=clamp((ok-no*.5)/j.meta,0,1),z=Z(),p0=paga(e.id,q),a=nv(z.car[e.id]);if(ok<2){X.scene=null;X.touch();return open(e.n,["O turno não contou. Tente de novo quando quiser."],[["Certo",V]])}
+ const acaba=()=>{fim=1;const q=clamp((ok-no*.5)/j.meta,0,1),z=Z(),p0=paga(e.id,q),a=nv(z.car[e.id]);if(cb){X.scene=null;X.touch();return cb(ok>=2&&q>.3)}if(ok<2){X.scene=null;X.touch();return open(e.n,["O turno não contou. Tente de novo quando quiser."],[["Certo",V]])}
   if(z.tur.d!==day())z.tur={d:day(),n:0};z.tur.n++;z.car[e.id]=(z.car[e.id]||0)+1;const p=X.pts(p0),b=nv(z.car[e.id]);X.scene=null;X.touch();X.glad(0);diary(`trabalhou: ${e.n}`);api.tune(api.SOM.good);if(b===2)C.gainC(e.u);api.save();
   open(q>.85?"Turno perfeito!":q>.5?"Bom trabalho!":"Obrigado pela ajuda!",[`Pagamento: +${p} moedas`,...(b>a?[`Subiu para o nível ${b}!`]:[]),resta()?"Dá para fazer mais um turno hoje.":"Por hoje chega. Amanhã tem mais turno."],[["Certo",V]],{art:y=>{h.imageSmoothingEnabled=false;for(let i=0;i<5;i++)h.drawImage(icon("star",i<Math.round(q*5)?"#e5b21c":"#cdd5e8"),150+i*70,y,60,60)},ah:76})};
  cena=X.scene={emp:e.id,tip:e.d,j,draw(){j.draw(X.t-t0,DUR-st.t);if(fx>X.t){g.globalAlpha=(fx-X.t)*1.4;R(0,0,VW,3,fxc);R(0,VH-3,VW,3,fxc);R(0,0,3,VH,fxc);R(VW-3,0,3,VH,fxc);g.globalAlpha=1}},
   over(){h.textBaseline="middle";h.fillStyle="#1a1f3acc";h.fillRect(8,8,118,44);h.fillRect(514,8,118,44);h.fillStyle="#fff";h.font=F(34,700);h.textAlign="left";h.fillText(`★ ${ok}`,20,31);h.textAlign="right";h.fillText(`${Math.max(0,Math.ceil(DUR-st.t))} s`,620,31);j.over?.(X.t-t0);if(X.t<t0){X.big(String(Math.max(1,Math.ceil(t0-X.t-.2))));X.bar(e.d,640)}else if(X.t<t0+.6)X.big(tr("Já!"))},
   nav(a,b){if(!fim&&X.t>=t0&&!X.menu)j.seta?.(Math.sign(a),Math.sign(b),bom,ruim)},
   tick(d){if(fim||X.menu||X.t<t0)return;st.t+=d;j.tick?.(d,st.t/DUR,ruim);if(st.t>=DUR)acaba()},
-  key(b){if(fim)return;if(b==="A"){if(X.t>=t0)j.a?.(bom,ruim);return}fim=1;X.scene=null;X.touch();toast("Turno interrompido. Não contou.")}}}
+  key(b){if(fim)return;if(b==="A"){if(X.t>=t0)j.a?.(bom,ruim);return}fim=1;X.scene=null;X.touch();if(cb)return cb(false);toast("Turno interrompido. Não contou.")}}}
 /* ---------- os seis jogos ---------- */
 const eu=(x,y,e="ok")=>{g.drawImage(sprite(X.my.f,e,Math.floor(X.t*3)%2,0,X.my.col),Math.round(x),Math.round(y));C.dress(g,X.my.f,Math.round(x)+1,Math.round(y)+1,Z().wear)},SE=[[0,-1],[1,0],[0,1],[-1,0]],qual=(a,b)=>SE.findIndex(q=>q[0]===a&&q[1]===b);
 const madeira=(y,H)=>{R(0,y,VW,H,D);R(0,y+1,VW,5,"#e8b87a");R(0,y+6,VW,H-7,"#8a5a34");for(let i=0;i<8;i++)R(3+i*20,y+9,16,Math.max(1,H-13),"#a8744a")};
@@ -45,4 +47,4 @@ const JO={
  /* oito peças na estante; uma é igual à do pedido */
  museu(){const T=X.MUNDO.H.IT;let p=null,l=[],c=0,u0=0,bt=0;const nova=()=>{const q=[...T].sort(()=>Math.random()-.5).slice(0,8);p=one(q);l=q;u0=X.t};const peca=(o,x,y,s)=>{const c=C.thing(o.n);g.drawImage(c,Math.round(x+8*s-c.width*s/2),Math.round(y+8*s-c.height*s/2),c.width*s,c.height*s)};return{meta:20,draw(u){if(!p)nova();R(0,0,VW,VH,"#5b4a6b");for(let i=0;i<8;i++)R(i*20,0,10,176,"#645375");R(54,8,52,38,D);R(55,9,50,36,"#fff6dc");peca(p,64,11,2);for(let i=0;i<8;i++){const x=10+i%4*36,y=62+Math.floor(i/4)*44;R(x,y,33,38,D);R(x+1,y+1,31,36,i===c?"#ffd45c":"#a8744a");R(x+3,y+3,27,30,"#f3e3c4");R(x+1,y+33,31,4,"#6b4426");peca(l[i],x+9,y+9,1)}eu(72,154,bt>X.t?"joy":"ok")},
   seta(a,b){c=clamp(c+a+b*4,0,7);api.tune([[1700,20]])},a(bom,ruim){if(l[c]===p){bt=X.t+.4;bom();nova()}else ruim()},tick(d,u,ruim){if(X.t-u0>7-u*2.5){ruim();nova()}},get alvo(){return l.indexOf(p)},set c(v){c=v}}}};
-return{menu,vaga,comeca,resta,pode,feitos,nv,paga,EM,EI,get cena(){return cena}}};
+return{menu,vaga,comeca,servico,resta,pode,feitos,nv,paga,EM,EI,get cena(){return cena}}};

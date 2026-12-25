@@ -30,7 +30,7 @@ assert.deepEqual(casa({...CASA, bi: [['gato', 1, 2], ['leao', 1, 1], ['cao', 99,
 assert.ok(doJogo(1, 0) && doJogo(7, 3) && !doJogo(2, 3) && !doJogo(8, 0)); for (const e of ['rua', 'saguao', 'terraco', 'a1', 'a28']) assert.ok(espaco(e, 28), e); for (const e of ['a29', 'a0', 'a01', 'casa', null, {}]) assert.ok(!espaco(e, 28), String(e));
 
 const banco = await bancoVazio(); if (!banco) { console.log('Regras: tudo certo. Sem BANCO_TESTE, o resto não rodou.'); process.exit(process.env.CI ? 1 : 0); }
-const s = await ligar({DATABASE_URL: banco.url, CHAT_LIVRE: 'sim', DONO: 'CHEFE'}), dorme = ms => new Promise(ok => setTimeout(ok, ms));
+const s = await ligar({DATABASE_URL: banco.url, DONO: 'CHEFE'}), dorme = ms => new Promise(ok => setTimeout(ok, ms));
 const api = async (m, u, c, corpo, cab = {}) => { const r = await fetch(s.url + '/api/' + u, {method: m, headers: {...(c ? {authorization: `Bearer ${c.id}.${c.chave}`} : {}), 'x-forwarded-for': `10.0.0.${++ip % 250}`, ...cab}, body: corpo && JSON.stringify(corpo)}); return {st: r.status, ...(await r.json().catch(() => ({})))}; };
 let ip = 0;
 async function jogador(o, c, op) {
@@ -76,12 +76,19 @@ await caso('a praça: entrar, andar, frase e sair', async () => {
   A = await jogador({n: 'ANA', g: 'F'}); B = await jogador({n: 'BETO'}); const e = await A.espera('entra'); assert.equal(e[1][0], B.id); assert.equal(e[1][1].n, 'BETO');
   B.manda('anda', 23, 24, 1); assert.deepEqual((await A.espera('anda'))[1], [[B.id, 23, 24, 1]]); B.manda('anda', 999, 1); B.manda('anda', 'x', {}); B.manda('frase', 3); assert.deepEqual(await A.espera('frase'), ['frase', B.id, 3]);
   B.manda('cara', 'heart'); await A.espera('cara'); B.manda('cara', '<b>'); B.manda('constructor'); B.manda('__proto__', 1); B.ws.send('lixo'); B.ws.send('{}'); await dorme(200); assert.equal(A.tem('anda').length + A.tem('cara').length, 0);
-  B.manda('texto', 'vamos pescar?'); assert.deepEqual(await A.espera('texto'), ['texto', B.id, 'vamos pescar?', 0]); B.manda('texto', 'me chama no zap'); assert.deepEqual(await B.espera('nao'), ['nao', 'contato']);
+  B.manda('texto', 'vamos pescar?'); assert.deepEqual(await B.espera('nao'), ['nao', 'longe'], 'na rua, só frase pronta'); await dorme(100); assert.equal(A.tem('texto').length, 0);
   const d = await jogador({n: 'DUDA'}); await A.espera('entra'); d.ws.close(); assert.equal((await A.espera('sai'))[1], d.id); await B.espera('sai');
 });
 await caso('amizade, visita e carta', async () => {
   B.manda('visita', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'longe'], 'só amigo visita');
   B.limpa(); A.manda('amigo', 'pedir', B.id); await B.espera('amigos', m => m[1][0]?.id === A.id && !m[1][0].pedi); B.manda('amigo', 'aceita', A.id); await A.espera('novoAmigo'); await A.espera('amigos', m => m[1][0]?.ok);
+  // Palavras próprias: só com 18 anos ou mais, os dois.
+  B.manda('texto', 'vamos pescar?', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'idade']); B.manda('idade', 18); assert.deepEqual(await B.espera('idade'), ['idade', 1]); B.manda('texto', 'oi', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'idade'], 'um só não basta');
+  A.manda('idade', 18); await A.espera('idade'); B.manda('texto', 'vamos pescar?', A.id); assert.deepEqual(await A.espera('texto'), ['texto', B.id, 'vamos pescar?', 1]); B.manda('texto', 'me chama no zap', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'contato']);
+  A.manda('idade', 0); await A.espera('idade'); B.manda('texto', 'e agora?', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'idade']);
+  // O convite: quem aceita recebe o lugar; sem convite, não há aonde ir.
+  A.manda('vou', B.id); assert.deepEqual(await A.espera('nao'), ['nao', 'longe']); B.manda('convite', A.id, 1); assert.deepEqual(await A.espera('convite'), ['convite', B.id, 1]); assert.deepEqual(await B.espera('convidou'), ['convidou', 1]);
+  A.manda('vou', B.id); const v = await A.espera('vai'); assert.deepEqual([v[1], v[2]], [B.id, 'rua']); await B.espera('vem'); A.manda('vou', B.id); await A.espera('nao');
   B.manda('visita', A.id); assert.equal((await A.espera('campainha'))[1], B.id); A.manda('porta', B.id, 1, CASA); const en = await B.espera('entrou'); assert.deepEqual(en[3], CASA); await A.espera('chegou');
   B.manda('casa', 100, 90, 1); assert.deepEqual(await A.espera('casa'), ['casa', B.id, 100, 90, 1, 0]); A.manda('frase', 0); await B.espera('frase'); B.manda('casaSai'); await A.espera('casaFim'); A.manda('porta', B.id, 1, CASA); await dorme(100); assert.equal(B.tem('entrou').length, 0, 'sem campainha ninguém entra');
   B.ws.close(); await A.espera('amigoOff'); A.manda('carta', B.id, 2, 'Tomate'); await A.espera('foi'); A.manda('carta', B.id, 1, 'Milho'); assert.deepEqual(await A.espera('nao'), ['nao', 'presente']);
@@ -107,8 +114,8 @@ await caso('contas falsas não calam ninguém', async () => {
   await dorme(100); assert.equal(C.tem('calado').length, 0); assert.ok((await banco.q('SELECT count(*)::int AS n FROM denuncia'))[0].n >= 8, 'mas ficam guardadas'); for (const j of l) j.ws.close(); await dorme(100);
 });
 await caso('três denúncias calam por um dia', async () => {
-  const l = [await jogador({n: 'EVA'}), await jogador({n: 'FAB'}), await jogador({n: 'GIL'})]; await banco.q("UPDATE conta SET criada = now() - interval '3 days'"); C.limpa(); C.manda('texto', 'oi gente'); for (const j of l) { j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); } await C.espera('calado'); l[0].limpa(); C.manda('frase', 1); await C.espera('calado');
-  const [d] = await banco.q('SELECT falas FROM denuncia ORDER BY id DESC LIMIT 1'); assert.ok(d.falas.includes('oi gente')); C.ws.close(); C = await jogador({n: 'CAIO'}, C.c); await C.espera('calado'); for (const j of l) j.ws.close();
+  const l = [await jogador({n: 'EVA'}), await jogador({n: 'FAB'}), await jogador({n: 'GIL'})]; await banco.q("UPDATE conta SET criada = now() - interval '3 days'"); C.limpa(); C.manda('frase', 7); for (const j of l) { j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); } await C.espera('calado'); l[0].limpa(); C.manda('frase', 1); await C.espera('calado');
+  const [d] = await banco.q('SELECT falas FROM denuncia ORDER BY id DESC LIMIT 1'); assert.ok(d.falas.includes('frase 7')); C.ws.close(); C = await jogador({n: 'CAIO'}, C.c); await C.espera('calado'); for (const j of l) j.ws.close();
 });
 await caso('uma cidade só: cada um recebe quem está perto', async () => {
   const a = await jogador({n: 'PERTO1'}), b = await jogador({n: 'PERTO2'}); await a.espera('entra', m => m[1][0] === b.id); a.limpa();

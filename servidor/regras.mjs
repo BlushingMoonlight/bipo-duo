@@ -2,7 +2,7 @@
 export const LIMITE = {cidade: 200, perto: 40, ligacoes: 600, porRede: 30, amigos: 100, jogo: 400_000};
 export const MOTIVOS = ['nome', 'fala', 'incomoda', 'outro'];
 export const EVENTOS = ['abriu', 'cidade', 'online', 'visita', 'carta', 'casamento', 'doacao'];
-export const FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
+export const CONVITES = 6, FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
 
 const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const curto = (v, n = 12) => typeof v === 'string' && v.length > 0 && v.length <= n && /^[A-Za-z0-9_-]+$/.test(v);

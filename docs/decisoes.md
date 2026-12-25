@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-027**.
+Próximo número livre: **DEC-028**.
+
+## DEC-027 — Feira pelo servidor, peça rara numerada e escrever só com 18 anos
+
+25/12/2026. Planos aprovados pelo Jean. Não há troca direta: tudo passa por uma banca, com 10% que saem da economia e preço máximo por nível. A peça
+rara nasce de um sorteio no servidor, tem número e o nome de quem achou, e pode ser vendida; as insígnias não. Os campeonatos são cinco e recomeçam
+no dia 1º. A conversa escrita só existe entre dois amigos com 18 anos ou mais, pela palavra deles, com filtro, bloqueio e denúncia; vem ligada
+e se desliga com `CHAT_LIVRE=nao`. Substitui a DEC-009. O convite só chega com o jogo aberto, porque aviso de fora exigiria um serviço de terceiro.
 
 ## DEC-026 — Bichos sem castigo, país por escolha e festas do mundo inteiro
 
@@ -114,6 +121,8 @@ limitada por padrão em jogo que criança pode acessar. Se isso basta, é avalia
 `/privacidade.html`, nos 8 idiomas, com o pedido de apagar a conta sem precisar do jogo.
 
 ## DEC-009 — O teclado livre nasce desligado
+
+> Substituída pela DEC-027: só entre amigos com 18 anos ou mais, e nunca na rua.
 
 23/12/2026. Entre jogadores, a conversa é por 24 frases prontas e 6 carinhas, traduzidas em cada aparelho. O teclado livre, na praça e só
 entre amigos, está pronto e testado, e só liga com `CHAT_LIVRE=sim` no servidor. O filtro barra palavrão, contato e link, e vale no

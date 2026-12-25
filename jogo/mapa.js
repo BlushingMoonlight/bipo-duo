@@ -47,7 +47,7 @@ obj({k:"shop",id:"loja",x:5,y:17,w:4,h:3,door:[6,20]});obj({k:"wed",id:"agencia"
 obj({k:"post",id:"correio",x:35,y:17,w:4,h:3,door:[36,20]});obj({k:"game",id:"jogos",x:35,y:24,w:4,h:3,door:[36,27]});
 for(const[i,x]of[["cine",14],["sorvete",27],["hotel",34]])obj({k:"deco",id:i,q:{cine:"o1",sorvete:"o2",hotel:"o3"}[i],x,y:42,w:4,h:3,door:[x+1,45]});
 obj({k:"pet",id:"bichos",x:23,y:39,w:4,h:3,door:[24,42]});obj({k:"fount",id:"fonte",x:20,y:20,w:4,h:3});
-obj({k:"board",id:"mural",x:15,y:16,w:2,h:1});obj({k:"arv",id:"arvore",x:27,y:17,w:2,h:2});obj({k:"stage",id:"palco",x:20,y:16,w:4,h:1});
+obj({k:"board",id:"mural",x:15,y:16,w:2,h:1});obj({k:"arv",id:"arvore",x:27,y:17,w:2,h:2});obj({k:"feira",id:"feira",x:35,y:21,w:3,h:1});obj({k:"stage",id:"palco",x:20,y:16,w:4,h:1});
 for(const[x,y]of[[17,19],[26,19],[17,24],[26,24]])obj({k:"bench",id:"banco",x,y,w:1,h:1});
 for(const[x,y]of[[13,16],[30,16],[13,27],[30,27],[20,30],[23,33],[12,35],[31,38],[3,38],[40,38],[4,46],[14,46],[28,46],[39,46],[16,11],[23,11],[12,23],[31,23]])obj({k:"lamp",x,y,w:1,h:1});
 for(const[x,y]of[[18,33],[24,29],[14,34],[34,13],[27,13],[33,8],[37,12],[6,14],[17,5],[30,35],[38,33]])if(!solid[y*N+x]&&at(x,y)!==1)obj({k:"bush",id:"moita",x,y,w:1,h:1});

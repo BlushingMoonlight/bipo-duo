@@ -34,3 +34,4 @@ jobs:
       - run: node scripts/verificar.mjs
       - run: node testes/servidor.mjs
       - run: node testes/online.mjs
+      - run: node testes/feira.mjs

@@ -28,7 +28,7 @@ O fluxo inteiro: [`docs/fluxo/`](docs/fluxo/LEIA-ME.md). As decisões: [`docs/de
 | `jogo/icones/`, `docs/loja/` | Os ícones da página e as imagens da loja, montados pelo `scripts/icones.mjs` |
 | `android/` | O aplicativo: a tela, a cópia do jogo salvo e os avisos |
 | `idiomas/` | Os textos: `pt.json` é a lista; os outros 7 seguem a mesma ordem |
-| `servidor/` | O servidor: `servidor.mjs` entrega o jogo, `online.mjs` cuida do online, `regras.mjs` confere o que chega, `sql/` é o banco |
+| `servidor/` | O servidor: `servidor.mjs` entrega o jogo, `online.mjs` cuida do online, `regras.mjs` confere o que chega, `cofre.mjs` e `feira.mjs` cuidam das moedas e dos negócios, `sql/` é o banco |
 | `scripts/` | `verificar.mjs` (a conferência leve), `textos.mjs` (monta o `jogo/textos.js`) e `icones.mjs` (monta os ícones) |
 | `testes/` | O servidor, o online com jogadores simulados e o jogo no Chromium do Playwright, sozinho e em dois navegadores |
 | `video/` | O que monta o vídeo de divulgação |

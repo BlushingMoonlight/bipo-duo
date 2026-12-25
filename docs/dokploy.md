@@ -34,7 +34,7 @@ Para o Jean, uma vez só. Depois disso, todo Merge na `main` entra no ar sozinho
 12. No jogo, com esse mesmo nome de jogador, entre no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a
     primeira conta que entra com o nome. Aparece "A cobertura é sua!". Guarde o código em Minha conta.
 
-O banco se monta sozinho na primeira vez. O teclado livre entre jogadores fica desligado; para ligar, a variável é `CHAT_LIVRE=sim` (DEC-009).
+O banco se monta sozinho na primeira vez. A conversa escrita só existe entre amigos com 18 anos ou mais; para desligar, a variável é `CHAT_LIVRE=nao` (DEC-027).
 
 ## Se algo der errado
 

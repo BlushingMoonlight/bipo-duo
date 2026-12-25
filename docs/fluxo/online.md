@@ -32,6 +32,7 @@ flowchart LR
   amigo --> casar[Pedido de casamento] -->|a outra aceita| festa[Cada um tem a festa e o bebê no seu aparelho]
   amigo --> doar[Doar a Casa da rua] -->|a outra aceita| mora[Ela se muda, com os móveis]
   doar -->|não, ou 14 dias| devolve[A casa volta]
+  amigo --> chama[Chamar para cá] -->|Tô indo!| junto[Os dois no mesmo lugar]
   perfil --> bloqueia[Bloquear ou denunciar] --> some[Um some para o outro]
 ```
 
@@ -42,12 +43,14 @@ flowchart LR
 | Nome do jogador; nome, forma e roupa do bichinho | Quem está na cidade e os amigos | A última versão |
 | A porta dele no prédio, com o nome do jogador | Todos na cidade, mesmo com ele fora | Até ele se mudar ou ficar 60 dias sem entrar ([`predio.md`](predio.md)) |
 | Onde ele está | Quem está perto, na rua, no saguão, no corredor ou no terraço; os amigos podem perguntar | Não |
-| Frases, carinhas e o teclado (desligado) | Quem está perto ou na casa | Só as últimas 20 falas de quem é denunciado |
+| Frases e carinhas; palavras escritas só entre amigos com 18 anos ou mais | Quem está perto ou na casa; a escrita, só o amigo | Só as últimas 20 falas de quem é denunciado |
 | A casa por dentro | Quem o dono deixa entrar | Só a casa doada, até ela ser aceita |
 | Cartas | Quem recebe | Até 30 dias depois de lida |
 | O país, se a pessoa contou, os enfeites da porta e o bicho que passeia junto | Quem está perto, os amigos e quem passa pela porta | A última versão |
 | O nível e a insígnia escolhida | Quem está perto, os amigos e, a insígnia, na porta | A última versão |
 | As moedas ([`economia.md`](economia.md)) | Ninguém | O saldo, e por 60 dias o que o servidor pagou ou cobrou |
+| Bancas, pedidos, peças raras, pontos do mês, votos e a casa do tema ([`feira.md`](feira.md)) | Todos no online | Até fechar; negócio feito, 60 dias; pontos e votos, 3 meses; casa do tema, 4 semanas |
+| Se a pessoa disse ter 18 anos ou mais | Ninguém | Até ela mudar |
 | Amigos e bloqueios | Os dois | Até desfazer |
 | A cópia do jogo | Ninguém | A última, para o código de recuperação |
 
