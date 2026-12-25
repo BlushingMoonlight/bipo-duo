@@ -17,7 +17,7 @@ M.extra.f=(v,i,j,X,Y,R,same,s,P)=>{const h=k=>hash(i,j,k),pinta=(c,l,n=4)=>{R(X,
  case 29:pinta("#5d4378",["#714f92","#4d3766"],5);if(h(44)<.3){const a=X+3+Math.floor(h(45)*8),b=Y+4+Math.floor(h(46)*7);R(a,b,4,2,"#8fe0d0");R(a+1,b+2,2,2,"#e6fff6")}break;
  case 30:R(X,Y,Q,Q,(i+j)%2?"#1f3f72":"#234579");R(X+Math.floor(h(1)*9),Y+5,5,1,"#4a78b0");if(h(2)<.12)R(X+7,Y+10,2,1,"#8fe0ff");borda("#141f3c",30,32);break;
  case 31:pinta(s===2?"#cddad8":s===1?"#8a7a3e":"#4f9350",s===2?["#e6eff2","#b4c6c4"]:s===1?["#c9702b","#a8923e","#e0953d"]:["#3f7f45","#69ab5c","#7a9a48"],7);break;
- case 32:R(X,Y,Q,Q,j>=84?"#234579":j>61?"#55b8dc":"#4aa3d6");R(X,Y+1,Q,14,"#6b4426");for(let k=0;k<4;k++)R(X+k*4,Y+1,3,13,k%2?"#b98553":"#c99763");R(X,Y+1,Q,1,"#dcb07a");break;
+ case 32:R(X,Y,Q,Q,j>=84&&j<148?"#234579":j>61?"#55b8dc":"#4aa3d6");R(X,Y+1,Q,14,"#6b4426");for(let k=0;k<4;k++)R(X+k*4,Y+1,3,13,k%2?"#b98553":"#c99763");R(X,Y+1,Q,1,"#dcb07a");break;
  case 33:PEDRA(v,i,j,X,Y,R,same,"#8f8a7d","#a8a294","#6a665b",j<84?"#b9c49a":"#a8a294");R(X,Y+8,Q,1,"#6a665b");R(X+(j%2?4:11),Y+4,1,4,"#6a665b");R(X+(j%2?11:4),Y+9,1,4,"#6a665b");break;
  case 34:{const q=(i+j)%2;R(X,Y,Q,Q,q?"#7a6fb8":"#cfc4ae");R(X+2,Y+2,12,12,q?"#9a8fd6":"#e6dcc6");R(X+5,Y+5,6,6,q?"#f2c14e":"#c25b83");R(X+7,Y+7,2,2,"#fff6dc");break}
  case 35:R(X,Y,Q,Q,"#b8ab92");for(let a=0;a<3;a++)for(let b=0;b<3;b++){const c=hash(i*3+a,j*3+b,7);R(X+a*5+(b%2),Y+b*5+1,5,4,c<.33?"#d3c7ad":c<.66?"#c8bba0":"#ddd2ba")}break}};

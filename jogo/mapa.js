@@ -1,7 +1,7 @@
 /* O mundo: 176 quadros de largura. As 44 primeiras colunas são a praça (linhas 0 a 43), a praia (44 a 83) e a montanha (84 a 147); o
    resto, a leste, é o terras.js. com quadros de 16 pontos e a arte dela, toda desenhada aqui. */
 window.PracaMapa=(()=>{"use strict";
-const N=176,C=44,NB=84,NH=148,Q=16,g=new Uint8Array(N*NH),solid=new Uint8Array(N*NH),at=(x,y)=>x<0||y<0||x>=N||y>=NH?0:g[y*N+x];
+const N=176,C=44,NB=84,NH=204,NF=148,Q=16,g=new Uint8Array(N*NH),solid=new Uint8Array(N*NH),at=(x,y)=>x<0||y<0||x>=N||y>=NH?0:g[y*N+x];
 /* 0 grama, 1 caminho, 2 pedra, 3 água, 4 deque, 5 flores, 6 mato alto */
 const put=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<N&&j<NH)g[j*N+i]=v};
 const hash=(x,y,s=0)=>{let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -178,8 +178,8 @@ function build(k,s){const key="b"+k+s;if(spr[key])return spr[key];const casa=k[0
  return spr[key]=c}
 const free=(x,y)=>x>=0&&y>=0&&x<N&&y<NH&&!solid[y*N+x];
 /* caminho mais curto até um quadro, ou até encostar nele */
-function route(sx,sy,tx,ty,near){if(sx===tx&&sy===ty)return[];const from=new Int16Array(N*NH).fill(-1),q=[sy*N+sx];from[q[0]]=q[0];let best=-1,bd=1e9;
+function route(sx,sy,tx,ty,near){if(sx===tx&&sy===ty)return[];const from=new Int32Array(N*NH).fill(-1),q=[sy*N+sx];from[q[0]]=q[0];let best=-1,bd=1e9;
  for(let h=0;h<q.length;h++){const c=q[h],x=c%N,y=c/N|0,d=Math.abs(x-tx)+Math.abs(y-ty);if(d<bd){bd=d;best=c}if(near?d===1:d===0){best=c;break}
   for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]]){const i=x+a,j=y+b,k=j*N+i;if(free(i,j)&&from[k]<0){from[k]=c;q.push(k)}}}
  const p=[];for(let c=best;c!==q[0]&&c>=0;c=from[c])p.unshift([c%N,c/N|0]);return p}
-return{N,C,NB,NH,MT,ALT,put,chao,limpaChao,extra,tree,obj,reg:y=>y<NB?0:1,shore,Q,g,solid,at,O,PAL,hash,build,treeS,free,route,mk,D}})();
+return{N,C,NB,NH,NF,MT,ALT,put,chao,limpaChao,extra,tree,obj,reg:y=>y<NB?0:1,shore,Q,g,solid,at,O,PAL,hash,build,treeS,free,route,mk,D}})();

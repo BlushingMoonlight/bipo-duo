@@ -50,6 +50,7 @@ flowchart LR
 | O nível e a insígnia escolhida | Quem está perto, os amigos e, a insígnia, na porta | A última versão |
 | As moedas ([`economia.md`](economia.md)) | Ninguém | O saldo, e por 60 dias o que o servidor pagou ou cobrou |
 | Bancas, pedidos, peças raras, pontos do mês, votos e a casa do tema ([`feira.md`](feira.md)) | Todos no online | Até fechar; negócio feito, 60 dias; pontos e votos, 3 meses; casa do tema, 4 semanas |
+| A casa alugada, com quem ele divide, e a fila de espera ([`ilhas.md`](ilhas.md)) | Quem está de férias e onde: todos no online; com quem divide: os da casa; a fila: só quantos esperam | O aluguel, até 60 dias depois do fim; a fila, até a vez passar |
 | Se a pessoa disse ter 18 anos ou mais | Ninguém | Até ela mudar |
 | Amigos e bloqueios | Os dois | Até desfazer |
 | A cópia do jogo | Ninguém | A última, para o código de recuperação |

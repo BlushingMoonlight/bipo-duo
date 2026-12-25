@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-028**.
+Próximo número livre: **DEC-029**.
+
+## DEC-028 — Um mar ao sul, com barca de graça, e casas de aluguel contadas
+
+25/12/2026. Planos aprovados pelo Jean. O mundo ganha uma faixa de mar com o Porto do Mundo, seis ilhas e uma ilhota; o Porto do Mundo saiu junto com as
+ilhas, e não antes, porque a barca é a mesma. O porto mistura construções de muitos lugares, sem copiar nenhuma de verdade nem dizer que um país é assim.
+A barca não custa nada. A casa de aluguel é o gasto grande do jogo: quatro de cada tipo, no mínimo dez dias, fila justa e divisão com amigos em que
+ou todos pagam ou ninguém paga. No fim fica a lembrança, nunca uma vantagem que outro não possa ter. Os moradores das ilhas têm 19 conversas cada.
 
 ## DEC-027 — Feira pelo servidor, peça rara numerada e escrever só com 18 anos
 

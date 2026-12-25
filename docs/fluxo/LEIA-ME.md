@@ -17,7 +17,7 @@ flowchart TD
   cidade --> casa[Casa, prédio e terraço]
   cidade --> praia[Praia e ilha]
   cidade --> montanha[Montanha, termas e mina]
-  cidade --> leste[Terras do leste e Fundezas]
+  cidade --> leste[Terras do leste e Fundezas] -->|barca| sul[Mar do sul]
   aparelho -->|botão do menu| folha[Folha: fundo, idioma, som, pausa, hora, ajuda]
   cidade -->|Start| menu[Menu]
   cidade -->|Select, ou o A quando ele precisa e não há nada por perto| cuidados[Cuidar dele] --> ficha[Ficha dele]
@@ -63,12 +63,13 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Praia (`praia.js`) | O caminho ao sul da rua | Hora e maré | Achados, conchas, notas | Rua ou, pelo teleférico, montanha |
 | Montanha (`montanha.js`) | O teleférico | Hora e estação | Achados, cabras, recordes | Praia, pelo teleférico |
 | Leste (`mundo.js`, `terras.js`, `historias.js`, `enigmas.js`) | A rua da praça, para o leste | Hora, clima, o que ele já achou e fez | Caderno (missões, lendas, bilhetes, selos), mochila, estantes, passagens abertas | Rua, pelo caminho, por um marco ou pelo balão |
+| Mar do sul e aluguel (`ilhas.js`): [`ilhas.md`](ilhas.md) | A barca, no Porto quebrado; a porta das casas de férias | O que ele já visitou e achou, as moedas, as vagas do servidor | Achados, missões, lendas, estantes, aluguel, lembranças | Terra firme, pela barca |
 | Tempo bravo (`tempo.js`) | De tempos em tempos, na cidade | Estação, hora, lugar e o teto mais perto | Pontos; se ele desmaia, a doença | Onde ele estava ou perto de casa |
 | Nomes (`nome.js`) | O começo do jogo, o nascimento, Folha › Nomes, ou o online, se o nome tem dono | O servidor, quando há | O nome do jogador e o do bichinho | Onde estava |
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
 | Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas, portas do prédio e casas, no servidor | A cidade |
-| Amigos e conversas (`amigos.js`, `falas.js`) | Menu › Amigos, Online › Amigos ou o caderno do aparelho; a conversa, perto do morador | Amizades, hora, clima, estação, roupa, pesca, dias de ausência, o que já foi ouvido | As conversas ouvidas e o último dia em que ele veio | O morador (leva até ele) ou a ficha do jogador |
+| Amigos e conversas (`amigos.js`, `falas.js`, `ilhas_falas.js`) | Menu › Amigos, Online › Amigos ou o caderno do aparelho; a conversa, perto do morador | Amizades, hora, clima, estação, roupa, pesca, dias de ausência, o que já foi ouvido | As conversas ouvidas e o último dia em que ele veio | O morador (leva até ele) ou a ficha do jogador |
 | Economia (`economia.js`, `trabalho.js`): [`economia.md`](economia.md) | Menu › Hoje, o mural, a casa | O que ele já pescou, colheu, conversou e trabalhou; os cômodos e aparelhos | Moedas, nível, insígnias, turnos, conta e poeira | O lugar da tarefa ou do turno |
 | Bichos, país, porta e festas (`bichos.js`, `paises.js`, `datas.js`): [`casa.md`](casa.md) | A Casa dos bichos, o Menu, a porta, o mural | O dia, o país, os cuidados | Bichos, carimbos, enfeites, achados da festa | A casa, a rua ou a porta |
 | Feira, ajuda, raros, campeões, tema e convites (`feira.js`): [`feira.md`](feira.md) | As bancas ao pé do prédio, Menu › Online, o mural, a ficha do amigo | O que o servidor guarda | Móveis, mochila, moedas, votos | Onde ele estava, ou onde o amigo está |
@@ -88,6 +89,7 @@ flowchart TD
   campos -->|com as botas| pantano[Pântano da Névoa]
   campos -->|ponte| vila[Vila Velha] --> costa[Costa Quebrada]
   vila -->|com a picareta| ruinas[Ruínas do Rei] -->|com a lanterna| fundezas[Fundezas]
+  costa -->|barca| sul[Porto do Mundo e as ilhas]
   vila --> canion[Cânion Vermelho]
   vila --> ventos[Campo dos Ventos]
   bosque --> lago[Lago Espelho]

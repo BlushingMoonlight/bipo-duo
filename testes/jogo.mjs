@@ -80,7 +80,8 @@ const casos = {
     // As falas não se repetem até acabar, respeitam a amizade e a hora, e as histórias vão na ordem.
     const f = await j.jogo(({P, T, S}) => {
       const r = P.AMI.POR.momo, z = S.pz, ruins = []; z.fr.momo = {p: 5, n: 1}; const F = window.MopaluFalas;
-      for (const id in P.AMI.POR) { const n = F[id] && Object.values(F[id]).flat().length; if (n !== 40) ruins.push(id + n); }
+      for (const id in P.AMI.POR) { const n = F[id] && Object.values(F[id]).flat().length; if (n !== (window.Historias.ILHAS.some(i => i.id === P.MUNDO.T.regiao(P.AMI.POR[id].x, P.AMI.POR[id].y)) ? 19 : 40)) ruins.push(id + n); }
+      if (new Set(Object.values(P.AMI.POR).map(q => q.n)).size !== Object.keys(P.AMI.POR).length || Object.keys(P.AMI.POR).length !== 43) ruins.push('nome repetido');
       const vistas = Array.from({length: 14}, () => P.AMI.escolhe(r)); if (new Set(vistas).size !== 14) ruins.push('repetiu');
       if (vistas.some(s => F.momo.amigo.includes(s) || F.momo.melhor.includes(s) || F.momo.noite.includes(s))) ruins.push('fora de hora');
       z.fr.momo.p = 90; const m = []; for (let i = 0; i < 300; i++) { const s = P.AMI.escolhe(r); if (F.momo.melhor.includes(s) && !m.includes(s)) m.push(s); }

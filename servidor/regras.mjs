@@ -47,7 +47,7 @@ export function bicho(o) {
     s: inteiro(o.s, 1, 5) ? o.s : 2, nv: inteiro(o.nv, 1, 99) ? o.nv : 1, i: curto(o.i) ? o.i : '',
     p: /^[a-z]{2}$/.test(o.p ?? '') ? o.p : '', dp: /^\d{5}$/.test(o.dp ?? '') ? o.dp : '', bi: /^(gato|cao|coelho|papagaio)\d$/.test(o.bi ?? '') ? o.bi : '', a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
-export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
+export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 203);
 
 // O prédio (docs/fluxo/predio.md): oito portas por andar; nos sete primeiros, as portas dos moradores do jogo, como no jogo/predio.js.
 export const ANDARES = 28, PORTAS = 8;
