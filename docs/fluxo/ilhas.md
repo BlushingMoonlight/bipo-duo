@@ -38,7 +38,7 @@ Cada lugar tem cinco achados, que enchem uma estante da Casa das Lembranças, du
 | Cabana do lago | Lago Espelho | 500 | Truta-espelho |
 | Casa do vinhedo | Campos dourados | 1200 | Uva do vinhedo |
 | Casa da árvore gigante | Bosque dos Sussurros | 1500 | Fruta da copa |
-| Farol particular | Costa Quebrada | 2000 | Lagosta azul |
+| Farol particular | Campo dos Ventos | 2000 | Lagosta azul |
 | Casa sobre o mar | Ilha dos Coqueiros | 3000 | Pérola rosa |
 
 ```mermaid
