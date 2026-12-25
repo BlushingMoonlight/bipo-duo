@@ -11,7 +11,7 @@ const TP={chuva:{n:"Tempestade",v:"Tempestade chegando!",dica:"Ache um teto!",pa
  areia:{n:"Tempestade de areia",v:"Vem areia no vento!",dica:"Ache um teto!",passo:8,dura:45,cor:"#c98d5c"},
  calor:{n:"Calorão",v:"O calor vai apertar!",dica:"Ache uma sombra!",passo:10,dura:55,cor:"#ffdc9a"}},MAX=5,AVISO=45;
 /* o que serve de teto; no calorão, a sombra de uma árvore também vale */
-const TETO=({house:1,deco:1,shop:1,post:1,tower:1,snack:1,kiosk:1,wc:1,wed:1,game:1,stove:1,tele:1,chale:1,chalm:1,tenda:1,light:1,cave:1,mina:1,obs:1,casaV:1,museu:1,celeiro:1,moinho:1,tenda2:1,cabana:1,farolV:1,casinha:1,cabine:1,escada:1,arco:1,navio:1,poco:1}),SOMBRA=({tree:1,pine:1,palm:1,umb:1,arv:1,arvS:1,cogum:1,carvalho:1,rochedo:1,coluna:1,gigante:1});
+const TETO=({house:1,deco:1,pet:1,shop:1,post:1,tower:1,snack:1,kiosk:1,wc:1,wed:1,game:1,stove:1,tele:1,chale:1,chalm:1,tenda:1,light:1,cave:1,mina:1,obs:1,casaV:1,museu:1,celeiro:1,moinho:1,tenda2:1,cabana:1,farolV:1,casinha:1,cabine:1,escada:1,arco:1,navio:1,poco:1}),SOMBRA=({tree:1,pine:1,palm:1,umb:1,arv:1,arvS:1,cogum:1,carvalho:1,rochedo:1,coluna:1,gigante:1});
 let st=0,q=null,t=0,fim=0,cor=MAX,mal=0,cura=0,cam=[],tCam=0,rx=0,feitos=0;
 const teto=new Uint8Array(W*NHH),somb=new Uint8Array(W*NHH);
 const marca=(o,m)=>{for(let y=o.y-1;y<=o.y+o.h;y++)for(let x=o.x-1;x<=o.x+o.w;x++)if(x>=0&&y>=0&&x<W&&y<NHH)m[y*W+x]=1};

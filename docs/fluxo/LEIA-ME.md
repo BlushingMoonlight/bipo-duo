@@ -70,6 +70,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas, portas do prédio e casas, no servidor | A cidade |
 | Amigos e conversas (`amigos.js`, `falas.js`) | Menu › Amigos, Online › Amigos ou o caderno do aparelho; a conversa, perto do morador | Amizades, hora, clima, estação, roupa, pesca, dias de ausência, o que já foi ouvido | As conversas ouvidas e o último dia em que ele veio | O morador (leva até ele) ou a ficha do jogador |
 | Economia (`economia.js`, `trabalho.js`): [`economia.md`](economia.md) | Menu › Hoje, o mural, a casa | O que ele já pescou, colheu, conversou e trabalhou; os cômodos e aparelhos | Moedas, nível, insígnias, turnos, conta e poeira | O lugar da tarefa ou do turno |
+| Bichos, país, porta e festas (`bichos.js`, `paises.js`, `datas.js`): [`casa.md`](casa.md) | A Casa dos bichos, o Menu, a porta, o mural | O dia, o país, os cuidados | Bichos, carimbos, enfeites, achados da festa | A casa, a rua ou a porta |
 | Som da cidade (`som.js`, `musica.js`) | Andar pela cidade; Opções › Som | Lugar, hora, clima, chão e os três volumes | Os volumes de música, natureza e efeitos | Nada |
 | Orla (`praca.js`) | O cinema, a sorveteria e o hotel, acima do calçadão | O filme do dia, os pontos | O filme visto, a comida comprada | Rua |
 | Menu e ficha (`painel.js`) | Start; Select, pelos Cuidados | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |

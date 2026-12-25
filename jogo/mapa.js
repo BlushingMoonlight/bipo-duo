@@ -33,7 +33,7 @@ put(10,38,1,5,1);put(5,42,6,1,1);
 /* 18: a calçada de pedrinhas dos dois lados da rua; 19: a cercadura da praça. Embaixo dos prédios da orla não nasce árvore */
 for(let x=3;x<C;x++)for(const y of[35,38])if(at(x,y)===0)g[y*N+x]=18;
 for(let y=16;y<28;y++)for(let x=13;x<31;x++)if((x===13||x===30||y===16||y===27)&&at(x,y)===2)g[y*N+x]=19;
-for(const x of[14,27,34])put(x,42,4,2,1);
+for(const x of[14,27,34])put(x,42,4,2,1);put(23,41,4,3,1);
 /* objetos */
 const O=[],obj=o=>{O.push(o);if(o.s!==0)for(let j=o.y+o.h-(o.sh||o.h);j<o.y+o.h;j++)for(let i=o.x;i<o.x+o.w;i++)solid[j*N+i]=1;return o};
 const tree=(x,y)=>obj({k:"tree",x,y,w:1,h:1});
@@ -46,7 +46,7 @@ for(const x of[4,9,16,25,32,37])obj({k:"box",id:x===25?"caixa":"cx"+x,x:x+3,y:35
 obj({k:"shop",id:"loja",x:5,y:17,w:4,h:3,door:[6,20]});obj({k:"wed",id:"agencia",x:5,y:24,w:4,h:3,door:[6,27]});
 obj({k:"post",id:"correio",x:35,y:17,w:4,h:3,door:[36,20]});obj({k:"game",id:"jogos",x:35,y:24,w:4,h:3,door:[36,27]});
 for(const[i,x]of[["cine",14],["sorvete",27],["hotel",34]])obj({k:"deco",id:i,q:{cine:"o1",sorvete:"o2",hotel:"o3"}[i],x,y:42,w:4,h:3,door:[x+1,45]});
-obj({k:"fount",id:"fonte",x:20,y:20,w:4,h:3});
+obj({k:"pet",id:"bichos",x:23,y:39,w:4,h:3,door:[24,42]});obj({k:"fount",id:"fonte",x:20,y:20,w:4,h:3});
 obj({k:"board",id:"mural",x:15,y:16,w:2,h:1});obj({k:"arv",id:"arvore",x:27,y:17,w:2,h:2});obj({k:"stage",id:"palco",x:20,y:16,w:4,h:1});
 for(const[x,y]of[[17,19],[26,19],[17,24],[26,24]])obj({k:"bench",id:"banco",x,y,w:1,h:1});
 for(const[x,y]of[[13,16],[30,16],[13,27],[30,27],[20,30],[23,33],[12,35],[31,38],[3,38],[40,38],[4,46],[14,46],[28,46],[39,46],[16,11],[23,11],[12,23],[31,23]])obj({k:"lamp",x,y,w:1,h:1});
@@ -160,17 +160,19 @@ function build(k,s){const key="b"+k+s;if(spr[key])return spr[key];const casa=k[0
   R(Q+2,36,w-Q*2-4,3,D);R(Q+3,36,w-Q*2-6,2,fx);porta(Q+3,"#fff6e8","#9fd3ea");R(Q+18,40,8,14,"#0002");for(let j=0;j<3;j++)for(let i=0;i<2;i++){R(Q+18+i*4,40+j*5,4,5,fx);R(Q+19+i*4,41+j*5,2,3,pa)}if(neve)curva(1,8,w-2,4,"#fff",9);
   return spr[key]=c}
  /* o comércio da praça: cada um com a sua fachada */
- const col={shop:["#d9573f","#fbe9c4"],wed:["#e58aa8","#fff0f2"],post:["#3f78b5","#eef0e6"],game:["#7a5fc0","#efe7d8"]}[k]||["#d9573f","#f7e4bd"],m=w/2-6;
+ const col={shop:["#d9573f","#fbe9c4"],wed:["#e58aa8","#fff0f2"],post:["#3f78b5","#eef0e6"],game:["#7a5fc0","#efe7d8"],pet:["#54a868","#eaf7e2"]}[k]||["#d9573f","#f7e4bd"],m=w/2-6;
  R(1,10,w-2,47,D);R(2,11,w-4,45,col[1]);R(2,51,w-4,5,"#b9a78c");R(2,11,4,45,"#fffaf0");R(w-6,11,4,45,"#fffaf0");
  if(k==="shop"){curva(4,-10,w-8,22,D,18);curva(5,-9,w-10,21,col[0],17);R(-1,8,w+2,5,D);R(0,9,w,3,"#fffaf0");azul(6,30,w-12,4,"#d9573f");for(let i=0;i<4;i++){R(11+i*11,-1+Math.abs(i-1.5)*3|0,8,9-(Math.abs(i-1.5)*2|0),D);R(12+i*11,Math.abs(i-1.5)*3|0,6,6-(Math.abs(i-1.5)*2|0),"#9fd3ea")}}
  if(k==="post"){R(-1,8,w+2,5,D);R(0,9,w,3,"#fffaf0");telha(1,2,w-2,6,col[0]);R(m-6,-26,24,36,D);R(m-5,-25,22,34,col[1]);R(m-5,6,22,2,dk);for(let i=0;i<9;i++)R(m-7+i,-26-i*.4,26-i*2,1,i?col[0]:D);R(m-1,-21,14,14,D);R(m,-20,12,12,"#fffaf0");R(m+5,-18,2,6,D);R(m+5,-13,5,2,D);R(m+1,-3,10,9,D);R(m+2,-2,8,7,"#5a6b8a");R(m+5,-1,3,5,"#ffd45c")}
  if(k==="wed"){curva(m-12,-18,36,28,D,18);curva(m-11,-17,34,27,col[0],17);for(let i=0;i<5;i++)R(m-8+i*7,-6+Math.abs(i-2)*3,1,14-Math.abs(i-2)*3,dk);R(m+3,-24,6,7,D);R(m+4,-23,4,5,"#ffd45c");R(-1,8,w+2,5,D);R(0,9,w,3,"#fffaf0");for(let i=0;i<w-6;i+=5){const q=Math.round(Math.sin(i/(w-6)*Math.PI*3)*2);R(3+i,31+q,4,3,"#4f8a46");R(4+i,30+q,2,2,["#fff","#ff9fc0","#ffd45c"][(i/5)%3])}}
  if(k==="game"){for(let i=0;i<4;i++){R(4+i*7,8-i*7,w-8-i*14,9,D);R(5+i*7,9-i*7,w-10-i*14,8,i%2?"#ff7fa8":col[0])}R(-1,9,w+2,4,D);R(0,10,w,2,"#ffd45c");for(let i=0;i<w-4;i+=6)R(2+i,14,3,3,i%12?"#ffe27a":"#ff9a5f")}
+ if(k==="pet"){/* duas orelhas e um telhado redondo */for(const x of[6,w-20])for(let i=0;i<14;i++){const q=Math.round(i*.55);R(x+7-q,-10+i,q*2+1,1,D);if(i>2)R(x+8-q,-10+i,q*2-1,1,i>5&&i<13?"#f7b6c8":col[0])}curva(2,-4,w-4,14,D,12);curva(3,-3,w-6,13,col[0],11);R(-1,8,w+2,5,D);R(0,9,w,3,"#fffaf0")}
  porta(Q+3,k==="wed"?"#fff6e8":k==="game"?"#3b2f6b":"#8a5a34",k==="wed"?"#ffd0dc":k==="game"?"#5ad0ff":"#a8744a");jan(4,37);jan(Q+17,37);jan(w-14,37);
  {const I="#33291f";R(10,15,w-20,13,D);R(11,16,w-22,11,"#fff6dc");
   if(k==="shop"){R(m+1,19,10,7,"#d9573f");R(m+3,17,6,2,I);R(m+4,18,4,1,"#fff6dc")}if(k==="wed"){R(m+1,18,4,3,"#d8344a");R(m+7,18,4,3,"#d8344a");R(m,19,12,3,"#d8344a");R(m+2,22,8,2,"#d8344a");R(m+4,24,4,1,"#d8344a")}
   if(k==="post"){R(m-1,17,14,9,I);R(m,18,12,7,"#fff");for(let i=0;i<6;i++){R(m+i,18+Math.floor(i*.7),1,1,I);R(m+11-i,18+Math.floor(i*.7),1,1,I)}}
   if(k==="game"){R(m-1,18,14,7,I);R(m+1,21,4,1,"#fff");R(m+2,20,2,3,"#fff");R(m+8,20,2,2,"#ff6f5e");R(m+10,22,2,2,"#5ad0ff")}
+  if(k==="pet"){R(m+3,21,6,5,"#54a868");for(const x of[0,3,7,10])R(m+x+.5,18+(x===3||x===7?-1:1),2,3,"#54a868")}
   for(let i=0;i<w-4;i++){R(2+i,32,1,5,i%8<4?col[0]:"#fff");if(i%8===7)R(i-5,37,7,1,"#0002")}}
  if(neve){R(0,8,w,3,"#fff")}
  return spr[key]=c}

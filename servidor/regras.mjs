@@ -44,7 +44,8 @@ export function bicho(o) {
   const w = {};
   for (const k of ROUPAS) if (curto(o.w?.[k])) w[k] = o.w[k];
   return {n: o.n, j: o.j, f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
-    s: inteiro(o.s, 1, 5) ? o.s : 2, nv: inteiro(o.nv, 1, 99) ? o.nv : 1, i: curto(o.i) ? o.i : '', a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
+    s: inteiro(o.s, 1, 5) ? o.s : 2, nv: inteiro(o.nv, 1, 99) ? o.nv : 1, i: curto(o.i) ? o.i : '',
+    p: /^[a-z]{2}$/.test(o.p ?? '') ? o.p : '', dp: /^\d{5}$/.test(o.dp ?? '') ? o.dp : '', bi: /^(gato|cao|coelho|papagaio)\d$/.test(o.bi ?? '') ? o.bi : '', a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
 export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
 
@@ -70,7 +71,8 @@ export function casa(o) {
   }
   if (!cs.sala || !cs.quarto) return null;
   const conta = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, n]) => nomeia(k) && inteiro(n, 1, 9999)).slice(0, 40));
-  return {ap: !!o.ap, n: inteiro(o.n, 0, 999) ? o.n : 0, ...(o.cob ? {cob: true} : {}), cs, fishN: conta(o.fishN), bugN: conta(o.bugN)};
+  return {ap: !!o.ap, n: inteiro(o.n, 0, 999) ? o.n : 0, ...(o.cob ? {cob: true} : {}), cs, fishN: conta(o.fishN), bugN: conta(o.bugN),
+    ...(Array.isArray(o.bi) ? {bi: o.bi.slice(0, 6).filter(b => Array.isArray(b) && /^(gato|cao|coelho|papagaio|peixes)$/.test(b[0]) && inteiro(b[1], 0, 9) && inteiro(b[2], 0, 9)).map(b => b.slice(0, 3))} : {})};
 }
 export const presente = v => (nomeia(v) ? v : null);
 export const texto = (v, n) => (typeof v === 'string' ? v.replace(/[^\P{C}\n]/gu, '').trim().slice(0, n) : '');

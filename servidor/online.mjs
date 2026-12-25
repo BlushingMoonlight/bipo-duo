@@ -166,7 +166,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
     let andares = R.ANDARES, cob = null, fechou = false, fila = Promise.resolve();                       // cob: {id, eu, aberto}
     const emFila = f => { const r = fila.then(f); fila = r.catch(() => {}); return r; };
     const oculto = (o, id) => o.bloq.has(id) || o.bloqPor.has(id);
-    const cartao = (o, v) => oculto(o, v.id) ? null : [v.id, v.eu.j, v.eu.n, v.eu.f, v.eu.c, on(v.id) ? 1 : 0, v.eu.i ?? ''];
+    const cartao = (o, v) => oculto(o, v.id) ? null : [v.id, v.eu.j, v.eu.n, v.eu.f, v.eu.c, on(v.id) ? 1 : 0, v.eu.i ?? '', v.eu.p ?? '', v.eu.dp ?? ''];
     const conta0 = a => { let n = 0; for (let k = 1; k <= a; k++) for (let i = 0; i < R.PORTAS; i++) if (R.portaBoa(k, i, a)) n++; return n; };
     /** Lotou, nasce um andar; esvaziou, volta, mas nunca abaixo de quem mora no alto. */
     function mede() {
@@ -282,7 +282,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
     async eu(p, o) {
       const b = R.bicho(o); if (!b) return; if (!p.veste.usa()) return depois(p, 'eu', () => fazer.eu(p, o), 2500);
       if (b.n !== p.eu.n || b.j !== p.eu.j) { if (!p.troca.usa()) return p.manda(['nao', 'calma']); const nao = await reserva(p.id, b); if (nao) { p.manda(['nomes', nao]); if (nao.j) b.j = p.eu.j; if (nao.p) b.n = p.eu.n; } }
-      const porta = ['j', 'n', 'f', 'c', 'i'].some(k => b[k] !== p.eu[k]); p.eu = b; paraPerto(p, ['eu', p.id, b]); if (porta) predio.mudou(p); await q('UPDATE conta SET eu = $2 WHERE id = $1', [p.id, b]); },
+      const porta = ['j', 'n', 'f', 'c', 'i', 'p', 'dp'].some(k => b[k] !== p.eu[k]); p.eu = b; paraPerto(p, ['eu', p.id, b]); if (porta) predio.mudou(p); await q('UPDATE conta SET eu = $2 WHERE id = $1', [p.id, b]); },
     frase(p, n) { if (calado(p)) return p.manda(['calado']); if (!Number.isInteger(n) || n < 0 || n >= R.FRASES || !p.fala.usa()) return; p.disse(`frase ${n}`); (p.casa ? paraCasa : paraPerto)(p, ['frase', p.id, n]); },
     cara(p, k) { if (calado(p) || !R.CARAS.includes(k) || !p.fala.usa()) return; (p.casa ? paraCasa : paraPerto)(p, ['cara', p.id, k]); },
     texto(p, s, id) {

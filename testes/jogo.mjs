@@ -93,6 +93,27 @@ const casos = {
     assert.deepEqual(await j.jogo(({P, T}) => { P.key('A'); const a = T.menu.title; P.AMI.lista(); P.nav([1, 0]); P.key('A'); const b = T.menu.title; T.shut(); return [!!P.AMI.POR && a.length > 1, b, P.AMI.doBolso().length]; }), [true, 'PALU', 10]);
     return j;
   },
+  async 'casa: bichos, horta na parede, país, porta, passaporte e festas'({abre}) {
+    const j = await abre(); await j.cidade();
+    const v = await j.jogo(({P, T, S}) => {
+      const B = P.BIC, D = P.DAT, z = S.pz, r = {}, dia = () => Math.floor(S.t / 864e5), corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); };
+      T.shut(); z.lar ??= {}; S.pts = 5000;
+      z.bichos = Object.keys(B.KI).map((k, i) => ({id: i + 1, k, c: 0, n: 'B' + i, fo: dia(), ca: dia(), ac: 0, ga: dia()}));
+      r.feliz = z.bichos.every(B.feliz); S.t += 10 * 864e5; r.fora = z.bichos.every(B.fora3) && z.bichos.length === 6;
+      const m = S.pts; B.lista(T.shut); T.menu.cur = 6; P.key('A'); r.cuidou = [z.bichos.every(B.feliz), m - S.pts >= 60]; T.shut();
+      // O cachorro acha no máximo três coisas por dia; o cavalo só anda ao ar livre no leste.
+      z.sai = 2; for (let i = 0; i < 900; i++) { T.my.px += i % 2 ? 1 : -1; B.tick(.05); } r.cao = z.far.n;
+      T.scene = null; T.place(T.my, 21, 26); B.monta(z.bichos[5]); r.cavNao = !T.my.cav; T.place(T.my, 70, 36); B.monta(z.bichos[5]); r.cav = !!T.my.cav; B.desce(); r.desceu = !T.my.cav; T.shut();
+      // País, porta e passaporte.
+      z.pais = 'fi'; z.dec = {b: 1, c: 2, g: 3, a: [4, 5]}; r.cod = D.cod(); D.carimba('br'); D.carimba('br'); D.carimba('xx'); r.pas = Object.keys(z.car0 ?? {}).length || (z.car0 ?? []).length;
+      D.passaporte(T.shut); corre(.2); T.shut(); D.calendario(T.shut); T.shut();
+      // Cada festa: os seis achados na rua, uma vez por dia.
+      r.festas = D.FE.map(f => { for (let d = dia(); d < dia() + 400; d++) { D.lab = d; if (D.festa()?.id === f.id) break; } T.scene = null; const n = D.seis().length; for (const q of D.seis()) { T.place(T.my, q[0], q[1]); D.tick(.05); corre(.1); T.shut(); } return D.festa()?.id === f.id && n === 6 && z.fes.a?.length === 6; });
+      D.lab = null; return r;
+    });
+    assert.deepEqual(v, {feliz: true, fora: true, cuidou: [true, true], cao: 3, cavNao: true, cav: true, desceu: true, cod: '12345', pas: 1, festas: [true, true, true, true, true]});
+    return j;
+  },
   async 'a economia: tarefas, nível, insígnias, empregos, conta e pó'({abre}) {
     const j = await abre(); await j.cidade();
     const v = await j.jogo(({P, T, S}) => {

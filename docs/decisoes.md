@@ -3,7 +3,13 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-026**.
+Próximo número livre: **DEC-027**.
+
+## DEC-026 — Bichos sem castigo, país por escolha e festas do mundo inteiro
+
+25/12/2026. Planos aprovados pelo Jean. O bicho é companhia: pede comida e carinho uma vez por dia e, sem ninguém, descansa no hotelzinho. O país é
+opcional, sem cidade, e pode ser escondido. As festas são as que quase todo mundo conhece, mais uma por país, contada por um morador, sem religião
+como regra nem data que só um lugar entenda sem explicação.
 
 ## DEC-025 — Vontade de voltar, sem armadilha, e a moeda guardada no servidor
 

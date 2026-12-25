@@ -1,7 +1,7 @@
 /* A parte online: outros jogadores na praça, amigos, visitas, cartas, casamento e a casa doada. Sem servidor, nada daqui aparece. */
 window.RedeMod=function(X,C){
 "use strict";
-const{api,S,Z,h,F,clamp,open,shut,toast,emote,pts,diary,sprite,colOf,HP,D,Q,RES}=X,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),BASE=window.MOPALU_SERVIDOR||"",VER="0.7.0";
+const{api,S,Z,h,F,clamp,open,shut,toast,emote,pts,diary,sprite,colOf,HP,D,Q,RES}=X,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),BASE=window.MOPALU_SERVIDOR||"",VER="0.8.0";
 const PH=["Oi!","Tudo bem?","Vamos brincar?","Vem comigo!","Que legal!","Obrigado!","Boa noite!","Tchau!","Bom dia!","Sim!","Não, obrigado.","Espera um pouco.","Vamos pescar?","Vamos para a praia?","Vamos subir a montanha?","Vamos para a fonte?","Adorei a sua roupa!","Vamos ser amigos?","Posso visitar você?","Parabéns!","Que fofo!","Desculpa!","Já volto.","Achei um tesouro!"];
 const CARTA=["Oi! Pensei em você hoje.","Vem me visitar qualquer dia!","Um abraço bem longe daqui.","Feliz dia para você!","Adorei a sua casa!","Obrigado pela visita!","Vamos pescar juntos amanhã?","Parabéns pelo bebê!","Feliz aniversário!","Senti sua falta na praça.","Trouxe um presente da praia.","Boa noite e bons sonhos!"];
 const NAO={contato:"Sem links, contatos nem números longos na praça.",feia:"Essa palavra não pode aqui.",calma:"Calma, uma mensagem de cada vez.",longe:"Essa pessoa não está por aqui agora.",ocupado:"Agora não dá para receber visita.",recusou:"A resposta foi: ainda não.",casar:"Para casar, os dois precisam ser adultos há um dia, menino e menina, e sem bebê.",cartas:"Por hoje já foram cartas demais. Amanhã tem mais.",presente:"Um presente por dia para cada amigo.",doacao:"Só uma casa doada por semana.",lista:"A lista de amigos está cheia."};
@@ -17,8 +17,8 @@ function veioDoBackup(){try{if(!localStorage.getItem("mopalu-backup"))return;loc
 /* ---------- a ligação ---------- */
 let ws=null,st="off",total=1,espS="rua",espM="rua",tDen=0,ultD="",eu=null,gente=new Map(),amigos=[],cartas=[],doa=[],calado=false,tenta=0,volta=0,ult=[],cena=null,sess=null,ultCasa="",tCasa=0,tEu=0,ped=[],tJogo=0,uso={},digo=null;
 const on=()=>st==="on",manda=(...m)=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))},NOME=/^[A-Z0-9.]{1,10}$/,conhece=e=>e&&typeof e==="object"&&Object.hasOwn(X.C,e.f)&&NOME.test(e.n)&&(e.j===undefined||NOME.test(e.j));
-const ficha=()=>{const v=K.vis();return{n:NOME.test(v.n||"")?v.n:"PALU",j:NOME.test(S().owner||"")?S().owner:"PALU",f:v.f,g:v.g,st:K.fase(),w:{...Z().wear},c:X.my.col,s:v.luck,a:v.ad||"normal",d:!!v.day,b:!!S().fam,nv:X.ECO.nivel(),i:Z().insP||""}};
-const modo=()=>(X.my.bike?1:0)|(X.my.boat?2:0)|(X.my.dance>X.t?4:0);
+const ficha=()=>{const v=K.vis();return{n:NOME.test(v.n||"")?v.n:"PALU",j:NOME.test(S().owner||"")?S().owner:"PALU",f:v.f,g:v.g,st:K.fase(),w:{...Z().wear},c:X.my.col,s:v.luck,a:v.ad||"normal",d:!!v.day,b:!!S().fam,nv:X.ECO.nivel(),i:Z().insP||"",p:Z().pais||"",dp:X.DAT.cod(),bi:(b=>b?b.k+b.c:"")(X.BIC.comigo())}};
+const modo=()=>(X.my.cav?8:0)|(X.my.bike?1:0)|(X.my.boat?2:0)|(X.my.dance>X.t?4:0);
 async function liga(){if(st!=="off"||!Z().net)return;st="liga";try{if(!await tem())throw 0;if(!conta){const c=await pede("POST","conta");if(!c.id)throw 0;guarda({id:c.id,chave:c.chave})}if(st!=="liga")return;
  const w=ws=new WebSocket((BASE||location.origin).replace(/^http/,"ws")+"/online");w.onopen=()=>{eu=ficha();ult=[X.my.x,X.my.y,modo()];cena=!!X.scene;espS=espM="rua";w.send(JSON.stringify(["ola",{v:2,id:conta.id,chave:conta.chave,eu,x:ult[0],y:ult[1],cena}]))};
  w.onmessage=e=>{if(w!==ws)return;let m;try{m=JSON.parse(e.data)}catch{return}if(Object.hasOwn(R,m[0]))R[m[0]](...m.slice(1))};
@@ -31,7 +31,7 @@ function desliga(){const w=ws;solta();volta=0;w?.close()}
 const novo=([id,e,x,y,m])=>{if(!conhece(e))return;if(espS!=="rua"){const p=C.I.walkIn(e.f,e.c||colOf(e.f),e.w,{id:"@"+id,n:e.n,f:e.f,j:1},x);Object.assign(p,{j:1,id,eu:e,esp:espS,y,w:1,pl:0,alvo:null});gente.set(id,p);return dentroDe(p,m)}const p=X.ent({j:1,id,sp:4.2});X.place(p,x,y);gente.set(id,p);p.esp="rua";veste(p,e);modoDe(p,m)};
 /* o que se vê de quem está no mesmo saguão, corredor ou terraço: 1 é o lado, 2 na água, 4 dançando, 8 sentado */
 const dentroDe=(p,m)=>{p.f=m&1;p.sw=m&2?1:0;if(m&4)p.dn=X.t+2;p.sit=m&8?1:0},modoD=q=>(q.f?1:0)|(q.sw?2:0)|(q.dn>X.t?4:0)|(q.sit?8:0);
-const veste=(p,e)=>{p.eu=e;if(p.esp!=="rua"){p.fr=e.f;p.r={id:"@"+p.id,n:e.n,f:e.f,j:1}}else p.f=e.f;p.col=e.c||colOf(e.f);p.wear=e.w||{}},modoDe=(p,m)=>{p.bike=!!(m&1);p.boat=!!(m&2);if(m&4)p.dance=X.t+3};
+const veste=(p,e)=>{p.eu=e;p.bic=null;if(p.esp!=="rua"){p.fr=e.f;p.r={id:"@"+p.id,n:e.n,f:e.f,j:1}}else p.f=e.f;p.col=e.c||colOf(e.f);p.wear=e.w||{}},modoDe=(p,m)=>{p.cav=!!(m&8);p.bike=!!(m&1);p.boat=!!(m&2);if(m&4)p.dance=X.t+3};
 /* o nome já tem dono: escolhe outro e entra de novo. Sem um nome só seu, o online fica desligado. */
 async function outroNome(n){const era=on();for(const t of["j","p"])if(n?.[t]&&!await window.MopaluNome.pede(t,{nao:n[t],sai:true})){if(!era){Z().net=0;api.save();toast("Sem um nome livre, o online fica desligado.",5000)}return}
  api.save();if(on()){eu=ficha();manda("eu",eu)}else{tenta=0;liga()}}
@@ -67,7 +67,7 @@ const R={
  foi(){env=null;toast("A carta já chegou lá!");api.tune(api.SOM.good)},
  campainha(id,e){if(conhece(e))ped.push({t:"visita",id,e,u:X.t+30})},pedido(id,e){if(conhece(e))ped.push({t:"casar",id,e,u:X.t+45})},
  casou(id,e){if(!conhece(e)||S().fam||!pronto())return;X.scene=null;V();if(sess)fimSess();X.VIDA.casar({f:e.f,n:e.n,luck:clamp(e.s|0||2,1,5),ad:X.C[e.f].grp||e.a||"normal",j:1})},
- entrou(id,e,c,l){const k=arruma(c);if(!k||!conhece(e))return manda("casaSai");X.scene=null;V();X.my.rest=null;X.CASA.room({id:"@"+id,n:e.n,f:e.f,j:1,casa:k,w:e.w,col:e.c},k.cob?()=>X.PREDIO.tower({x:72,y:58}):k.ap&&k.nv?()=>X.PREDIO.hall(k.nv,mora(id)?X.PREDIO.emFrente(mora(id).i):null):null);sess={scene:X.scene,dono:0};l.forEach(([i,q])=>poeG(i,q));toast(`Visita na casa de ${e.n}.`);diary(`visitou ${e.n}`);api.save()},
+ entrou(id,e,c,l){const k=arruma(c);if(!k||!conhece(e))return manda("casaSai");X.scene=null;V();X.my.rest=null;X.CASA.room({id:"@"+id,n:e.n,f:e.f,j:1,p:e.p||"",casa:k,w:e.w,col:e.c},k.cob?()=>X.PREDIO.tower({x:72,y:58}):k.ap&&k.nv?()=>X.PREDIO.hall(k.nv,mora(id)?X.PREDIO.emFrente(mora(id).i):null):null);sess={scene:X.scene,dono:0};l.forEach(([i,q])=>poeG(i,q));toast(`Visita na casa de ${e.n}.`);diary(`visitou ${e.n}`);api.save()},
  chegou(id,e){if(sess&&conhece(e)){poeG(id,e);ultCasa="";if(sess.dono){api.tune(api.SOM.good);diary(`recebeu ${e.n} em casa`)}}},
  casaFim(id){if(!sess)return;const h0=sess.scene.gs.find(p=>p.r.id==="@"+id);if(!sess.dono&&h0?.host){const s=sess.scene;sess=null;if(X.scene===s)X.scene=null;return toast("A visita acabou.")}tiraG(id);if(sess.dono&&!sess.scene.gs.some(p=>p.r.j))sess=null},
  casa(id,x,y,f,a){const p=sess?.scene.gs.find(p=>p.r.id==="@"+id);if(p){if((p.an||0)!==a){p.an=a;p.x=x;p.y=y}p.alvo=[x,y];p.f=f}},
@@ -75,23 +75,23 @@ const R={
  doacaoR(e,ok){if(conhece(e))toast(ok?`${e.n} adorou a casa nova!`:`${e.n} não pôde ficar com a casa.`,5000)},denunciou(){toast("Obrigado por avisar. Você não vai mais ver essa pessoa.",5000)}};
 /* ---------- o prédio: as portas de todos (docs/fluxo/predio.md) ---------- */
 const PRED0=()=>({ok:0,a:0,d:new Map(),c:null,ab:1,eu:0});let pred=PRED0(),nPed=0,pedida="",cheia=0,tMora=0;
-const cartao=c=>Array.isArray(c)&&typeof c[1]==="string"&&NOME.test(c[1])&&NOME.test(c[2])&&Object.hasOwn(X.C,c[3])?{id:c[0],j:c[1],n:c[2],f:c[3],c:c[4],on:!!c[5],ins:c[6]||""}:c===null?{id:null,j:"",on:false}:null,
+const cartao=c=>Array.isArray(c)&&typeof c[1]==="string"&&NOME.test(c[1])&&NOME.test(c[2])&&Object.hasOwn(X.C,c[3])?{id:c[0],j:c[1],n:c[2],f:c[3],c:c[4],on:!!c[5],ins:c[6]||"",p:c[7]||"",dp:c[8]||""}:c===null?{id:null,j:"",on:false}:null,
  poePorta=(n,i,c)=>{const v=cartao(c);v?pred.d.set(n*10+i,{...v,a:n,i}):pred.d.delete(n*10+i)},mora=id=>{for(const v of pred.d.values())if(v.id===id)return v;return null},vizinho=id=>mora(id)||(pred.c?.id===id?pred.c:null);
 /* a porta que ele quer, sempre que muda: quem responde com a porta que ficou é o servidor */
 function pedePorta(){if(!pred.ok||X.t<tMora)return;tMora=X.t+.5;const l=Z().lar,q=l?.t==="ap"&&!l.cob?l.n+":"+l.i:"não";if(q===pedida)return;pedida=q;nPed++;q==="não"?manda("mora",null,null,nPed):manda("mora",l.n,l.i,nPed)}
 /* o presente sai da mochila ao mandar e volta se a carta não for: cair no meio não duplica */
 let env=null;const devolve=()=>{if(env){C.add(env,1);env=null;api.save()}};
 let vistos=0;const am=id=>amigos.find(a=>a.id===id),nome=a=>a?.eu?.n||"PALU",quem=id=>{const g=sess?.scene.gs.find(p=>p.r.id==="@"+id);if(g)return{p:g,out:1};const p=gente.get(id);return p?{p,out:p.esp!=="rua"}:null};
-function fala(id,s,bruto,so){if(!s)return;const q=quem(id);if(so){const a=am(id);toast(`${nome(a)}: ${s}`,6000);if(!q)return}if(!q)return;q.p.sy=s;q.p.bruto=bruto;q.p.syU=X.t+4+s.length*.04}
+function fala(id,s,bruto,so){if(!s)return;if(!bruto)Z().papo=s;const q=quem(id);if(so){const a=am(id);toast(`${nome(a)}: ${s}`,6000);if(!q)return}if(!q)return;q.p.sy=s;q.p.bruto=bruto;q.p.syU=X.t+4+s.length*.04}
 /* ---------- as visitas ---------- */
 const poeG=(id,e,host)=>{const gs=sess.scene.gs;if(gs.some(p=>p.r.id==="@"+id))return;const p=C.I.walkIn(e.f,e.c||colOf(e.f),e.w,{id:"@"+id,n:e.n,f:e.f,j:1},120);p.y=140;p.w=1;p.pl=0;p.host=host;p.alvo=null;gs.push(p)},tiraG=id=>{const g=sess?.scene.gs;const i=g?g.findIndex(p=>p.r.id==="@"+id):-1;if(i>=0)g.splice(i,1)};
 function fimSess(){const s=sess;sess=null;manda("casaSai");s.scene.gs.splice(0,99,...s.scene.gs.filter(p=>!p.r.j))}
 /* quem vem de outro aparelho anda até onde ele disse que está */
 function anda(p,d){p.mvg=false;if(!p.alvo){p.w=1;return}const a=p.alvo[0]-p.x,b=p.alvo[1]-p.y,m=Math.hypot(a,b);p.w=1;if(m<1)return;const v=Math.min(m,(m>60?400:m>20?120:72)*d);p.x+=a/m*v;p.y+=b/m*v;p.mvg=true;if(Math.abs(a)>1)p.f=a>0?1:0}
-const ORD=["quarto2","banho","quarto","estudio","sala","fora"],ordem=c=>c.cob&&X.CASA.DUPLEX.every(k=>c.cs[k])?X.CASA.DUPLEX:ORD,minhaCasa=()=>{const z=Z(),cs={};for(const k of X.CASA.planta())cs[k]={wall:z.cs[k].wall,floor:z.cs[k].floor,rm:z.cs[k].rm.map(m=>({i:m.i,x:m.x,y:m.y}))};return{ap:z.lar.t==="ap",n:z.lar.n||0,cob:z.lar.cob?1:undefined,cs,fishN:z.fishN,bugN:z.bugN}};
+const ORD=["quarto2","banho","quarto","estudio","sala","fora"],ordem=c=>c.cob&&X.CASA.DUPLEX.every(k=>c.cs[k])?X.CASA.DUPLEX:ORD,minhaCasa=()=>{const z=Z(),cs={};for(const k of X.CASA.planta())cs[k]={wall:z.cs[k].wall,floor:z.cs[k].floor,rm:z.cs[k].rm.map(m=>({i:m.i,x:m.x,y:m.y}))};return{ap:z.lar.t==="ap",n:z.lar.n||0,cob:z.lar.cob?1:undefined,cs,fishN:z.fishN,bugN:z.bugN,bi:z.bichos.filter(b=>b.k!=="cavalo"&&!X.BIC.fora3(b)).map(b=>[b.k,b.c,b.ac])}};
 /* a casa que veio de fora: só móvel conhecido, no lugar em que cabe */
 const so=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>f(k)));
-function arruma(c){const FU=C.FUI,I=C.I;if(!c?.cs?.sala||!c.cs.quarto||!c.cs.banho||!c.cs.fora)return null;const ks=ordem(c).filter(k=>c.cs[k]),cs={};ks.forEach((k,i)=>{const o=c.cs[k];cs[k]={wall:(o.wall|0)%I.WALL.length,floor:(o.floor|0)%I.FLO.length,rm:[]};for(const m of o.rm)if(Object.hasOwn(FU,m.i)&&X.CASA.cabe(k,cs[k].rm,m.i,m.x,m.y,X.CASA.pos(ks,k)))cs[k].rm.push({i:m.i,x:m.x,y:m.y})});return{ks,cs,mem:[],fishN:so(c.fishN,C.peixe),bugN:so(c.bugN,C.inseto),ap:!!c.ap,nv:c.n|0,cob:ordem(c)===X.CASA.DUPLEX}}
+function arruma(c){const FU=C.FUI,I=C.I;if(!c?.cs?.sala||!c.cs.quarto||!c.cs.banho||!c.cs.fora)return null;const ks=ordem(c).filter(k=>c.cs[k]),cs={};ks.forEach((k,i)=>{const o=c.cs[k];cs[k]={wall:(o.wall|0)%I.WALL.length,floor:(o.floor|0)%I.FLO.length,rm:[]};for(const m of o.rm)if(Object.hasOwn(FU,m.i)&&X.CASA.cabe(k,cs[k].rm,m.i,m.x,m.y,X.CASA.pos(ks,k)))cs[k].rm.push({i:m.i,x:m.x,y:m.y})});return{ks,cs,mem:[],bi:(c.bi||[]).filter(b=>Object.hasOwn(X.BIC.KI,b[0])).map((b,i)=>({id:i+1,k:b[0],c:b[1],ac:b[2],n:"",v:1,fo:0,ca:0})),fishN:so(c.fishN,C.peixe),bugN:so(c.bugN,C.inseto),ap:!!c.ap,nv:c.n|0,cob:ordem(c)===X.CASA.DUPLEX}}
 function recebe(p){const s=X.scene,livre=!s||s.own;if(!Z().lar||!livre||K.sono?.()&&S().P.sleep||S().fam&&0)return manda("porta",p.id,0);api.tune([[1500,180],[0,40],[1200,300]]);open("Ding-dong!",[`${p.e.n} quer visitar a sua casa.`],[["Deixar entrar",()=>{V();if(!X.scene?.own)X.LAR.visit();if(!X.scene?.own)return manda("porta",p.id,0);if(!sess)sess={scene:X.scene,dono:1};manda("porta",p.id,1,minhaCasa())}],["Agora não",()=>{V();manda("porta",p.id,0)}]],{art:y=>rosto(p.e,y),ah:130})}
 const rosto=(e,y,x=256)=>{h.imageSmoothingEnabled=false;h.drawImage(sprite(e.f,"joy",0,0,e.c||colOf(e.f)),x,y,126,126);if(e.i||e.ins)X.ECO.selo(e.i||e.ins,x+118,y,64)};
 /* ---------- casamento ---------- */
@@ -109,7 +109,7 @@ const casaNova=d=>open(d.minha?"A casa voltou!":"Casa nova!",[d.minha?"A Casa da
 /* ---------- telas ---------- */
 const VO=f=>["Voltar",f];
 function perfil(id){const p=gente.get(id)||null,a=am(id),v=vizinho(id),e=p?.eu||a?.eu||sess?.scene.gs.find(q=>q.r.id==="@"+id)?.r||v;if(!e)return toast(NAO.longe);const cs=!!sess?.scene.gs.some(q=>q.r.id==="@"+id);if(p&&!cs&&p.esp==="rua"){X.my.flip=p.px>X.my.px?1:0}
- open(e.n,[...(e.j?[`De ${e.j}.`]:[]),...(e.nv?[`Nível ${e.nv}: ${tr(X.ECO.titulo(e.nv))}`]:[]),a?.ok?"Amigo, de outra casa.":"Jogador de outra casa.",...(v===pred.c&&v?["Mora na cobertura."]:v?[`Mora no ${v.a}º andar, porta ${v.i+1}.`]:[]),...(v&&!p&&!cs&&!v.on?["Não está na cidade agora."]:[])],[
+ open(e.n,[...(e.j?[`De ${e.j}.`]:[]),...(e.p?[window.Paises.nome(e.p)+"."]:[]),...(e.nv?[`Nível ${e.nv}: ${tr(X.ECO.titulo(e.nv))}`]:[]),a?.ok?"Amigo, de outra casa.":"Jogador de outra casa.",...(v===pred.c&&v?["Mora na cobertura."]:v?[`Mora no ${v.a}º andar, porta ${v.i+1}.`]:[]),...(v&&!p&&!cs&&!v.on?["Não está na cidade agora."]:[])],[
   ...(p||cs?[["Cumprimentar",()=>{V();emote(X.my,"heart");manda("cara","heart")}],["Frases",()=>X.phrases()]]:[]),
   ...(!a?v&&!v.on&&!p&&!cs?[]:[["Pedir amizade",()=>{V();manda("amigo","pedir",id);toast("Pedido enviado.")}]]:!a.ok?a.pedi?[]:[["Aceitar amizade",()=>{V();manda("amigo","aceita",id)}]]:[
    ...(chat&&a.on!=null?[["Falar só com ele",()=>{V();api.digita("Só ele vai ler",60,s=>{manda("texto",s,id)})}]]:[]),

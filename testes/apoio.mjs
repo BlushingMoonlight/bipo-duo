@@ -41,7 +41,7 @@ export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false}
     await jogo(({D, P, S}) => { S.pts = 3000; S.t = Date.UTC(2026, 11, 22, 14); P.lab.h = 14; P.lab.rain = false; P.lab.sea = 0; D.bulk(false); });
     await pg.click('#out');
     await pg.waitForFunction(() => __duo.ui.mode === 'praca');
-    await jogo(({T, S}) => { T.shut(); S.pz.wel = 1; S.pz.psH = 1; S.pz.lar = {t: 'ap', n: 2, i: 3}; });
+    await jogo(({T, S}) => { T.shut(); S.pz.wel = 1; S.pz.paisP = 1; S.pz.psH = 1; S.pz.lar = {t: 'ap', n: 2, i: 3}; });
   };
   const foto = async nome => { if (process.env.CAPTURAS) { fs.mkdirSync(process.env.CAPTURAS, {recursive: true}); await pg.screenshot({path: path.join(process.env.CAPTURAS, `${nome}.png`)}); } };
   return {pg, erros, jogo, cidade, foto, fechar: () => ctx.close()};
