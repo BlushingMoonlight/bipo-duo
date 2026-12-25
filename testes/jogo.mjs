@@ -74,6 +74,9 @@ const casos = {
     assert.deepEqual(await j.jogo(({P, T, S}) => { T.place(T.my, 22, 30); T.pets.length = 0; S.P.hu = 0; S.P.call.hu = 0; P.key('A'); const m = T.menu; T.shut(); S.P.hu = 4; delete S.P.call.hu; return [m?.title, m?.opts[m.cur][0]]; }), ['Cuidar dele', 'Comer']);
     // O teletransporte leva para casa e não deixa ele preso se a pessoa sair no meio.
     assert.equal(await j.jogo(({P, T}) => { P.LAR.quantico(); for (let i = 0; i < 40; i++) T.tick(.05); const o = !!T.scene?.own; T.scene = null; P.LAR.quantico(); T.tick(.05); P.LAR.enter(); T.tick(1); return o && !T.scene && !P.LAR.indo(); }), true);
+    // Cresceu e foi dormir de uma vez: a cena de crescer espera o teletransporte e não some.
+    assert.equal(await j.jogo(({D, P, T, S}) => { T.scene = null; const f0 = S.P.f; P.LAR.quantico(); P.vida('evo', f0); for (let i = 0; i < 24; i++) T.tick(.05); const c = T.scene; return !!c && !c.own; }), true);
+    await j.jogo(({T}) => { T.scene = null; T.shut(); T.place(T.my, 22, 24); });
     // As falas não se repetem até acabar, respeitam a amizade e a hora, e as histórias vão na ordem.
     const f = await j.jogo(({P, T, S}) => {
       const r = P.AMI.POR.momo, z = S.pz, ruins = []; z.fr.momo = {p: 5, n: 1}; const F = window.MopaluFalas;
@@ -87,7 +90,7 @@ const casos = {
     // A lista: moradores e jogadores, e o aparelho com os mesmos moradores.
     await j.jogo(({P, T, S}) => { T.shut(); for (const k of ['nico', 'olaf', 'alma', 'bia', 'leo', 'tess', 'yuna', 'kai', 'zuzu']) S.pz.fr[k] = {p: 30, n: 2}; S.friends = {abc1: {fr: 40, n: 'PALU', f: 'n1', g: 'M'}}; P.AMI.lista(); });
     await j.jogo(({P}) => { for (let i = 0; i < 9; i++) P.nav([0, 1]); }); await j.foto('amigos');
-    assert.deepEqual(await j.jogo(({P, T}) => { P.key('A'); const a = T.menu.title; P.AMI.lista(); P.nav([1, 0]); P.key('A'); const b = T.menu.title; T.shut(); return [!!P.AMI.POR && a.length > 1, b, P.AMI.doBolso().length]; }), [true, 'PALU', 9]);
+    assert.deepEqual(await j.jogo(({P, T}) => { P.key('A'); const a = T.menu.title; P.AMI.lista(); P.nav([1, 0]); P.key('A'); const b = T.menu.title; T.shut(); return [!!P.AMI.POR && a.length > 1, b, P.AMI.doBolso().length]; }), [true, 'PALU', 10]);
     return j;
   },
   async 'o catálogo de móveis: olhar, experimentar, comprar e usar'({abre}) {

@@ -2,7 +2,7 @@
 window.CuidarMod=function(X,C){
 "use strict";
 const{api,S,Z,R,h,F,clamp,open,shut,toast,emote,icon,iconC,Q,O,D,at,near}=X,g=X.g,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),P=()=>S().P,AG="agora!";
-let pu=0,sl=null,po=0,pl=[],ac=0,lx=null,ly=0;
+let vem=0,pu=0,sl=null,po=0,pl=[],ac=0,lx=null,ly=0;
 const mostra=(s=3.4)=>{pu=X.t+s};
 /* brincadeira de verdade: alegria sobe e o peso desce, como nos jogos do aparelho */
 function jogo(w=1){if(!P()||P().sleep)return false;if(!K.jogou(w)){if(P().sick||P().tooth)setTimeout(()=>toast("Doente, ele não se diverte. Dê remédio."),1500);return false}mostra();return true}
@@ -25,8 +25,8 @@ function brincar(){open("Brincar",["Toda brincadeira alegra e gasta peso."],[...
 function brinquedos(){const l=Object.keys(S().items).filter(K.serve);open("Brinquedos",[],[...l.map(i=>[api.PT[i]||i,()=>{const r=K.brinca(i);V();if(!r)return toast("Agora ele não quer.");X.my.dance=X.t+4;if(X.scene?.me)X.scene.me.dn=X.t+4;api.tune(["radio","gramo","music","trumpet","drum","record"].includes(i)?api.SOM.song:api.SOM.good);toast("Que divertido!");mostra()}]),["Voltar",brincar]])}
 /* ---------- painel ---------- */
 const cor=(n,x,y,s)=>{for(let i=0;i<4;i++)h.drawImage(icon(i<n?"heart":"hollow",i<n?"#d8344a":"#a08c6c"),x+i*(s+4),y,s,s)};
-function menu(){if(S().fam)return X.VIDA.menuBebe();const p=P(),c=p.call||{},l=[["Comer",()=>C.eat(menu),0,c.hu!=null?AG:"","bread"],["Banheiro",banheiro,0,p.pre>0?AG:"","soap"],["Brincar",brincar,0,c.ha!=null?AG:"","ball"]];if(p.sick||p.tooth)l.unshift(["Dar remédio",remedio,0,AG,"potion"]);if(p.poop)l.unshift(["Limpar a sujeira",()=>{V();limpa()},0,"x"+p.poop,"brush"]);if(p.sleep)l.splice(0,l.length,[p.light?"Apagar a luz":"Acender a luz",()=>{V();luz()},0,p.light?AG:"","lamp"]);else{l.push(["Elogiar",()=>fala(1),0,c.praise!=null?AG:"","star"],["Dar bronca",()=>fala(0),0,c.scold!=null?AG:"","anger"]);if(K.sono())l.push(["Dormir mais cedo",()=>{V();if(!Z().lar)return toast("Primeiro arranje uma casa.");if(!X.scene?.own)X.LAR.visit();luz()},0,"","zed"])}
- open("Cuidar dele",[],[...l,["Ficha dele",()=>X.PAINEL.ficha(),0,"","book"],["Voltar",()=>X.scene?V():X.principal(),0,"","shell"]],{grade:1,cuida:1,art:X.PAINEL.resumo,ah:130});const i=l.findIndex(q=>q[3]);if(i>0)X.menu.cur=i}
+function menu(){if(!X.menu)vem=0;else if(X.menu.title==="Menu")vem=1;if(S().fam)return X.VIDA.menuBebe();const p=P(),c=p.call||{},l=[["Comer",()=>C.eat(menu),0,c.hu!=null?AG:"","bread"],["Banheiro",banheiro,0,p.pre>0?AG:"","soap"],["Brincar",brincar,0,c.ha!=null?AG:"","ball"]];if(p.sick||p.tooth)l.unshift(["Dar remédio",remedio,0,AG,"potion"]);if(p.poop)l.unshift(["Limpar a sujeira",()=>{V();limpa()},0,"x"+p.poop,"brush"]);if(p.sleep)l.splice(0,l.length,[p.light?"Apagar a luz":"Acender a luz",()=>{V();luz()},0,p.light?AG:"","lamp"]);else{l.push(["Elogiar",()=>fala(1),0,c.praise!=null?AG:"","star"],["Dar bronca",()=>fala(0),0,c.scold!=null?AG:"","anger"]);if(K.sono())l.push(["Dormir mais cedo",()=>{V();if(!Z().lar)return toast("Primeiro arranje uma casa.");if(!X.scene?.own)X.LAR.visit();luz()},0,"","zed"])}
+ open("Cuidar dele",[],[...l,["Ficha dele",()=>X.PAINEL.ficha(),0,"","book"],["Voltar",()=>vem&&!X.scene?X.principal():V(),0,"","shell"]],{grade:1,cuida:1,art:X.PAINEL.resumo,ah:130});const i=l.findIndex(q=>q[3]);if(i>0)X.menu.cur=i}
 /* ---------- laço ---------- */
 function tick(d){const p=P();if(!p)return;sono();if(p.poop>po){if(po!=null&&!X.scene&&pl.length<8)pl.push([X.my.x,X.my.y]);toast("Fez sujeira! Chegue perto e aperte A.",5000)}else if(p.poop<po&&!p.poop)pl=[];po=p.poop;
  const m=X.my;if(!X.scene&&!X.auto&&lx!=null){const v=Math.hypot(m.px-lx,m.py-ly);if(v>0&&v<2){ac+=v*(m.bike?1:at(m.x,m.y)===10?1.6:X.running?.8:0);if(ac>=90){ac=0;if(jogo(1))toast(m.bike?"Pedalou bastante! Isso conta como jogo.":"Que exercício! Isso conta como jogo.",4000)}}}lx=m.px;ly=m.py}
@@ -36,6 +36,6 @@ function coracao(){const s=X.scene,p=P();if(X.menu||!p||S().fam||s&&(!s.walking|
 const precisa=()=>{const p=P();if(!p||p.sleep||S().fam)return null;const c=p.call||{};return p.sick||p.tooth?"Dar remédio":c.hu!=null?"Dar comida":p.pre>0?"Banheiro":c.ha!=null||c.scold!=null||c.praise!=null?"Cuidar dele":null};
 function painel(){coracao();if(pu<X.t||X.menu||!P()||X.scene&&(!X.scene.walking||X.scene.trava))return;const p=P();h.imageSmoothingEnabled=false;h.fillStyle="#1a1f3ae6";h.fillRect(130,560,380,44);cor(Math.min(4,p.ha),144,567,30);h.font=F(26);h.textAlign="right";h.textBaseline="middle";h.fillStyle="#fff";h.fillText(`${p.wt} lb`,500,583);h.drawImage(iconC("bread"),290,567,30,30);h.textAlign="left";h.fillText(`${Math.min(4,p.hu)}/4`,326,583)}
 const alvo=()=>pl.find(([x,y])=>Math.abs(x-X.my.x)+Math.abs(y-X.my.y)<=1);
-return{menu,precisa,jogo,luz,limpa,remedio,sinal,mostra,painel,tick,emCasa,brincar,alerta,
+return{menu,get vem(){return vem},precisa,jogo,luz,limpa,remedio,sinal,mostra,painel,tick,emCasa,brincar,alerta,
  enter(){sl=null;po=P()?.poop||0;pl=[];lx=null;ac=0},reach:()=>alvo()?["Limpar",limpa]:null,
  things(c,L){for(const[x,y]of pl)L.push([(y+1)*Q-2,()=>g.drawImage(iconC("poop"),x*Q-c.x+1,y*Q-c.y+1,14,14)])}}};

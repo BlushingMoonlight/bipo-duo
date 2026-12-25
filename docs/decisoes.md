@@ -58,6 +58,8 @@ estado no jogo salvo. O lanche das máquinas é um por dia, para não virar font
 
 ## DEC-016 — O menu fica numa folha, e a cidade tem Select e Start
 
+Mudada pela DEC-023: o Select abre os cuidados, e a ficha fica dentro deles.
+
 23/12/2026. Pedido do Jean. A tela do aparelho mostra só ele, o botão Cidade e o do menu; idioma, som, pausa, ajuda e o fundo ficam na folha. Na
 cidade, o Start abre o menu e o Select abre a ficha dele, onde ele estiver, menos no meio de um jogo. Falar e Frases são um botão só. O fundo
 da tela se compra com os pontos do jogo, os mesmos do resto; nenhum custa dinheiro.
