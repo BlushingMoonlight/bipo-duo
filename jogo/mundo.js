@@ -62,7 +62,7 @@ function falar(e){const r=e.r,m=MU(),a=ativa(r.id),n=nova(r.id),q=recado(r.id),V
  if(q)o.push(["Entregar o recado",()=>{m.fal[q.id]=1;api.tune(api.SOM.good);api.save();open(r.n,[q.m],[["Certo",shut]],{art:y=>retrato(r,y),ah:130})}]);
  if(a)o.push([pronta(a)?"Terminar a missão":"Sobre a missão",()=>pronta(a)?conclui(a,r):open(a.t,[a.p,falta(a)],[["Certo",shut]]),0,pronta(a)?"✓":"?"]);
  if(n)o.push(["Precisa de ajuda?",()=>open(n.t,[n.p],[["Aceitar",()=>{m.mi[n.id]=1;api.tune(api.SOM.key);emote(X.my,"star");toast("Missão anotada no Caderno.");shut();api.save()}],["Agora não",shut]],{art:y=>retrato(r,y),ah:130}),0,"!"]);
- o.push(["Conversar",()=>{const i=(m.do["c"+r.id]||0)%r.l.length;m.do["c"+r.id]=i+1;shut();fala(e,r.l[i]);glad(0)}],...optLenda(r));if(r.id==="alma")o.push(["Doar para a casa",museu]);
+ o.push(["Conversar",()=>{const n=m.do["c"+r.id]||0;m.do["c"+r.id]=n+1;shut();fala(e,n<r.l.length?r.l[n]:X.AMI.escolhe(r)||r.l[n%r.l.length]);if(X.again(r,"oi",36e5))X.bond(X.AMI.POR[r.id],5);glad(0)}],...optLenda(r));if(r.id==="alma")o.push(["Doar para a casa",museu]);
  open(r.n,[],[...o,V1],{art:y=>retrato(r,y),ah:130})}
 const fala=(e,s)=>{e.sy=s;e.syU=X.t+5+Math.min(3,s.length*.04)};
 function ganhaMovel(id){const z=Z();z.fur[id]=(z.fur[id]||0)+1}
