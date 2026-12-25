@@ -199,7 +199,7 @@ function deliver(e){const r=e.r,z=Z(),q=z.req[r.id];if(q.k===3)api.take("f",q.f)
 const temPeixe=()=>!!anyFish(),usaPeixe=()=>{const f=anyFish();if(f)add(f.n,-1)};
 const wants=(r,i)=>{const q=Z().req[r.id];return !!q&&(q.k===3?q.f===i:q.n===i)};
 function petOpts(e){const r=e.r,z=Z(),q=z.req[r.id],o=[];if(q)o.push([`Pedido: ${q.n}`,()=>{if(!hasR(q)){shut();say(e,one(["Quando achar, me traz?","Sem pressa!","Ouvi dizer que tem por aqui."]));return}deliver(e)},0,hasR(q)?"✓":"?"]);
- const v=lv(z.fr[r.id]?.p||0),s=z.story[r.id]||0;if(v>=1)o.push(["Conversar",()=>{const c=Math.min(v,3),i=s<c?s:rnd(Math.max(1,Math.min(s,c)));shut();say(e,ST[r.id][i],6);emote(e,"note",1);if(s<c){z.story[r.id]=s+1;if(s===2){diary(`ouviu o segredo de ${r.n}`);frag(4)}bond(r,3)}api.save()},0,s<Math.min(v,3)?"!":""]);return o}
+ const v=lv(z.fr[r.id]?.p||0),s=z.story[r.id]||0;if(v>=1)o.push(["Conversar",()=>{const c=Math.min(v,3),i=s<c?s:rnd(Math.max(1,Math.min(s,c)));shut();say(e,s<c?ST[r.id][i]:X.AMI.escolhe(r)||ST[r.id][i],6);emote(e,"note",1);if(s<c){z.story[r.id]=s+1;if(s===2){diary(`ouviu o segredo de ${r.n}`);frag(4)}bond(r,3)}api.save()},0,s<Math.min(v,3)?"!":""]);return o}
 /* ---------- mistério ---------- */
 const FR=[["A caverna guarda uma. Ela abre quando anoitece.",0],["A fonte só acorda com dez amigos em volta.",0],["Outra está enterrada. Desenterre cinco achados diferentes.",0],["Uma nada no lago, nas noites de chuva ou de inverno.",0],["A última é um segredo contado por um melhor amigo.",0]];
 function frag(i){const z=Z();if(z.frag[i])return;z.frag[i]=1;const n=Object.keys(z.frag).length;api.save();diary(`achou um pedaço de luz (${n} de 5)`);setTimeout(()=>{toast(`Um pedaço de luz! ${n} de 5.`,5500);api.tune(api.SOM.evo)},2200)}

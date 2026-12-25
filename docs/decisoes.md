@@ -3,7 +3,19 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-023**.
+Próximo número livre: **DEC-025**.
+
+## DEC-024 — Uma lista de amigos só, e cada morador com 40 conversas
+
+25/12/2026. Pedido do Jean. Moradores e jogadores ficam na mesma lista, igual na cidade e no aparelho; quem o aparelho encontrou de perto aparece
+nela. Cada um dos 36 moradores tem 40 falas em `jogo/falas.js`, com a condição em que cabem (hora, clima, estação, roupa, amizade); nenhuma volta
+antes de a lista acabar, e as histórias em capítulos vão na ordem. A volta depois de dias fora é recebida com carinho, nunca com cobrança.
+
+## DEC-023 — Som por lugar, cuidados num toque e volta por teletransporte
+
+25/12/2026. Pedido do Jean. Cada lugar tem natureza e música próprias, geradas por código, com três volumes. O Select abre os cuidados, e a ficha
+fica dentro deles (muda a DEC-016); um coração no canto da tela diz como ele está. A volta para casa se chama teletransporte quântico, com efeito de
+um segundo. Cada bairro tem a sua arquitetura e o seu piso, desenhados aqui: sobrados na rua, linhas curvas na orla, pedra na vila.
 
 ## DEC-022 — Uma cidade só e um prédio só, com a cobertura do dono
 

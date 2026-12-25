@@ -47,7 +47,8 @@ const casos = {
   },
   async 'Select, Start e a ficha dele'({abre}) {
     const j = await abre(); await j.cidade();
-    await j.pg.click('#bsel'); assert.ok(await j.jogo(({T}) => !!T.menu?.ficha));
+    await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu?.title), 'Cuidar dele'); await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu), null);
+    await j.jogo(({P}) => P.PAINEL.ficha());
     for (let i = 0; i < 4; i++) { await j.jogo(({P}) => P.nav([1, 0])); await j.pg.waitForTimeout(60); }
     await j.foto('ficha'); await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu), null);
     await j.pg.click('#bbag'); assert.ok(await j.jogo(({T}) => T.menu.title === 'Menu' && T.menu.opts.every(o => o[4])), 'todo item do Menu tem desenho');
@@ -56,6 +57,37 @@ const casos = {
     await j.pg.click('#bbag'); await j.pg.click('#bsay'); assert.equal(await j.jogo(({T}) => T.menu.opts[0][0]), 'Escrever');
     await j.jogo(({P}) => P.key('A')); assert.ok(await j.pg.locator('#ty').isVisible());
     await j.pg.click('#tyx'); assert.equal(await j.jogo(({P, T}) => { T.shut(); T.scene = {walking: true, draw() {}, key() {}}; P.select(); const m = T.menu; T.scene = null; return m; }), null, 'no meio de um jogo o Select não abre');
+    return j;
+  },
+  async 'som, cuidados à mão, teletransporte e a lista de amigos'({abre}) {
+    const j = await abre(); await j.cidade();
+    // Cada lugar com as suas camadas, a música de cada um e o volume zero calando.
+    const v = await j.jogo(({P, T, S}) => {
+      const som = P.SOM, r = {ruins: []}, corre = n => { for (let i = 0; i < n; i++) T.tick(.05); };
+      for (const k in som.TE) { const c = som.compoe(k); if (!(c.len > 20 && c.len < 90 && c.n.every(q => q[0] > 40 && q[0] < 2200))) r.ruins.push(k); }
+      T.place(T.my, 20, 58); r.praia = som.lugar(); corre(12); r.onda = som.estado.camadas.includes('onda');
+      T.place(T.my, 24, 90); r.neve = som.lugar(); som.agora(); corre(12); r.tema = som.estado.tema;
+      S.pz.vo = [0, 0, 0]; r.zero = [som.nivel('mus'), som.nivel('nat'), som.nivel('efe')]; S.pz.vo = [3, 3, 3]; som.para(); r.fim = som.estado; T.place(T.my, 22, 24); return r;
+    });
+    assert.deepEqual(v, {ruins: [], praia: 'praia', onda: true, neve: 'neve', tema: 'neve', zero: [0, 0, 0], fim: {tema: null, camadas: []}});
+    // Com fome e nada por perto, o A já oferece a comida.
+    assert.deepEqual(await j.jogo(({P, T, S}) => { T.place(T.my, 22, 30); T.pets.length = 0; S.P.hu = 0; S.P.call.hu = 0; P.key('A'); const m = T.menu; T.shut(); S.P.hu = 4; delete S.P.call.hu; return [m?.title, m?.opts[m.cur][0]]; }), ['Cuidar dele', 'Comer']);
+    // O teletransporte leva para casa e não deixa ele preso se a pessoa sair no meio.
+    assert.equal(await j.jogo(({P, T}) => { P.LAR.quantico(); for (let i = 0; i < 40; i++) T.tick(.05); const o = !!T.scene?.own; T.scene = null; P.LAR.quantico(); T.tick(.05); P.LAR.enter(); T.tick(1); return o && !T.scene && !P.LAR.indo(); }), true);
+    // As falas não se repetem até acabar, respeitam a amizade e a hora, e as histórias vão na ordem.
+    const f = await j.jogo(({P, T, S}) => {
+      const r = P.AMI.POR.momo, z = S.pz, ruins = []; z.fr.momo = {p: 5, n: 1}; const F = window.MopaluFalas;
+      for (const id in P.AMI.POR) { const n = F[id] && Object.values(F[id]).flat().length; if (n !== 40) ruins.push(id + n); }
+      const vistas = Array.from({length: 14}, () => P.AMI.escolhe(r)); if (new Set(vistas).size !== 14) ruins.push('repetiu');
+      if (vistas.some(s => F.momo.amigo.includes(s) || F.momo.melhor.includes(s) || F.momo.noite.includes(s))) ruins.push('fora de hora');
+      z.fr.momo.p = 90; const m = []; for (let i = 0; i < 300; i++) { const s = P.AMI.escolhe(r); if (F.momo.melhor.includes(s) && !m.includes(s)) m.push(s); }
+      if (m.join() !== F.momo.melhor.join()) ruins.push('ordem'); return ruins;
+    });
+    assert.deepEqual(f, []);
+    // A lista: moradores e jogadores, e o aparelho com os mesmos moradores.
+    await j.jogo(({P, T, S}) => { T.shut(); for (const k of ['nico', 'olaf', 'alma', 'bia', 'leo', 'tess', 'yuna', 'kai', 'zuzu']) S.pz.fr[k] = {p: 30, n: 2}; S.friends = {abc1: {fr: 40, n: 'PALU', f: 'n1', g: 'M'}}; P.AMI.lista(); });
+    await j.jogo(({P}) => { for (let i = 0; i < 9; i++) P.nav([0, 1]); }); await j.foto('amigos');
+    assert.deepEqual(await j.jogo(({P, T}) => { P.key('A'); const a = T.menu.title; P.AMI.lista(); P.nav([1, 0]); P.key('A'); const b = T.menu.title; T.shut(); return [!!P.AMI.POR && a.length > 1, b, P.AMI.doBolso().length]; }), [true, 'PALU', 9]);
     return j;
   },
   async 'o catálogo de móveis: olhar, experimentar, comprar e usar'({abre}) {

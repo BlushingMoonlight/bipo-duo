@@ -20,8 +20,11 @@ flowchart TD
   cidade --> leste[Terras do leste e Fundezas]
   aparelho -->|botão do menu| folha[Folha: fundo, idioma, som, pausa, hora, ajuda]
   cidade -->|Start| menu[Menu]
-  cidade -->|Select| ficha[Ficha dele]
+  cidade -->|Select, ou o A quando ele precisa e não há nada por perto| cuidados[Cuidar dele] --> ficha[Ficha dele]
   menu --> ficha
+  menu --> amigos[Amigos: moradores e jogadores]
+  aparelho -->|caderno, FRIEND| amigos
+  cidade -->|Casa, Teletransporte quântico| casa
   folha --> salvar
   cuidar --> salvar[(Salvo no aparelho)]
   jogos --> salvar
@@ -64,7 +67,10 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
 | Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas, portas do prédio e casas, no servidor | A cidade |
-| Menu e ficha (`painel.js`) | Start e Select | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |
+| Amigos e conversas (`amigos.js`, `falas.js`) | Menu › Amigos, Online › Amigos ou o caderno do aparelho; a conversa, perto do morador | Amizades, hora, clima, estação, roupa, pesca, dias de ausência, o que já foi ouvido | As conversas ouvidas e o último dia em que ele veio | O morador (leva até ele) ou a ficha do jogador |
+| Som da cidade (`som.js`, `musica.js`) | Andar pela cidade; Opções › Som | Lugar, hora, clima, chão e os três volumes | Os volumes de música, natureza e efeitos | Nada |
+| Orla (`praca.js`) | O cinema, a sorveteria e o hotel, acima do calçadão | O filme do dia, os pontos | O filme visto, a comida comprada | Rua |
+| Menu e ficha (`painel.js`) | Start; Select, pelos Cuidados | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |
 | Lojas (`loja.js`, `moveis.js`) | A loja, ou Casa › Comprar móveis | Pontos e o que ele já tem | Pontos, móveis, roupas e itens | A casa, com a peça na mão |
 | Folha do aparelho (`index.html`, `game.js`) | O botão do menu | O estado do jogo | Som, pausa, hora e fundo | O aparelho |
 | Fundos (`fundos.js`) | Folha › Fundo da tela; na cidade, a loja ou as Opções | Pontos | O fundo em uso e os comprados | Atrás do aparelho |
