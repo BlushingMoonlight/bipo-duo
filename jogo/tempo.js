@@ -60,4 +60,4 @@ function hud(){if(!st||X.scene)return;const my=X.my,P=[(my.px*Q-X.cam.x+8)*4,(my
  /* a seta em volta dele aponta o próximo trecho do caminho; o alvo na tela ganha a sua */
  if(cam.length>3){const[px,py]=cam[Math.min(cam.length-1,5)],an=Math.atan2(py-my.py,px-my.px);h.save();h.translate(P[0],P[1]+30);h.rotate(an);h.translate(78+b,0);h.fillStyle=D;h.beginPath();h.moveTo(34,0);h.lineTo(-8,-26);h.lineTo(-8,26);h.fill();h.fillStyle="#ffd45c";h.beginPath();h.moveTo(25,0);h.lineTo(-3,-17);h.lineTo(-3,17);h.fill();h.restore()}
  if(tx>30&&tx<610&&ty>200&&ty<HP-30){h.fillStyle=D;h.beginPath();h.moveTo(tx,ty-14-b);h.lineTo(tx-24,ty-50-b);h.lineTo(tx+24,ty-50-b);h.fill();h.fillStyle="#ffd45c";h.beginPath();h.moveTo(tx,ty-24-b);h.lineTo(tx-14,ty-45-b);h.lineTo(tx+14,ty-45-b);h.fill()}}
-return{TP,comeca,tick,ar,frente,hud,cor:luz,forte,chove,seguro,vale,rota,cura(){cor=MAX;mal=0},get st(){return st},get q(){return q},get coracoes(){return cor}}};
+return{TP,comeca,cancela,tick,ar,frente,hud,cor:luz,forte,chove,seguro,vale,rota,cura(){cor=MAX;mal=0},get st(){return st},get q(){return q},get coracoes(){return cor}}};

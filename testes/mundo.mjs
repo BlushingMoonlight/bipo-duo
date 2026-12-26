@@ -130,9 +130,14 @@ const casos = {
       S.pts = 4000; I.usa({id: 'alu_lago'}); op('Alugar'); op('10 dias'); op('Alugar sozinho'); r.semSaldo = z.alu; T.shut(); S.pts = 6000; I.usa({id: 'alu_lago'}); op('Alugar'); op('10 dias'); op('Alugar sozinho'); r.pagou = S.pts; r.t = z.alu.t; T.shut();
       I.usa({id: 'alu_lago'}); op('Entrar'); r.dentro = !!T.scene?.room; r.presente = z.pan['Truta-espelho']; T.scene = null; T.shut(); I.usa({id: 'alu_lago'}); op('Entrar'); r.umSo = z.pan['Truta-espelho']; T.scene = null; T.shut();
       I.usa({id: 'alu_lago'}); op('Dar uma festa'); T.shut(); I.usa({id: 'alu_lago'}); r.umaFesta = T.menu.opts.some(o => o[0] === 'Dar uma festa'); T.shut(); I.usa({id: 'alu_vidro'}); r.umaDeCada = T.menu.opts.some(o => o[0] === 'Alugar'); T.shut();
-      S.t += 10 * 864e5; corre(3); r.fim = [z.alu, z.fur.lagom0, T.menu?.title]; T.shut(); z.humD = 0; corre(2); r.humor = z.humD > 0; return r;
+      S.t += 10 * 864e5; corre(3); r.fim = [z.alu, z.fur.lagom0, T.menu?.title]; T.shut(); z.humD = 0; corre(2); r.humor = z.humD > 0; T.shut();
+      // Online: o dia é o do servidor, a estadia que acabou não premia de novo, e a de sem internet não se perde.
+      const D0 = 21000, fim = D0 + 3, R = I.R; R.aluguel(['lago', fim, [], D0 - 7, 0], {}, [], D0); r.on = I.alugada?.t; corre(2); r.on2 = I.alugada?.t; R.aluguel(['lago', fim, [], D0 - 7, 0], {}, [], fim); corre(2); T.shut(); R.aluguel(['lago', fim, [], D0 - 7, 0], {}, [], D0); corre(2); r.umaVez = [z.fur.lagom0, z.alu]; T.shut();
+      I.comecou({t: 'farol', d: 30, n: []}); T.shut(); R.aluguel(['lago', fim + 5, [], D0, 0], {}, [], D0); r.fica = z.alu.t;
+      // Voltar o relógio não faz o dia dos prêmios recomeçar.
+      const u = I.usa, pts = () => S.pts; S.pts = 100; u({id: 'bauP'}); T.shut(); const um = pts(); S.t += 864e5; u({id: 'bauP'}); T.shut(); const dois = pts(); S.t -= 864e5; u({id: 'bauP'}); T.shut(); S.t += 864e5; u({id: 'bauP'}); T.shut(); r.relogio = [um > 100, dois > um, pts() === dois]; return r;
     });
-    assert.deepEqual(r, {casas: [true, true, true, true, true], semSaldo: null, pagou: 1000, t: 'lago', dentro: true, presente: 1, umSo: 1, umaFesta: false, umaDeCada: false, fim: [null, 1, 'A estadia acabou'], humor: true}); return j;
+    assert.deepEqual(r, {casas: [true, true, true, true, true], semSaldo: null, pagou: 1000, t: 'lago', dentro: true, presente: 1, umSo: 1, umaFesta: false, umaDeCada: false, fim: [null, 1, 'A estadia acabou'], humor: true, on: 'lago', on2: 'lago', umaVez: [2, null], fica: 'farol', relogio: [true, true, true]}); return j;
   },
   async 'os textos do leste nos 8 idiomas'({abre}) {
     const j = await abreCidade(abre);

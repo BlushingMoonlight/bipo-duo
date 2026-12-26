@@ -50,18 +50,18 @@ function pegou(id,t,i,n,p){const z=Z();if(z.fei.a)return toast("Primeiro termine
 /* ---------- o que o servidor entrega ---------- */
 function entrega(l){const z=Z(),ok=[];let nome="";for(const[id,t,i,n,volta]of l){ok.push(id);if(z.fei.e.includes(id))continue;z.fei.e=[...z.fei.e,id].slice(-120);
   if(t==="limpa"){z.po=0;z.aju.pano=day();toast("Um jogador limpou a sua casa!",5000);continue}if(t==="rega"){C.regaTudo();z.aju.agua=day();toast("Um jogador regou a sua horta!",5000);continue}
-  if(!existe(t,i))continue;t==="movel"?z.fur[i]=(z.fur[i]||0)+n:C.add(i,n);nome=nomeDe(t,i);if(!volta){api.tune(api.SOM.good);toast(`Chegou: ${tr(nome)}!`,4500)}else toast(`Voltou da feira: ${tr(nome)}.`,4500)}api.save();manda("recebi",ok)}
+  if(!existe(t,i))continue;t==="movel"?z.fur[i]=(z.fur[i]||0)+n:C.add(i,n);nome=nomeDe(t,i);if(!volta){api.tune(api.SOM.good);toast(`Chegou: ${nome}!`,4500)}else toast(`Voltou da feira: ${nome}.`,4500)}api.save();manda("recebi",ok)}
 const R={
- raros:poeRaros,achou(i,num,de){const f=FUI[i];if(!f)return;setTimeout(()=>{if(!X.on())return;api.tune(api.SOM.evo);emote(X.my,"star",5);diary(`achou uma peça rara: ${f.n}`);if(X.menu||X.scene)return toast(`Peça rara: ${tr(f.n)}! Nº ${num} de ${de}`,7000);open("Achou uma peça rara!",[f.n,de===1?"É a única que existe no mundo!":`Nº ${num} de ${de}`,"O seu nome fica nela para sempre."],[["Uau!",shut]],quadro("raro",i))},900)},
+ raros:poeRaros,achou(i,num,de){const f=FUI[i];if(!f)return;setTimeout(()=>{if(!X.on())return;api.tune(api.SOM.evo);emote(X.my,"star",5);diary(`achou uma peça rara: ${f.n}`);if(X.menu||X.scene)return toast(`Peça rara: ${f.n}! Nº ${num} de ${de}`,7000);open("Achou uma peça rara!",[f.n,de===1?"É a única que existe no mundo!":`Nº ${num} de ${de}`,"O seu nome fica nela para sempre."],[["Uau!",shut]],quadro("raro",i))},900)},
  negocio(num,ok){const z=Z(),p=z.fei.p;if(p?.num===num){z.fei.p=null;if(!ok)dali(p.t,p.i,1);api.save()}if(ok){toast(espera==="pede"?"Pedido no quadro! As moedas estão guardadas.":"Está na feira! Fica até 7 dias, mesmo com você fora.",5000);api.tune(api.SOM.coin)}espera=null},
  /* só o primeiro depois de entrar acerta o que ficou no ar: o servidor diz o maior número que recebeu */
  meus(l,n){abertas=l;nServ=n;const z=Z(),p=z.fei.p;if(!acertou){acertou=1;if(p){if(p.num>n)dali(p.t,p.i,1);z.fei.p=null;api.save()}if(z.fei.a)manda("ajudou",z.fei.a.id)}},
  feira:chegou,precos(i,l){ult[i]=l;if(X.menu?.ofe===i){const c=X.menu.cur,f=X.menu.re;f();X.menu.cur=c}},entrega,
- comprou(id,i){diary(`comprou na feira: ${tr(FUI[i]?.n||i)}`);api.tune(api.SOM.coin);if(FUI[i]?.cat==="unico")toast(`Agora é sua: ${tr(FUI[i].n)}!`,5000)},
- vendeu(l){let s=0;for(const q of l)s+=q[1];api.tune(api.SOM.coin);toast(l.length>1?`Vendeu ${l.length} coisas na feira: +${s} moedas`:`Vendeu na feira: ${tr(FUI[l[0][0]]?.n||l[0][0])}, +${s} moedas`,6500)},
+ comprou(id,i){diary(`comprou na feira: ${FUI[i]?.n||i}`);api.tune(api.SOM.coin);if(FUI[i]?.cat==="unico")toast(`Agora é sua: ${FUI[i].n}!`,5000)},
+ vendeu(l){let s=0;for(const q of l)s+=q[1];api.tune(api.SOM.coin);toast(l.length>1?`Vendeu ${l.length} coisas na feira: +${s} moedas`:`Vendeu na feira: ${FUI[l[0][0]]?.n||l[0][0]}, +${s} moedas`,6500)},
  pegou,ajudou(id,ok,p){const z=Z(),a=z.fei.a;if(a?.id===id){z.fei.a=null;if(!ok)C.add(a.i,a.n);api.save()}if(ok){api.tune(api.SOM.good);X.glad(0);X.ECO.ganha(p);toast(p?`Obrigado pela ajuda! +${p} moedas`:"Obrigado pela ajuda!",4500)}else if(a)toast("Alguém ajudou antes. A coisa voltou para a mochila.",4500)},
  campeoes(t,l,pos,pts){camp={t,l:l.filter(q=>X.C[q[3]]),pos,pts}},
- podio(l,t,g){for(const[k,p]of l)if(LI[k])X.ECO.da("m_"+k);if(l.length)setTimeout(()=>X.on()&&toast(l[0][1]===1?`Campeão do mês: ${tr(LI[l[0][0]]?.[1]||"")}!`:`No pódio do mês: ${tr(LI[l[0][0]]?.[1]||"")}, ${l[0][1]}º lugar!`,7000),4000);if(t)X.ECO.da("m_tema");if(g)setTimeout(()=>X.on()&&toast(`${t}º lugar no tema da semana! +${g} moedas`,7000),9000)},
+ podio(l,t,g){for(const[k,p]of l)if(LI[k])X.ECO.da("m_"+k);if(l.length)setTimeout(()=>X.on()&&toast(l[0][1]===1?`Campeão do mês: ${LI[l[0][0]]?.[1]||""}!`:`No pódio do mês: ${LI[l[0][0]]?.[1]||""}, ${l[0][1]}º lugar!`,7000),4000);if(t)X.ECO.da("m_tema");if(g)setTimeout(()=>X.on()&&toast(`${t}º lugar no tema da semana! +${g} moedas`,7000),9000)},
  votou(ok){toast(ok?"Voto contado!":"Esse voto já foi dado.",3000)},gostou(n){toast(`${n} adorou a sua casa!`,4500);emote(X.my,"heart",3)},
  tema(s,l,eu,vt,r){tm={s,l:l.filter(q=>X.C[q[3]]),eu,vt,r};if(espera==="tema"&&X.menu?.fei){espera=null;tema()}},
  vitrine(id,e,c){if(X.REDE.mostra(id,e,c))vis={id,n:e.n,s:X.scene,k:"tema"}},

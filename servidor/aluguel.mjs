@@ -30,7 +30,7 @@ export function criarAluguel({q, tx, cofre, on, ve, amigos, convida}) {
     for (const t in CASAS) await chama(t);
     const a = await dele(p.id), c = {}; for (const t in CASAS) c[t] = await vagas(t, p.id);
     const fe = await q("SELECT h.conta, c.eu->>'j' AS j, a.tipo FROM aluguel a JOIN hospede h ON h.aluguel = a.id AND h.ordem = 0 JOIN conta c ON c.id = h.conta WHERE a.fim > $1 AND h.conta <> $2 ORDER BY a.id DESC LIMIT 12", [hoje(), p.id]);
-    p.manda(['aluguel', a ? [a.tipo, a.fim, await nomes(a.id, p.id), a.inicio, a.festa ? 1 : 0] : null, c, fe.filter(r => !p.bloq.has(r.conta) && !p.bloqPor.has(r.conta)).slice(0, 5).map(r => [r.j, r.tipo])]);
+    p.manda(['aluguel', a ? [a.tipo, a.fim, await nomes(a.id, p.id), a.inicio, a.festa ? 1 : 0] : null, c, fe.filter(r => !p.bloq.has(r.conta) && !p.bloqPor.has(r.conta)).slice(0, 5).map(r => [r.j, r.tipo]), hoje()]);
   }
   const parte = (o, n) => Math.ceil(CASAS[o.tipo] * o.dias / n);
   async function fecha(o) {
