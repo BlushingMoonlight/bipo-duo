@@ -2,7 +2,7 @@
 export const LIMITE = {cidade: 200, perto: 40, ligacoes: 600, porRede: 30, amigos: 100, jogo: 400_000};
 export const MOTIVOS = ['nome', 'fala', 'incomoda', 'outro'];
 export const EVENTOS = ['abriu', 'cidade', 'online', 'visita', 'carta', 'casamento', 'doacao'];
-export const FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
+export const CONVITES = 6, FRASES = 24, CARTAS = 12, CARAS = ['heart', 'note', 'sun', 'star', 'anger', 'cloud'];
 
 const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const curto = (v, n = 12) => typeof v === 'string' && v.length > 0 && v.length <= n && /^[A-Za-z0-9_-]+$/.test(v);
@@ -44,9 +44,10 @@ export function bicho(o) {
   const w = {};
   for (const k of ROUPAS) if (curto(o.w?.[k])) w[k] = o.w[k];
   return {n: o.n, j: o.j, f: o.f, g: o.g, st: o.st, w, c: /^#[0-9a-f]{3,8}$/i.test(o.c ?? '') ? o.c : null,
-    s: inteiro(o.s, 1, 5) ? o.s : 2, a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
+    s: inteiro(o.s, 1, 5) ? o.s : 2, nv: inteiro(o.nv, 1, 99) ? o.nv : 1, i: curto(o.i) ? o.i : '',
+    p: /^[a-z]{2}$/.test(o.p ?? '') ? o.p : '', dp: /^\d{5}$/.test(o.dp ?? '') ? o.dp : '', bi: /^(gato|cao|coelho|papagaio)\d$/.test(o.bi ?? '') ? o.bi : '', a: curto(o.a) ? o.a : 'normal', d: !!o.d, b: !!o.b};
 }
-export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 147);
+export const lugar = (x, y) => inteiro(x, 0, 175) && inteiro(y, 0, 203);
 
 // O prédio (docs/fluxo/predio.md): oito portas por andar; nos sete primeiros, as portas dos moradores do jogo, como no jogo/predio.js.
 export const ANDARES = 28, PORTAS = 8;
@@ -56,7 +57,7 @@ export const portaBoa = (n, i, andares) => inteiro(n, 1, andares) && inteiro(i, 
 export const espaco = (e, andares) => e === 'rua' || e === 'saguao' || e === 'terraco' || typeof e === 'string' && /^a[1-9]\d{0,2}$/.test(e) && +e.slice(1) <= andares;
 export const ponto = (x, y) => inteiro(x, -10, 500) && inteiro(y, 0, 200);
 
-const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora', 'escada', 'escada2', 'banho2', 'fora2'];
+const COMODOS = ['quarto', 'quarto2', 'estudio', 'jogos', 'estufa', 'spa', 'banho', 'sala', 'fora', 'escada', 'escada2', 'banho2', 'fora2'];
 /** A casa por dentro: os cômodos e os móveis no lugar. */
 export function casa(o) {
   if (!o || typeof o !== 'object' || typeof o.cs !== 'object' || !o.cs) return null;
@@ -70,7 +71,8 @@ export function casa(o) {
   }
   if (!cs.sala || !cs.quarto) return null;
   const conta = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, n]) => nomeia(k) && inteiro(n, 1, 9999)).slice(0, 40));
-  return {ap: !!o.ap, n: inteiro(o.n, 0, 999) ? o.n : 0, ...(o.cob ? {cob: true} : {}), cs, fishN: conta(o.fishN), bugN: conta(o.bugN)};
+  return {ap: !!o.ap, n: inteiro(o.n, 0, 999) ? o.n : 0, ...(o.cob ? {cob: true} : {}), cs, fishN: conta(o.fishN), bugN: conta(o.bugN),
+    ...(Array.isArray(o.bi) ? {bi: o.bi.slice(0, 6).filter(b => Array.isArray(b) && /^(gato|cao|coelho|papagaio|peixes)$/.test(b[0]) && inteiro(b[1], 0, 9) && inteiro(b[2], 0, 9)).map(b => b.slice(0, 3))} : {})};
 }
 export const presente = v => (nomeia(v) ? v : null);
 export const texto = (v, n) => (typeof v === 'string' ? v.replace(/[^\P{C}\n]/gu, '').trim().slice(0, n) : '');

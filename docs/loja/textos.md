@@ -28,7 +28,7 @@ Your pet lives in a small 3D device with three buttons. You feed it, clean up, g
 
 The part I like most is that it can also go outside. There is a town with a plaza, a beach and a mountain. You can fish, plant a garden, meet the residents, play games and set up your own home. You only use arrows, A and B.
 
-If you follow the road east, there is a much bigger world: woods, ruins, a canyon and a city under the ground. There are 57 things to collect, 26 quests, old puzzles and 12 local legends. You find out which ones are true.
+If you follow the road east, there is a much bigger world: woods, ruins, a canyon and a city under the ground. And from the broken harbor a ferry sails to seven islands, one of them with a grumpy little volcano. There are 97 things to collect, 40 quests, old puzzles and 19 local legends. You find out which ones are true.
 
 There are no battles. The only danger in town is wild weather: you get a warning and an arrow to the nearest roof. If your pet stays out, it can faint and get sick. On the device it does need care, and it can die if you forget about it.
 
@@ -38,7 +38,7 @@ Some things you should know before trying it:
 - It is in 8 languages: English, Portuguese, Spanish, French, German, Italian, Dutch and Polish. The translations were reviewed by AI, not by native speakers, so some lines may sound strange.
 - It is a beta. There will be bugs.
 - It is free. No ads, no e-mail, no password. Your save stays on your device.
-- Online play is optional and for ages 13 and up. Everyone shares one town and one tall building, where your home has a door with your player name. You can see other players, make friends, visit homes, send letters, and even get married. Player and pet names are unique. You talk with ready-made phrases only, no free chat. Going online keeps a copy of your save, and a recovery code brings it back.
+- Online play is optional and for ages 13 and up. Everyone shares one town and one tall building, where your home has a door with your player name. You can see other players, make friends, visit homes, send letters, and even get married. Player and pet names are unique. You talk with ready-made phrases. Typing is only possible between two friends who both say they are 18 or older. Going online keeps a copy of your save, and a recovery code brings it back.
 
 What does not exist yet:
 
@@ -68,7 +68,7 @@ O bichinho mora num aparelho 3D com três botões. Você dá comida, limpa, dá 
 
 O que eu mais gosto é que ele também sai para a rua. Tem uma cidade com praça, praia e montanha. Dá para pescar, cuidar da horta, conhecer os moradores, jogar e arrumar a própria casa. É só seta, A e B.
 
-Seguindo a rua para o leste, tem um mundo bem maior: bosque, ruínas, cânion e uma cidade debaixo da terra. São 57 coisas para coletar, 26 missões, enigmas antigos e 12 lendas do lugar. Você descobre quais são verdade.
+Seguindo a rua para o leste, tem um mundo bem maior: bosque, ruínas, cânion e uma cidade debaixo da terra. E do porto quebrado sai uma barca para sete ilhas, uma delas com um vulcão que ronca. São 97 coisas para coletar, 40 missões, enigmas antigos e 19 lendas do lugar. Você descobre quais são verdade.
 
 Não tem batalha. O único perigo na cidade é o tempo bravo: vem um aviso e uma seta até o teto mais perto. Se ele ficar ao relento, pode desmaiar e adoecer. No aparelho ele precisa de cuidado, sim, e pode morrer se for esquecido.
 
@@ -78,7 +78,7 @@ Algumas coisas para saber antes de testar:
 - Está em 8 idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês e polonês. As traduções foram revisadas por IA, não por nativos, então alguma frase pode soar estranha.
 - É uma beta. Vai ter defeito.
 - É grátis. Sem anúncio, sem e-mail e sem senha. O jogo salvo fica no seu aparelho.
-- Jogar online é opcional e para quem tem 13 anos ou mais. Todo mundo divide a mesma cidade e o mesmo prédio alto, onde a sua casa tem uma porta com o seu nome de jogador. Dá para ver outros jogadores, fazer amigos, visitar casas, mandar cartas e até casar. Os nomes do jogador e do bichinho são únicos. A conversa é só com frases prontas, sem bate-papo livre. Quem entra no online tem uma cópia do jogo guardada, e um código traz tudo de volta.
+- Jogar online é opcional e para quem tem 13 anos ou mais. Todo mundo divide a mesma cidade e o mesmo prédio alto, onde a sua casa tem uma porta com o seu nome de jogador. Dá para ver outros jogadores, fazer amigos, visitar casas, mandar cartas e até casar. Os nomes do jogador e do bichinho são únicos. A conversa é com frases prontas. Escrever só dá entre dois amigos que dizem ter 18 anos ou mais. Quem entra no online tem uma cópia do jogo guardada, e um código traz tudo de volta.
 
 O que ainda não existe:
 
@@ -127,12 +127,12 @@ Fonte: [verificação de desenvolvedor](https://developer.android.com/developer-
 | Exigência | No jogo |
 | --- | --- |
 | Público | Marcar 13 a 15, 16 a 17 e 18 ou mais, sem as faixas de criança. Declarar não basta: o Google julga pela imagem e pelo texto, então nada de crianças nas imagens nem "para crianças" |
-| Conversa | Só frases prontas, com bloqueio e denúncia (DEC-010). A categoria é de jogo, nunca Social |
+| Conversa | Frases prontas (DEC-010); escrever, só entre dois amigos com 18 anos ou mais, com filtro, bloqueio e denúncia (DEC-027). A categoria é de jogo, nunca Social |
 | Conta | Apaga-se no jogo e, com o código, na página `/privacidade.html`, que precisa do servidor no ar |
 | Segurança de dados | O formulário declara o que a `/privacidade.html` conta: o online, a opinião, as falhas e os números de uso. Mudou um, muda o outro |
 | Arquivos | O jogo inteiro vai dentro do aplicativo, que não é janela de site |
 | Assinatura | A chave da Play precisa ser a mesma do APK; com outra, o aplicativo da loja não atualiza o que já está instalado |
-| Classificação | Responder com exatidão sobre a morte do bichinho, o remédio, a opção "Pagar uma bebida" e a interação entre jogadores |
+| Classificação | Responder com exatidão sobre a morte do bichinho, o remédio, a opção "Pagar uma bebida", a conversa escrita 18+, o sorteio de peças raras (só com moeda do jogo, que não se compra) e a interação entre jogadores |
 | Teste de 14 dias | Com a análise, dá umas 3 semanas no mínimo. Convém convidar uns 20 testadores, porque quem sai deixa de contar |
 
 ## A página da loja
@@ -177,19 +177,26 @@ Tap a button and your pet steps outside. You only need arrows, A and B.
 THE LANDS TO THE EAST
 Follow the road and the world opens up: ten regions with woods, a swamp, ruins, a canyon and a city under the ground.
 
-• Collect 57 things and fill the shelves of the House of Memories.
-• Help the residents with 26 quests, at your own pace.
+• Collect 97 things and fill the shelves of the House of Memories.
+• Help the residents with 40 quests, at your own pace.
 • Solve the riddles of eight ancient altars.
-• Follow the clues of 12 legends and find out which ones are true.
+• Follow the clues of 19 legends and find out which ones are true.
+
+THE SOUTHERN SEA
+A ferry goes to seven islands: a harbor with houses from all over the world, palm trees, a volcano, flowers, ice, pirates and stars.
+
+• Rent a vacation house, alone or with friends, and bring the pets along.
+• Keep cats, dogs and other animals that walk with your pet.
+• Take a job, do the tasks of the day and sell what you find at the market.
 
 There are no battles. Now and then, wild weather comes: a storm, a hurricane, hail or a heat wave. You get a warning and an arrow to the nearest roof. A pet left out in it can faint and get sick, so do not take too long!
 
 ONE FAMILY, MANY GENERATIONS
-The house, furniture, points and friends pass on to the next pet, so your story continues.
+The house, furniture, coins and friends pass on to the next pet, so your story continues.
 
 GOOD TO KNOW
 • Play alone, offline, for as long as you like. Your progress is saved on your device.
-• Going online is optional and for ages 13 and up: share one town and one tall building with everyone, make friends, visit homes, send letters and get married. You talk with ready-made phrases only. You can block and report.
+• Going online is optional and for ages 13 and up: share one town and one tall building with everyone, make friends, visit homes, send letters and get married. You talk with ready-made phrases; typing is only for two friends who are both 18 or older. You can block and report.
 • No e-mail and no password. A recovery code brings your pet back on a new device, and you can delete your account at any time.
 • Free, with no ads.
 • 8 languages: English, Portuguese, Spanish, French, German, Italian, Dutch and Polish.
@@ -235,19 +242,26 @@ Toque num botão e ele sai para a rua. Você só precisa das setas, do A e do B.
 AS TERRAS DO LESTE
 Siga a rua e o mundo se abre: dez regiões, com bosque, pântano, ruínas, cânion e uma cidade debaixo da terra.
 
-• Colete 57 coisas e encha as estantes da Casa das Lembranças.
-• Ajude os moradores em 26 missões, no seu ritmo.
+• Colete 97 coisas e encha as estantes da Casa das Lembranças.
+• Ajude os moradores em 40 missões, no seu ritmo.
 • Resolva os enigmas de oito altares antigos.
-• Siga as pistas de 12 lendas e descubra quais são verdade.
+• Siga as pistas de 19 lendas e descubra quais são verdade.
+
+O MAR DO SUL
+A barca leva a sete ilhas: um porto com casas do mundo inteiro, coqueiros, um vulcão, flores, gelo, piratas e estrelas.
+
+• Alugue uma casa de férias, sozinho ou com amigos, e leve os bichos junto.
+• Tenha gatos, cachorros e outros bichos que passeiam com ele.
+• Trabalhe, cumpra as tarefas do dia e venda na feira o que achar.
 
 Não tem batalha. De vez em quando vem o tempo bravo: tempestade, furacão, granizo ou calorão. Aparece um aviso e uma seta até o teto mais perto. Quem fica ao relento pode desmaiar e adoecer, então não demore!
 
 UMA FAMÍLIA, MUITAS GERAÇÕES
-A casa, os móveis, os pontos e os amigos passam para o próximo bichinho, e a história continua.
+A casa, os móveis, as moedas e os amigos passam para o próximo bichinho, e a história continua.
 
 BOM SABER
 • Jogue sozinho, sem internet, o quanto quiser. O progresso fica salvo no seu aparelho.
-• O online é opcional e para quem tem 13 anos ou mais: divida a mesma cidade e o mesmo prédio alto com todo mundo, faça amigos, visite casas, mande cartas e case. A conversa é só com frases prontas. Dá para bloquear e denunciar.
+• O online é opcional e para quem tem 13 anos ou mais: divida a mesma cidade e o mesmo prédio alto com todo mundo, faça amigos, visite casas, mande cartas e case. A conversa é com frases prontas; escrever só dá entre dois amigos com 18 anos ou mais. Dá para bloquear e denunciar.
 • Sem e-mail e sem senha. Um código traz o bichinho de volta em outro aparelho, e dá para apagar a conta quando quiser.
 • Grátis e sem anúncios.
 • 8 idiomas: português, inglês, espanhol, francês, alemão, italiano, holandês e polonês.
@@ -262,9 +276,9 @@ Cuide do seu bichinho, abra a porta e veja quem está na praça hoje.
 | --- | --- | --- |
 | Título, inglês | 22 | 30 |
 | Curta, inglês | 78 | 80 |
-| Completa, inglês | 2545 | 4000 |
+| Completa, inglês | 2959 | 4000 |
 | Título, português | 25 | 30 |
 | Curta, português | 74 | 80 |
-| Completa, português | 2511 | 4000 |
+| Completa, português | 2903 | 4000 |
 
 Contado por programa, com espaços e quebras de linha.

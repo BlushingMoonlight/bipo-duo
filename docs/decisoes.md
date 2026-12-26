@@ -3,7 +3,54 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-023**.
+Próximo número livre: **DEC-030**.
+
+## DEC-029 — Tudo à vista: a lista do que fazer e o aplicativo do dono
+
+26/12/2026. Pedido do Jean, que não achava no jogo o que já estava pronto. O Menu ganhou "O que fazer", que leva a cada coisa, e existe um aplicativo só do dono,
+que abre a cobertura e os atalhos sem depender do servidor; a marca vem da montagem, e o servidor a ignora. Na mesma versão saíram as obras,
+a coleção da estação, as salas da chave, o mistério do mês, quem divide o aluguel se vendo lá dentro e os avisos da cidade com o jogo fechado.
+Estes são o Android perguntando ao servidor do jogo, de hora em hora: nenhum serviço de terceiro entra. Muda a DEC-027 no que ela diz do aviso de
+fora: o convite continua só com o jogo aberto, porque de hora em hora chegaria tarde.
+
+## DEC-028 — Um mar ao sul, com barca de graça, e casas de aluguel contadas
+
+25/12/2026. Planos aprovados pelo Jean. O mundo ganha uma faixa de mar com o Porto do Mundo, seis ilhas e uma ilhota; o Porto do Mundo saiu junto com as
+ilhas, e não antes, porque a barca é a mesma. O porto mistura construções de muitos lugares, sem copiar nenhuma de verdade nem dizer que um país é assim.
+A barca não custa nada. A casa de aluguel é o gasto grande do jogo: quatro de cada tipo, no mínimo dez dias, fila justa e divisão com amigos em que
+ou todos pagam ou ninguém paga. No fim fica a lembrança, nunca uma vantagem que outro não possa ter. Os moradores das ilhas têm 19 conversas cada.
+
+## DEC-027 — Feira pelo servidor, peça rara numerada e escrever só com 18 anos
+
+25/12/2026. Planos aprovados pelo Jean. Não há troca direta: tudo passa por uma banca, com 10% que saem da economia e preço máximo por nível. A peça
+rara nasce de um sorteio no servidor, tem número e o nome de quem achou, e pode ser vendida; as insígnias não. Os campeonatos são cinco e recomeçam
+no dia 1º. A conversa escrita só existe entre dois amigos com 18 anos ou mais, pela palavra deles, com filtro, bloqueio e denúncia; vem ligada
+e se desliga com `CHAT_LIVRE=nao`. Substitui a DEC-009. O convite só chega com o jogo aberto, porque aviso de fora exigiria um serviço de terceiro.
+
+## DEC-026 — Bichos sem castigo, país por escolha e festas do mundo inteiro
+
+25/12/2026. Planos aprovados pelo Jean. O bicho é companhia: pede comida e carinho uma vez por dia e, sem ninguém, descansa no hotelzinho. O país é
+opcional, sem cidade, e pode ser escondido. As festas são as que quase todo mundo conhece, mais uma por país, contada por um morador, sem religião
+como regra nem data que só um lugar entenda sem explicação.
+
+## DEC-025 — Vontade de voltar, sem armadilha, e a moeda guardada no servidor
+
+25/12/2026. Planos aprovados pelo Jean. As metas são de hoje, da semana e de meses, e faltar nunca tira nada nem zera sequência; não há prêmio por
+tempo de tela. A moeda é uma só e se chama moeda. Quem joga online tem o saldo no servidor, com teto do que entra por dia; o dono do jogo não tem
+teto. Quem já jogava antes dela recomeça com até 500 moedas, fica com tudo o que comprou e ganha a insígnia de Fundador. O segredo do volume segue dando
+moedas, por escolha do Jean. Moeda nunca se troca por dinheiro.
+
+## DEC-024 — Uma lista de amigos só, e cada morador com 40 conversas
+
+25/12/2026. Pedido do Jean. Moradores e jogadores ficam na mesma lista, igual na cidade e no aparelho; quem o aparelho encontrou de perto aparece
+nela. Cada um dos 36 moradores tem 40 falas em `jogo/falas.js`, com a condição em que cabem (hora, clima, estação, roupa, amizade); nenhuma volta
+antes de a lista acabar, e as histórias em capítulos vão na ordem. A volta depois de dias fora é recebida com carinho, nunca com cobrança.
+
+## DEC-023 — Som por lugar, cuidados num toque e volta por teletransporte
+
+25/12/2026. Pedido do Jean. Cada lugar tem natureza e música próprias, geradas por código, com três volumes. O Select abre os cuidados, e a ficha
+fica dentro deles (muda a DEC-016); um coração no canto da tela diz como ele está. A volta para casa se chama teletransporte quântico, com efeito de
+um segundo. Cada bairro tem a sua arquitetura e o seu piso, desenhados aqui: sobrados na rua, linhas curvas na orla, pedra na vila.
 
 ## DEC-022 — Uma cidade só e um prédio só, com a cobertura do dono
 
@@ -46,6 +93,8 @@ estado no jogo salvo. O lanche das máquinas é um por dia, para não virar font
 
 ## DEC-016 — O menu fica numa folha, e a cidade tem Select e Start
 
+Mudada pela DEC-023: o Select abre os cuidados, e a ficha fica dentro deles.
+
 23/12/2026. Pedido do Jean. A tela do aparelho mostra só ele, o botão Cidade e o do menu; idioma, som, pausa, ajuda e o fundo ficam na folha. Na
 cidade, o Start abre o menu e o Select abre a ficha dele, onde ele estiver, menos no meio de um jogo. Falar e Frases são um botão só. O fundo
 da tela se compra com os pontos do jogo, os mesmos do resto; nenhum custa dinheiro.
@@ -87,6 +136,8 @@ limitada por padrão em jogo que criança pode acessar. Se isso basta, é avalia
 `/privacidade.html`, nos 8 idiomas, com o pedido de apagar a conta sem precisar do jogo.
 
 ## DEC-009 — O teclado livre nasce desligado
+
+> Substituída pela DEC-027: só entre amigos com 18 anos ou mais, e nunca na rua.
 
 23/12/2026. Entre jogadores, a conversa é por 24 frases prontas e 6 carinhas, traduzidas em cada aparelho. O teclado livre, na praça e só
 entre amigos, está pronto e testado, e só liga com `CHAT_LIVRE=sim` no servidor. O filtro barra palavrão, contato e link, e vale no

@@ -21,7 +21,10 @@ function preve(){const S=J.S(),l=[];if(!J.corre()||S.paused||S.st!=="on")return 
  const r=[];for(const a of l)if(r.length<3&&(!r.length||a.em-r[r.length-1].em>=45*MIN))r.push(a);
  const nome=S.P.name||document.querySelector("h1").textContent;return r.map(a=>({em:a.em,titulo:nome,texto:TR(FRASE[a.k])}))}
 const planeja=()=>manda({t:"avisos",canal:TR("Avisos"),l:cel.avisos?preve():[]});
-const guarda=()=>{copia();planeja()};
+/* o que chega da cidade com o jogo fechado: o aplicativo pergunta ao servidor, com a chave da conta, só quantos são */
+const FL={vez:"Chegou a vez dele na casa de aluguel!",carta:"Chegou uma carta na cidade.",amigo:"Alguém quer ser amigo dele.",venda:"Vendeu na feira!"};
+function longe(){let k="";try{const c=JSON.parse(localStorage.getItem("mopalu-conta"));if(c?.id&&J.S().pz?.net)k=c.id+"."+c.chave}catch{}manda({t:"longe",chave:k,textos:Object.fromEntries(Object.entries(FL).map(([a,b])=>[a,TR(b)]))})}
+const guarda=()=>{copia();planeja();longe()};
 function mostra(){const b=$("avb");b.textContent=TR(cel.avisos?"Avisos ligados":"Avisos desligados");b.setAttribute("aria-pressed",cel.avisos)}
 /* a pergunta vem uma vez só, com ele já nascido e a tela parada */
 function pergunta(){const u=J.ui();if(cel.perguntou||J.folha.aberta||document.hidden||J.S().st!=="on"||!J.S().P?.name||u.mode!=="main"||u.ic||J.cena())return;cel.perguntou=true;

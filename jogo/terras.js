@@ -48,7 +48,7 @@ const vago=(x,y,m=0)=>{for(let j=y-m;j<=y+m;j++)for(let i=x-m;i<=x+m;i++)if(soli
 const MARCOS=[["vilaM","Estrada dos campos",50,34],["bosqueM","Fundo do bosque",78,13],["pantM","Beira do pântano",72,47],["velhaM","Vila Velha",116,47],["ruinaM","Ruínas",123,35],["canM","Boca do cânion",142,26],["portoM","Porto quebrado",122,61],["ventoM","Campo dos ventos",158,51],["fundoM","Entrada das Fundezas",58,97],["baixoM","Cidade de Baixo",122,128]];
 MARCOS.forEach(([id,n,x,y])=>poe("marco",x,y,1,1,{id,n}));
 /* vila velha */
-poe("museu",116,38,6,4,{id:"museu",door:[118,42]});poe("casaV",110,38,3,3,{id:"ferraria",q:"hh1",door:[111,41]});poe("casaV",125,38,3,3,{id:"cv1",q:"hh2",door:[126,41]});poe("casaV",110,51,3,3,{id:"cv2",q:"hh3",door:[111,54]});poe("casaV",124,51,3,3,{id:"cv3",q:"hh4",door:[125,54]});poe("poco",119,46,2,2,{id:"poco"});poe("quadro",113,44,2,1,{id:"recados"});poe("bigorna",114,41,1,1,{id:"bigorna"});for(const[x,y]of[[112,46],[126,46],[116,52],[122,52]])poe("lanterna",x,y);
+poe("museu",116,38,6,4,{id:"museu",door:[118,42]});poe("casaV",110,38,3,3,{id:"ferraria",q:"v3",door:[111,41]});poe("casaV",125,38,3,3,{id:"cv1",q:"v0",door:[126,41]});poe("casaV",110,51,3,3,{id:"cv2",q:"v1",door:[111,54]});poe("casaV",124,51,3,3,{id:"cv3",q:"v2",door:[125,54]});poe("poco",119,46,2,2,{id:"poco"});poe("quadro",113,44,2,1,{id:"recados"});poe("bigorna",114,41,1,1,{id:"bigorna"});for(const[x,y]of[[112,46],[126,46],[116,52],[122,52]])poe("lanterna",x,y);
 /* fazenda, moinho e espantalho */
 poe("celeiro",79,30,5,4,{id:"celeiro",door:[81,34]});poe("moinho",85,38,4,5,{id:"moinho",door:[87,43]});poe("espant",58,31,1,1,{id:"espant"});for(let x=51;x<64;x++)if(x!==57)poe("cerca",x,35,1,1);poe("balao",92,41,3,3,{id:"balao"});for(const[x,y]of[[55,42],[58,43],[53,44]])poe("abob",x,y);
 /* bosque */
@@ -60,7 +60,7 @@ poe("altar",69,59,1,1,{id:"a_pant",e:2});poe("sapo",66,54,1,1,{id:"sapo"});poe("
 /* lago */
 poe("altar",92,18,1,1,{id:"a_lago",e:3});poe("barquinho",109,16,2,1,{id:"barquinho"});
 /* ruínas */
-poe("rochedo",123,33,2,1,{id:"g_ruina",g:"picareta"});for(const[x,y]of[[118,28],[131,28],[120,17],[129,17],[117,21],[133,21]])poe("coluna",x,y);for(const[i,x,y]of[[0,121,21],[1,128,21],[2,121,26],[3,128,26]])poe("estatua",x,y,1,1,{id:"est"+i,i});poe("altar",124,18,1,1,{id:"a_ruina",e:4});poe("mural",125,15,2,1,{id:"mural2"});poe("escada",117,17,2,2,{id:"desce",g:"lanterna"});poe("alcapao",132,17,2,2,{id:"alcapao",s:0});
+poe("pontec",94,36,9,2,{s:0});poe("rochedo",123,33,2,1,{id:"g_ruina",g:"picareta"});for(const[x,y]of[[118,28],[131,28],[120,17],[129,17],[117,21],[133,21]])poe("coluna",x,y);for(const[i,x,y]of[[0,121,21],[1,128,21],[2,121,26],[3,128,26]])poe("estatua",x,y,1,1,{id:"est"+i,i});poe("altar",124,18,1,1,{id:"a_ruina",e:4});poe("mural",125,15,2,1,{id:"mural2"});poe("escada",117,17,2,2,{id:"desce",g:"lanterna"});poe("alcapao",132,17,2,2,{id:"alcapao",s:0});
 /* cânion */
 poe("ossada",150,13,5,2,{id:"ossada"});poe("gigante",163,3,8,5,{id:"gigante"});poe("arco",156,23,3,2,{id:"arco",sh:1,s:0});poe("tenda2",146,33,3,2,{id:"tenda2"});poe("altar",168,34,1,1,{id:"a_canion",e:5});poe("eco2",171,14,1,1,{id:"eco2"});for(let i=0;i<46;i++){const x=142+Math.floor(hash(i,1,55)*31),y=5+Math.floor(hash(i,2,55)*39);if(at(x,y)===23&&(y<23||y>26)&&vago(x,y,1))poe(hash(i,3,55)<.55?"cacto":"pedraV",x,y)}
 /* costa e porto */
@@ -68,6 +68,9 @@ ret(118,62,14,3,32);ret(124,64,2,10,32);poe("navio",142,64,8,4,{id:"navio"});poe
 /* campo dos ventos */
 poe("altar",171,49,1,1,{id:"a_vento",e:7});for(const[x,y]of[[146,49],[153,56],[163,48]])poe("catavento",x,y);poe("botao",150,50,1,1,{id:"botao"});poe("pedraRei",160,57,2,1,{id:"pedraRei"});
 poe("placaL",48,35,1,1,{id:"pl_leste"});poe("placaL",121,35,1,1,{id:"pl_ruina"});poe("placaL",138,49,1,1,{id:"pl_vento"});poe("placaL",60,23,1,1,{id:"pl_bosque"});
+/* as casas de aluguel da terra firme (docs/fluxo/ilhas.md) */
+trilha([[73,16],[76,16]],31,1);trilha([[76,42],[76,46],[70,46]],1,1);trilha([[112,7],[112,11],[109,12]],1,1);
+poe("casaLago",110,4,4,3,{id:"alu_lago",door:[112,7]});poe("casaVinha",74,39,5,3,{id:"alu_vinha",door:[76,42]});poe("casaArv",71,13,4,3,{id:"alu_arvore",door:[73,16]});for(const y of[43,45])for(let x=78;x<84;x+=2)poe("videira",x,y,2,1);
 /* bordas e mato: árvores onde ninguém passa */
 const cam=(x,y,m)=>{for(let j=y-m;j<=y+m;j++)for(let i=x-m;i<=x+m;i++){const v=at(i,j);if(v===1||v===32||v===35)return true}return false};
 for(let y=0;y<62;y++)for(let x=C;x<N;x++){const v=at(x,y);if(x<46&&y<43&&!(y===36||y===37)||y<2||x>N-3){if(vago(x,y)&&![7,9,10].includes(v))poe(v===23?"pedraV":"arv",x,y);continue}if(!vago(x,y)||O.some(o=>o.door&&Math.abs(o.door[0]-x)<2&&Math.abs(o.door[1]-y)<2))continue;
@@ -75,7 +78,7 @@ for(let y=0;y<62;y++)for(let x=C;x<N;x++){const v=at(x,y);if(x<46&&y<43&&!(y===3
  else if(v===0&&!cam(x,y,1)){const q=hash(x,y,35),d=x>108&&x<138&&y<34?.06:x>136?.035:.075;if(q<d)poe("arv",x,y);else if(q<d+.03)poe("moitaV",x,y);else if(q<d+.036)poe("pedraC",x,y)}
  else if(v===21&&!cam(x,y,1)&&hash(x,y,36)<.13)poe(hash(x,y,37)<.7?"junco":"arvS",x,y)}
 /* ---------- as Fundezas ---------- */
-const F0=NB;for(let y=F0;y<NH;y++)for(let x=C;x<N;x++)set(x,y,27);
+const F0=NB,F1=M.NF;for(let y=F0;y<F1;y++)for(let x=C;x<N;x++)set(x,y,27);
 const cava=(cx,cy,rx,ry,v=26)=>oval(cx,cy,rx,ry,v),tun=(l,w=2)=>{for(let k=1;k<l.length;k++){let[x,y]=l[k-1];const[a,b]=l[k];const p=()=>{for(let i=-1;i<=w;i++)for(let j=-1;j<=w;j++)if((i>=0&&i<w&&j>=0&&j<w||hash(x+i,y+j,44)<.4)&&at(x+i,y+j)===27)set(x+i,y+j,26)};p();while(x!==a||y!==b){const dx=Math.abs(a-x),dy=Math.abs(b-y);if(dx>dy||dx===dy&&hash(x,y,5)<.5)x+=Math.sign(a-x);else y+=Math.sign(b-y);p()}}};
 cava(58,96,7,5);cava(83,99,11,7,29);cava(110,104,13,8);cava(140,96,12,7,28);cava(163,100,8,6,25);cava(70,122,9,6);cava(121,130,16,9,25);cava(91,136,8,6);cava(156,130,10,8,25);cava(54,136,6,5,29);cava(140,115,6,4);
 tun([[62,97],[74,99]]);tun([[92,101],[99,103]]);tun([[122,103],[130,98]]);tun([[150,97],[157,99]]);tun([[84,104],[82,114],[76,119]]);tun([[110,111],[116,122]]);tun([[78,124],[88,132]]);tun([[98,135],[106,131]]);tun([[62,124],[56,132]]);tun([[142,102],[140,112]]);tun([[139,118],[133,125]]);tun([[163,105],[158,123]]);
@@ -86,14 +89,17 @@ for(const[x,y]of[[157,96],[159,96],[161,96],[163,96],[165,96],[167,96],[158,102]
 for(const[x,y]of[[111,124],[116,123],[121,123],[126,123],[130,126],[110,133],[127,134]])f("casaP",x,y,3,2,{});f("obelisco",121,128,1,1,{id:"obelisco"});
 f("portaRei",155,123,2,1,{id:"g_rei",g:"selos",sh:1});f("trono",155,126,2,2,{id:"trono"});for(const x of[151,160])for(const y of[127,131])f("coluna",x,y,1,1,{});
 f("espelho2",140,92,2,1,{id:"espelho"});f("sinoG",139,113,2,2,{id:"sinoG"});f("barco2",104,99,2,1,{id:"barcoF"});
-for(let y=F0+1;y<NH-1;y++)for(let x=C+1;x<N-1;x++){const v=at(x,y);if(![26,28,29].includes(v)||!vago(x,y,1))continue;const q=hash(x,y,61);if(q<(v===28?.14:.045))f(v===28||q<.012?"cristalE":v===29?"cogumL1":"estal",x,y,1,1,{c:Math.floor(hash(x,y,62)*3)})}
+for(let y=F0+1;y<F1-1;y++)for(let x=C+1;x<N-1;x++){const v=at(x,y);if(![26,28,29].includes(v)||!vago(x,y,1))continue;const q=hash(x,y,61);if(q<(v===28?.14:.045))f(v===28||q<.012?"cristalE":v===29?"cogumL1":"estal",x,y,1,1,{c:Math.floor(hash(x,y,62)*3)})}
+/* ---------- o mar do sul ---------- */
+const MAR=window.IlhasMapa({set,ret,oval,trilha,poe,at,hash,vago,solid,N,O,MURO});
+window.CostaMapa({ret,oval,trilha,poe,at,hash,vago,N,C,O},costa,MAR.semear);
 /* as regiões, para o nome na tela, a coleta e as lendas */
-const REG=[["bosque","Bosque dos Sussurros"],["campo","Campos dourados"],["pantano","Pântano da Névoa"],["lago","Lago Espelho"],["vila","Vila Velha"],["ruina","Ruínas do Rei"],["canion","Cânion Vermelho"],["costa","Costa Quebrada"],["vento","Campo dos Ventos"],["fundo","Fundezas"]],REGI=Object.fromEntries(REG.map((r,i)=>[r[0],i]));
-function regiao(x,y){if(x<C)return null;if(y>=NB)return"fundo";if(y>=costa(x)-6)return"costa";if(Math.hypot((x-99)/15,(y-10)/10)<1)return"lago";if(x<92)return y<26?"bosque":y<47?"campo":"pantano";if(x>=108&&x<137&&y<34)return"ruina";if(x>=138)return y<46?"canion":"vento";if(x>=106&&x<132&&y>=37&&y<58)return"vila";return x<106&&y<47?"campo":"vento"}
+const REG=[["bosque","Bosque dos Sussurros"],["campo","Campos dourados"],["pantano","Pântano da Névoa"],["lago","Lago Espelho"],["vila","Vila Velha"],["ruina","Ruínas do Rei"],["canion","Cânion Vermelho"],["costa","Costa Quebrada"],["vento","Campo dos Ventos"],["fundo","Fundezas"],["porto","Porto do Mundo"],["coco","Ilha dos Coqueiros"],["vulcao","Ilha do Vulcão"],["flor","Ilha das Flores"],["gelo","Ilha Gelada"],["pirata","Ilha dos Piratas"],["estrela","Ilha das Estrelas"],["ilhota","Ilhota sem nome"],["aluguel","Casas de férias"]],REGI=Object.fromEntries(REG.map((r,i)=>[r[0],i]));
+function regiao(x,y){if(x<C)return null;if(y>=F1)return y<180?x<89?"porto":x<118?"coco":x<147?"vulcao":"flor":x<78?"gelo":x<112?"pirata":x<147?"estrela":"ilhota";if(y>=NB)return"fundo";if(y>=costa(x)-6)return"costa";if(Math.hypot((x-99)/15,(y-10)/10)<1)return"lago";if(x<92)return y<26?"bosque":y<47?"campo":"pantano";if(x>=108&&x<137&&y<34)return"ruina";if(x>=138)return y<46?"canion":"vento";if(x>=106&&x<132&&y>=37&&y<58)return"vila";return x<106&&y<47?"campo":"vento"}
 /* onde se chega a pé com todas as passagens abertas: a coleta só nasce aí */
-const alcance=new Uint8Array(N*NH);{const portas=O.filter(o=>o.g),ab=new Set();for(const o of portas)for(let j=0;j<o.h;j++)for(let i=0;i<o.w;i++)ab.add((o.y+j)*N+o.x+i);const q=[36*N+45,97*N+59];for(const k of q)alcance[k]=1;for(let i=0;i<q.length;i++){const x=q[i]%N,y=q[i]/N|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,k=Y*N+X;if(X<C||Y<0||X>=N||Y>=NH||alcance[k]||MURO.has(at(X,Y))||solid[k]&&!ab.has(k))continue;alcance[k]=1;q.push(k)}}}
+const alcance=new Uint8Array(N*NH);{const portas=O.filter(o=>o.g),ab=new Set();for(const o of portas)for(let j=0;j<o.h;j++)for(let i=0;i<o.w;i++)ab.add((o.y+j)*N+o.x+i);const q=[36*N+45,97*N+59,...MAR.cais.map(([x,y])=>y*N+x)];for(const k of q)alcance[k]=1;for(let i=0;i<q.length;i++){const x=q[i]%N,y=q[i]/N|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,k=Y*N+X;if(X<C||Y<0||X>=N||Y>=NH||alcance[k]||MURO.has(at(X,Y))||solid[k]&&!ab.has(k))continue;alcance[k]=1;q.push(k)}}}
 /* água, parede e muro barram; as peças soltas já se marcaram */
 for(let y=0;y<NH;y++)for(let x=C;x<N;x++)if(MURO.has(at(x,y)))solid[y*N+x]=1;
 /* mistura duas cores, para as cenas das lendas */
 const px=q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16)),mix=(a,b,k)=>{const y=px(b);return"#"+px(a).map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,"0")).join("")};
-return{M,O,mix,cel,perto,poe,porId,vago,MURO,MARCOS,REG,REGI,regiao,alcance,costa,rio,abertos}})();
+return{M,O,MAR,mix,cel,perto,poe,porId,vago,MURO,MARCOS,REG,REGI,regiao,alcance,costa,rio,abertos}})();

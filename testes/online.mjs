@@ -21,14 +21,16 @@ assert.equal(nomeLimpo('PALU'), true); assert.equal(nomeLimpo('CUTE'), true); as
 let vez = 0;
 const eu = (o = {}) => ({n: 'TICO', j: 'JOANA', f: 's1', g: 'M', st: 'adult', w: {hat: 'palha'}, c: null, s: 3, a: 'normal', d: true, b: false, ...o});
 assert.equal(bicho({...eu(), f: '<b>'}), null); assert.equal(bicho({...eu(), n: 'tico'}), null); assert.deepEqual(bicho({...eu(), w: {hat: '<i>', x: 'a'}, z: 1}).w, {});
+assert.deepEqual((({p, dp, bi}) => [p, dp, bi])(bicho(eu({p: 'br', dp: '12345', bi: 'cao3'}))), ['br', '12345', 'cao3']); assert.deepEqual((({p, dp, bi}) => [p, dp, bi])(bicho(eu({p: 'Curitiba', dp: '<b>', bi: 'leao1'}))), ['', '', '']);
 const CASA = {ap: false, n: 0, cs: {quarto: {wall: 1, floor: 0, rm: [{i: 'casal', x: 1, y: 1}]}, sala: {wall: 6, floor: 1, rm: [{i: 'sofa', x: 1, y: 0}]}}, fishN: {'Carpa dourada': 1}, bugN: {}};
 assert.deepEqual(casa(CASA), CASA); assert.equal(casa({cs: {sala: CASA.cs.sala}}), null); assert.equal(casa({cs: {...CASA.cs, sala: {wall: 1, floor: 1, rm: Array(99).fill({i: 'a', x: 0, y: 0})}}}), null);
 
+assert.deepEqual(casa({...CASA, bi: [['gato', 1, 2], ['leao', 1, 1], ['cao', 99, 0], 'x']}).bi, [['gato', 1, 2]]);
 { let n = 0; for (let a = 1; a <= ANDARES; a++) for (let i = 0; i < PORTAS; i++) n += portaBoa(a, i, ANDARES); assert.equal(n, 202); }
 assert.ok(doJogo(1, 0) && doJogo(7, 3) && !doJogo(2, 3) && !doJogo(8, 0)); for (const e of ['rua', 'saguao', 'terraco', 'a1', 'a28']) assert.ok(espaco(e, 28), e); for (const e of ['a29', 'a0', 'a01', 'casa', null, {}]) assert.ok(!espaco(e, 28), String(e));
 
 const banco = await bancoVazio(); if (!banco) { console.log('Regras: tudo certo. Sem BANCO_TESTE, o resto não rodou.'); process.exit(process.env.CI ? 1 : 0); }
-const s = await ligar({DATABASE_URL: banco.url, CHAT_LIVRE: 'sim', DONO: 'CHEFE'}), dorme = ms => new Promise(ok => setTimeout(ok, ms));
+const s = await ligar({DATABASE_URL: banco.url, DONO: 'CHEFE'}), dorme = ms => new Promise(ok => setTimeout(ok, ms));
 const api = async (m, u, c, corpo, cab = {}) => { const r = await fetch(s.url + '/api/' + u, {method: m, headers: {...(c ? {authorization: `Bearer ${c.id}.${c.chave}`} : {}), 'x-forwarded-for': `10.0.0.${++ip % 250}`, ...cab}, body: corpo && JSON.stringify(corpo)}); return {st: r.status, ...(await r.json().catch(() => ({})))}; };
 let ip = 0;
 async function jogador(o, c, op) {
@@ -74,12 +76,19 @@ await caso('a praça: entrar, andar, frase e sair', async () => {
   A = await jogador({n: 'ANA', g: 'F'}); B = await jogador({n: 'BETO'}); const e = await A.espera('entra'); assert.equal(e[1][0], B.id); assert.equal(e[1][1].n, 'BETO');
   B.manda('anda', 23, 24, 1); assert.deepEqual((await A.espera('anda'))[1], [[B.id, 23, 24, 1]]); B.manda('anda', 999, 1); B.manda('anda', 'x', {}); B.manda('frase', 3); assert.deepEqual(await A.espera('frase'), ['frase', B.id, 3]);
   B.manda('cara', 'heart'); await A.espera('cara'); B.manda('cara', '<b>'); B.manda('constructor'); B.manda('__proto__', 1); B.ws.send('lixo'); B.ws.send('{}'); await dorme(200); assert.equal(A.tem('anda').length + A.tem('cara').length, 0);
-  B.manda('texto', 'vamos pescar?'); assert.deepEqual(await A.espera('texto'), ['texto', B.id, 'vamos pescar?', 0]); B.manda('texto', 'me chama no zap'); assert.deepEqual(await B.espera('nao'), ['nao', 'contato']);
+  B.manda('texto', 'vamos pescar?'); assert.deepEqual(await B.espera('nao'), ['nao', 'longe'], 'na rua, só frase pronta'); await dorme(100); assert.equal(A.tem('texto').length, 0);
   const d = await jogador({n: 'DUDA'}); await A.espera('entra'); d.ws.close(); assert.equal((await A.espera('sai'))[1], d.id); await B.espera('sai');
 });
 await caso('amizade, visita e carta', async () => {
   B.manda('visita', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'longe'], 'só amigo visita');
   B.limpa(); A.manda('amigo', 'pedir', B.id); await B.espera('amigos', m => m[1][0]?.id === A.id && !m[1][0].pedi); B.manda('amigo', 'aceita', A.id); await A.espera('novoAmigo'); await A.espera('amigos', m => m[1][0]?.ok);
+  // Palavras próprias: só com 18 anos ou mais, os dois.
+  B.manda('texto', 'vamos pescar?', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'idade']); B.manda('idade', 18); assert.deepEqual(await B.espera('idade'), ['idade', 1]); B.manda('texto', 'oi', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'idade'], 'um só não basta');
+  A.manda('idade', 18); await A.espera('idade'); B.manda('texto', 'vamos pescar?', A.id); assert.deepEqual(await A.espera('texto'), ['texto', B.id, 'vamos pescar?', 1]); B.manda('texto', 'me chama no zap', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'contato']);
+  A.manda('idade', 0); await A.espera('idade'); B.manda('texto', 'e agora?', A.id); assert.deepEqual(await B.espera('nao'), ['nao', 'idade']);
+  // O convite: quem aceita recebe o lugar; sem convite, não há aonde ir.
+  A.manda('vou', B.id); assert.deepEqual(await A.espera('nao'), ['nao', 'longe']); B.manda('convite', A.id, 1); assert.deepEqual(await A.espera('convite'), ['convite', B.id, 1]); assert.deepEqual(await B.espera('convidou'), ['convidou', 1]);
+  A.manda('vou', B.id); const v = await A.espera('vai'); assert.deepEqual([v[1], v[2]], [B.id, 'rua']); await B.espera('vem'); A.manda('vou', B.id); await A.espera('nao');
   B.manda('visita', A.id); assert.equal((await A.espera('campainha'))[1], B.id); A.manda('porta', B.id, 1, CASA); const en = await B.espera('entrou'); assert.deepEqual(en[3], CASA); await A.espera('chegou');
   B.manda('casa', 100, 90, 1); assert.deepEqual(await A.espera('casa'), ['casa', B.id, 100, 90, 1, 0]); A.manda('frase', 0); await B.espera('frase'); B.manda('casaSai'); await A.espera('casaFim'); A.manda('porta', B.id, 1, CASA); await dorme(100); assert.equal(B.tem('entrou').length, 0, 'sem campainha ninguém entra');
   B.ws.close(); await A.espera('amigoOff'); A.manda('carta', B.id, 2, 'Tomate'); await A.espera('foi'); A.manda('carta', B.id, 1, 'Milho'); assert.deepEqual(await A.espera('nao'), ['nao', 'presente']);
@@ -105,8 +114,8 @@ await caso('contas falsas não calam ninguém', async () => {
   await dorme(100); assert.equal(C.tem('calado').length, 0); assert.ok((await banco.q('SELECT count(*)::int AS n FROM denuncia'))[0].n >= 8, 'mas ficam guardadas'); for (const j of l) j.ws.close(); await dorme(100);
 });
 await caso('três denúncias calam por um dia', async () => {
-  const l = [await jogador({n: 'EVA'}), await jogador({n: 'FAB'}), await jogador({n: 'GIL'})]; await banco.q("UPDATE conta SET criada = now() - interval '3 days'"); C.limpa(); C.manda('texto', 'oi gente'); for (const j of l) { j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); } await C.espera('calado'); l[0].limpa(); C.manda('frase', 1); await C.espera('calado');
-  const [d] = await banco.q('SELECT falas FROM denuncia ORDER BY id DESC LIMIT 1'); assert.ok(d.falas.includes('oi gente')); C.ws.close(); C = await jogador({n: 'CAIO'}, C.c); await C.espera('calado'); for (const j of l) j.ws.close();
+  const l = [await jogador({n: 'EVA'}), await jogador({n: 'FAB'}), await jogador({n: 'GIL'})]; await banco.q("UPDATE conta SET criada = now() - interval '3 days'"); C.limpa(); C.manda('frase', 7); for (const j of l) { j.manda('denuncia', C.id, 'fala'); await j.espera('denunciou'); } await C.espera('calado'); l[0].limpa(); C.manda('frase', 1); await C.espera('calado');
+  const [d] = await banco.q('SELECT falas FROM denuncia ORDER BY id DESC LIMIT 1'); assert.ok(d.falas.includes('frase 7')); C.ws.close(); C = await jogador({n: 'CAIO'}, C.c); await C.espera('calado'); for (const j of l) j.ws.close();
 });
 await caso('uma cidade só: cada um recebe quem está perto', async () => {
   const a = await jogador({n: 'PERTO1'}), b = await jogador({n: 'PERTO2'}); await a.espera('entra', m => m[1][0] === b.id); a.limpa();
@@ -184,6 +193,14 @@ await caso('opinião, falha e uso, sem dizer de quem', async () => {
   assert.equal((await api('POST', 'opiniao', null, {texto: 'Adorei o gato', versao: '1', idioma: 'pt'})).st, 200); assert.equal((await api('POST', 'opiniao', null, {texto: ''})).st, 400); for (let i = 0; i < 2; i++) await api('POST', 'falha', null, {texto: 'TypeError: x', versao: '1'}); assert.equal((await banco.q('SELECT vezes FROM falha'))[0].vezes, 2);
   await api('POST', 'uso', null, {abriu: 1, outro: 5, jogo: -3}); assert.deepEqual((await banco.q("SELECT evento, vezes FROM uso WHERE evento IN ('abriu', 'outro', 'jogo')")), [{evento: 'abriu', vezes: 1}]);
   assert.deepEqual((await banco.q("SELECT table_name, column_name FROM information_schema.columns WHERE table_name IN ('opiniao', 'falha', 'uso') AND column_name IN ('conta', 'ip', 'de')")), []);
+});
+await caso('o cofre: a diferença conta uma vez, com teto por dia, menos para o dono', async () => {
+  const a = await jogador({j: 'POUPA', n: 'BPOUPA'}); assert.deepEqual(await a.espera('cofre'), ['cofre', null, 0]); a.manda('cofre', 800, 1); assert.deepEqual(await a.espera('cofre'), ['cofre', 800, 1]);
+  a.manda('cofre', 50, 2); assert.deepEqual(await a.espera('cofre'), ['cofre', 850, 2]); a.manda('cofre', 50, 2); assert.deepEqual(await a.espera('cofre'), ['cofre', 850, 2], 'o mesmo número não conta de novo');
+  a.manda('cofre', -2000, 3); assert.deepEqual(await a.espera('cofre'), ['cofre', 0, 3], 'não fica devendo'); a.manda('cofre', 90000, 4); const t = await a.espera('cofre'); assert.ok(t[1] >= 2900 && t[1] <= 3000, 'o teto do dia: ' + t[1]);
+  a.manda('cofre', 'x', 5); a.manda('cofre', 1.5, 6); a.manda('cofre', 5, -1); await dorme(150); assert.equal(a.tem('cofre').length, 0); a.ws.close(); await a.fechou;
+  await banco.q("UPDATE cofre SET em = now() - interval '3 days' WHERE conta = $1", [a.id]); const b = await jogador({j: 'POUPA', n: 'BPOUPA'}, a.c); assert.equal((await b.espera('cofre'))[2], 4); b.manda('cofre', 90000, 5); const u = await b.espera('cofre'); assert.ok(u[1] > 11900 && u[1] < 12100, 'três dias fora enchem a folga: ' + u[1]); b.ws.close();
+  const [d] = await banco.q('SELECT c.id FROM cobertura k JOIN conta c ON c.id = k.conta'); assert.ok(d);
 });
 for (const j of [A, B, C]) j?.ws.close(); await s.parar(); assert.equal(s.filho.exitCode, 0); await banco.apagar();
 process.exit(process.exitCode ?? 0);

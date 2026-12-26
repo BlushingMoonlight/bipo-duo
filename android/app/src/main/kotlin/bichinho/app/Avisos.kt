@@ -67,10 +67,7 @@ class Avisos(private val contexto: Context) {
         // O celular mudou de fuso ou o alarme atrasou para dentro do silêncio.
         val quando = foraDoSilencio(agora)
         if (quando > agora) return alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, alarme(i))
-        notificacoes.createNotificationChannel(
-            NotificationChannelCompat.Builder(CANAL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(ajustes.getString("canal", null)?.ifBlank { null } ?: contexto.getString(R.string.nome)).build(),
-        )
+        canal(contexto)
         val abrir = PendingIntent.getActivity(contexto, 0, Intent(contexto, Tela::class.java), PendingIntent.FLAG_IMMUTABLE)
         val aviso = NotificationCompat.Builder(contexto, CANAL).setSmallIcon(R.drawable.aviso).setColor(contexto.getColor(R.color.laranja))
             .setContentTitle(a.titulo).setContentText(a.texto).setContentIntent(abrir).setAutoCancel(true).build()
@@ -90,9 +87,14 @@ class Avisos(private val contexto: Context) {
 
     companion object {
         const val MAXIMO = 3
-        private const val CANAL = "avisos"
+        const val CANAL = "avisos"
         private const val MINUTO = 60_000L
         private const val TOLERANCIA = 6 * 60 * MINUTO
+
+        fun canal(c: Context) = NotificationManagerCompat.from(c).createNotificationChannel(
+            NotificationChannelCompat.Builder(CANAL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(c.getSharedPreferences("avisos", Context.MODE_PRIVATE).getString("canal", null)?.ifBlank { null } ?: c.getString(R.string.nome)).build(),
+        )
 
         /** Das 22h às 8h, no relógio do celular, nada toca: passa para as 8h. */
         fun foraDoSilencio(ms: Long, fuso: ZoneId = ZoneId.systemDefault()): Long {

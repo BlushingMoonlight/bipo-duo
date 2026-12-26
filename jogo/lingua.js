@@ -4,7 +4,7 @@ const NAMES={pt:"Português",en:"English",es:"Español",fr:"Français",de:"Deuts
 let L="pt";try{L=localStorage.getItem("mopalu-lang")||""}catch{}if(!has(L)||!NAMES[L]){const l=(navigator.languages||[navigator.language||"en"]).map(s=>s.slice(0,2).toLowerCase()).find(k=>NAMES[k]&&has(k));L=l||(has("en")?"en":"pt")}
 let M=new Map(),pats=[],cache=new Map(),nodes=[],cb=()=>{};
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-function load(){M=new Map();pats=[];cache=new Map();const d=D[L];if(!d)return;K.forEach((k,i)=>{const v=d[i];if(!v)return;if(/\{\d\}/.test(k)){const ord=[...k.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);pats.push({re:new RegExp("^"+k.split(/\{\d\}/).map(esc).join("(.+?)")+"$"),v,ord,n:k.replace(/\{\d\}/g,"").length})}else M.set(k,v)});pats.sort((a,b)=>b.n-a.n)}
+function load(){M=new Map();pats=[];cache=new Map();const d=D[L];if(!d)return;K.forEach((k,i)=>{const v=d[i];if(!v)return;if(/\{\d\}/.test(k)){const ord=[...k.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);pats.push({re:new RegExp("^"+k.split(/\{\d\}/).map(esc).join(/* "2 de 3" é só de número: senão "Flor de cerejeira" vira "2 sur 3" */k==="{0} de {1}"?"(\\d+)":"(.+?)")+"$"),v,ord,n:k.replace(/\{\d\}/g,"").length})}else M.set(k,v)});pats.sort((a,b)=>b.n-a.n)}
 function tr(s){if(L==="pt"||s==null)return String(s??"");s=String(s);if(cache.has(s))return cache.get(s);let o=M.get(s);
  if(o==null){const m=s.match(/^(\d\d\/\d\d) (\d\d)h (.+)$/);if(m)o=`${m[1]} ${m[2]}h ${tr(m[3])}`}
  if(o==null){const m=s.match(/^(.+): (\d+\/\d+)$/);if(m)o=`${tr(m[1])}: ${m[2]}`}

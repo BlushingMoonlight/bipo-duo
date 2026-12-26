@@ -29,7 +29,7 @@ const principal = html.slice(html.indexOf('<main')).replace(/<(style|script|svg)
 for (const [, bruto] of principal.matchAll(/>([^<]*)</g)) { const s = bruto.trim().replace(/\s+/g, ' '); if (/[a-zà-ú]{3}/.test(s) && !juntos.has(s) && s !== 'Mopalu') erros.push(`jogo/${arq}: falta no idiomas/pt.json: "${s}"`); }
 }
 if (ler('jogo/textos.js') !== montado) erros.push('jogo/textos.js está velho: rode node scripts/textos.mjs');
-const tem = new Set(pt), SO_CODIGO = new Set(['melhor amig', 'a corrida', 'a estátua', 'Já ganhou o máximo de pontos hoje.', 'Téo: ', 'Bearer {0}.{1}']);
+const tem = new Set(pt), SO_CODIGO = new Set(['melhor amig', 'a corrida', 'a estátua', 'Já ganhou o máximo de moedas hoje.', 'Téo: ', 'Bearer {0}.{1}']);
 const letra = s => s.length > 1 && /[a-zà-úA-ZÀ-Ú]{2}/.test(s) && (/[A-ZÀ-Ú]/.test(s[0]) || / /.test(s) || /[à-úç]/.test(s)) &&
   !/^#|^rgba|px |^M\d|sans-serif|evenodd|destination|source-over|^Arrow|Enter$|pointer|visibility|mousedown|[{}<>=]|\|/.test(s) && !/^[A-Z0-9\-\s.!?+/:'’()]+$/.test(s);
 for (const f of js) {

@@ -108,6 +108,7 @@ class Tela : ComponentActivity() {
         // Numa WebView antiga demais para isto, o jogo abre do mesmo jeito, só sem a cópia e sem os avisos.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             if (SERVIDOR.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(w, "window.MOPALU_SERVIDOR=${JSONObject.quote(SERVIDOR)}", setOf(ORIGEM))
+            if (BuildConfig.DONO) WebViewCompat.addDocumentStartJavaScript(w, "window.MOPALU_DONO=true", setOf(ORIGEM))
             copia.ler()?.let { WebViewCompat.addDocumentStartJavaScript(w, Copia.repor(it), setOf(ORIGEM)) }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -137,6 +138,7 @@ class Tela : ComponentActivity() {
                     avisos.guardar(m.optJSONArray("l") ?: JSONArray(), m.optString("canal"))
                     if (!aberta) avisos.agendar()
                 }
+                "longe" -> Longe.guardar(this, m)
                 "perguntar" -> perguntar(m)
                 "ligar" -> if (m.optBoolean("v")) ligar(nosAjustes = true) else { avisos.ligado = false; responder() }
             }
@@ -205,6 +207,7 @@ class Tela : ComponentActivity() {
         super.onStart()
         aberta = true
         avisos.cancelar()
+        Longe.limpar(this)
         web?.let { it.onResume(); calar(it, false) }
         responder()
     }
@@ -214,6 +217,7 @@ class Tela : ComponentActivity() {
         // A página percebe que saiu da tela, salva e manda os avisos em dia; até lá valem os do último minuto.
         web?.let { calar(it, true); it.onPause() }
         avisos.agendar()
+        Longe.ligar(this, avisos.ligado && avisos.permitido)
         super.onStop()
     }
 

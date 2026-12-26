@@ -47,12 +47,16 @@ flowchart TD
   terraco -->|o dono abre ou fecha| aberto
 ```
 
-No saguão, nos corredores e no terraço, um jogador vê o outro andar e falar. Se o dono fecha o terraço, quem está lá desce para o saguão.
+O elevador mostra quantos moram em cada andar e de que países são. No saguão, nos corredores e no terraço, um jogador vê o outro andar e falar. Se o dono fecha o terraço, quem está lá desce para o saguão.
 
 ## O dono da cobertura
 
 O servidor sabe o nome de jogador do dono pela variável `DONO` ([`dokploy.md`](../dokploy.md)). A primeira conta que entra com esse nome fica com a
-cobertura para sempre, mesmo que troque de nome. Ninguém compra nem ganha a cobertura.
+cobertura para sempre, mesmo que troque de nome. Ninguém compra nem ganha a cobertura. O aplicativo do dono ([`novidades.md`](novidades.md)) mostra a
+cobertura também sem servidor, só no aparelho dele.
+
+A cobertura já vem mobiliada, uma vez só, com janelas largas para a cidade. Em cima cabem também a Sala de banho e, embaixo, o Jardim de inverno e a Sala
+de jogos, quando a obra fica pronta.
 
 ## Uma cidade só
 

@@ -21,7 +21,7 @@ const casos = {
     });
     assert.deepEqual(r.ruins, []); assert.ok(r.lados[1] > 1.6 * r.lados[0], `o leste tem ${r.lados}`);
     // a pé, da fonte até a Vila Velha, e a coleta aparece em todas as regiões
-    assert.deepEqual(await j.jogo(({P, T}) => { T.shut(); T.place(T.my, 50, 36); T.tick(.05); const l = T.route(22, 24, 118, 45).at(-1), M = P.MUNDO; return [l, new Set(M.itens.map(o => M.T.regiao(o.x, o.y))).size, M.itens.length > 180]; }), [[118, 45], 10, true]);
+    assert.deepEqual(await j.jogo(({P, T}) => { T.shut(); T.place(T.my, 50, 36); T.tick(.05); const l = T.route(22, 24, 118, 45).at(-1), M = P.MUNDO; return [l, new Set(M.itens.map(o => M.T.regiao(o.x, o.y))).size, M.itens.length > 180]; }), [[118, 45], 17, true]);
     return j;
   },
   async 'passagens: sem a ferramenta não abre, com ela abre e fica aberta'({abre}) {
@@ -94,7 +94,7 @@ const casos = {
     const r = await j.jogo(({P, T, S}) => {
       const M = P.MUNDO, u = M.MU(), v = {}; T.place(T.my, 50, 36); T.tick(.05); const o = M.itens.find(o => M.T.M.free(o.x, o.y)); T.place(T.my, o.x, o.y); const q = M.reach(); v.nome = q[0] === o.n; q[1](); v.pan = S.pz.pan[o.n]; v.sumiu = !M.vivo(o); T.shut();
       for (const c of M.H.CO) { for (const i of c.l) { S.pz.pan[i] = 1; u.it[i] = 1; } M.museu(); T.menu.opts.find(q => q[0] === c.n)[1](); T.menu.art(100); T.menu.opts[0][1](); if (!u.co.includes(c.id) || !S.pz.fur[c.f]) v.ruim = c.id; T.shut(); }
-      const p = S.pts; M.usa(M.T.porId.moinho); v.moinho = S.pts - p; M.usa(M.T.porId.moinho); v.umaVez = S.pts - p; T.shut(); M.usa(M.T.porId.balao); T.menu.opts[0][1](); v.praca = [T.my.x, T.my.y];
+      S.pz.eco.xp = 1e7; const p = S.pts; M.usa(M.T.porId.moinho); v.moinho = S.pts - p; M.usa(M.T.porId.moinho); v.umaVez = S.pts - p; T.shut(); M.usa(M.T.porId.balao); T.menu.opts[0][1](); v.praca = [T.my.x, T.my.y];
       T.place(T.my, 118, 45); M.usa(M.T.porId.recados); v.recados = T.menu.opts.length; const rec = u.rec.l[0]; S.pz.pan[rec.n] = 9; T.menu.opts[0][1](); v.feito = rec.f; T.shut();
       u.bi = M.H.BI.map((_, i) => i); for (const b of M.H.BI) { T.place(T.my, b.x, b.y); let k = 6; while (k-- && M.reach()?.[0] !== 'Cavar') { M.reach()?.[1](); T.shut(); T.scene = null; T.place(T.my, b.x, b.y); } M.reach()?.[1](); T.shut(); } v.caixas = u.cav.length;
       u.est = [2, 2, 2, 2]; [3, 1, 0, 0].forEach((d, i) => { while (u.est[i] !== d) M.usa(M.T.porId['est' + i]); }); M.usa(M.T.porId.alcapao); v.estatuas = u.do.alcapao; T.shut(); return v;
@@ -102,6 +102,67 @@ const casos = {
     assert.deepEqual(r, {nome: true, pan: 1, sumiu: true, moinho: 80, umaVez: 80, praca: [22, 24], recados: 4, feito: 1, caixas: 12, estatuas: 1});
     for (const [n, f] of [['caderno', '({P})=>P.MUNDO.caderno(1)'], ['mapa-leste', '({P,T})=>{T.shut();T.place(T.my,118,45);P.MUNDO.MU().fg=[...Array(400).keys()];P.MUNDO.mapa()}']]) { await j.jogo(f); await j.pg.waitForTimeout(500); await j.foto(n); }
     return j;
+  },
+  async 'mar do sul: a barca, os cais, o que há em cada lugar e a densidade'({abre}) {
+    const j = await abreCidade(abre);
+    const r = await j.jogo(({P, T, S}) => {
+      const M = P.MUNDO, H = M.H, t = M.T, G = t.M, I = P.ILHAS, u = M.MU(), f = [], livre = (x, y) => t.alcance[y * G.N + x], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); };
+      for (const i of H.ILHAS) if (!livre(...i.p)) f.push('cais ' + i.id);
+      // Da Costa Quebrada para cada lugar e de volta, pela barca; a ilhota só depois dos sete.
+      T.shut(); T.scene = null; T.place(T.my, 124, 70); I.usa(t.porId.barca_costa); if (T.menu.opts.some(o => o[0] === 'Ilhota sem nome')) f.push('ilhota cedo demais');
+      for (const i of H.ILHAS) { I.usa(t.porId.barca_costa); const o = T.menu.opts.find(o => o[0] === i.n); if (!o) { f.push('sem barca para ' + i.id); continue; } o[1](); T.shut(); corre(.3); if (t.regiao(T.my.x, T.my.y) !== i.id || !M.mar() || M.fundo()) f.push('chegou errado ' + i.id); I.usa(t.porId['barca_' + i.id]); T.menu.opts.find(o => o[0] === 'Porto quebrado')[1](); T.shut(); if (M.mar()) f.push('não voltou de ' + i.id); }
+      // Tudo o que tem nome responde, e nada quebra ao desenhar.
+      for (const o of t.O) if (o.id && I.nome(o)) { T.shut(); T.scene = null; if (!I.usa(o)) f.push('sem resposta: ' + o.id); T.shut(); T.scene = null; }
+      const de = {}; for (let y = 0; y < G.NH; y++) for (let x = 44; x < G.N; x++) if (livre(x, y) && ![10, 15].includes(G.at(x, y))) { const q = t.regiao(x, y); (de[q] ??= [0, 0])[0]++; } for (const o of t.O) { const q = t.regiao(o.x, Math.min(o.y, G.NH - 1)); if (de[q]) de[q][1]++; }
+      const pouco = ['costa', 'porto', 'coco', 'vulcao', 'flor', 'gelo', 'pirata', 'estrela'].filter(k => de[k][1] / de[k][0] < .3); if (pouco.length) f.push('vazio: ' + pouco.map(k => k + ' ' + Math.round(de[k][1] / de[k][0] * 100)));
+      // Cinco achados por lugar, e todos nascem lá.
+      for (const i of H.ILHAS.slice(0, 7)) { if (H.IT.filter(a => a.r[0] === i.id).length !== 5) f.push('achados ' + i.id); if (!M.itens.some(o => t.regiao(o.x, o.y) === i.id)) f.push('nada nasce em ' + i.id); }
+      // De terra firme não se anda até as ilhas: a tela explica.
+      T.place(T.my, 22, 24); P.LAR.guia([66, 176]); if (T.menu?.title !== 'Barca') f.push('sem aviso'); T.shut(); I.mapa(); T.scene.over(); P.key('B'); return f;
+    });
+    assert.deepEqual(r, []); await j.jogo(({T}) => T.place(T.my, 66, 158)); await j.foto('porto-do-mundo'); return j;
+  },
+  async 'casa de aluguel sem internet: aluga, presente, festa, lembrança e bom humor'({abre}) {
+    const j = await abreCidade(abre);
+    const r = await j.jogo(({P, T, S}) => {
+      const I = P.ILHAS, z = S.pz, r = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, op = n => { const o = T.menu?.opts.find(q => q[0] === n); if (!o) throw Error(`sem "${n}" em ${T.menu?.title}`); o[1](); }; T.shut(); T.scene = null;
+      r.casas = I.ALK.map(t => { const c = I.interior(t); return c.ks.every(k => c.cs[k].rm.length >= 2) && c.cs.sala.rm.length >= 6; });
+      S.pts = 4000; I.usa({id: 'alu_lago'}); op('Alugar'); op('10 dias'); op('Alugar sozinho'); r.semSaldo = z.alu; T.shut(); S.pts = 6000; I.usa({id: 'alu_lago'}); op('Alugar'); op('10 dias'); op('Alugar sozinho'); r.pagou = S.pts; r.t = z.alu.t; T.shut();
+      I.usa({id: 'alu_lago'}); op('Entrar'); r.dentro = !!T.scene?.room; r.presente = z.pan['Truta-espelho']; T.scene = null; T.shut(); I.usa({id: 'alu_lago'}); op('Entrar'); r.umSo = z.pan['Truta-espelho']; T.scene = null; T.shut();
+      I.usa({id: 'alu_lago'}); op('Dar uma festa'); T.shut(); I.usa({id: 'alu_lago'}); r.umaFesta = T.menu.opts.some(o => o[0] === 'Dar uma festa'); T.shut(); I.usa({id: 'alu_vidro'}); r.umaDeCada = T.menu.opts.some(o => o[0] === 'Alugar'); T.shut();
+      S.t += 10 * 864e5; corre(3); r.fim = [z.alu, z.fur.lagom0, T.menu?.title]; T.shut(); z.humD = 0; corre(2); r.humor = z.humD > 0; T.shut();
+      // Online: o dia é o do servidor, a estadia que acabou não premia de novo, e a de sem internet não se perde.
+      const D0 = 21000, fim = D0 + 3, R = I.R; R.aluguel(['lago', fim, [], D0 - 7, 0], {}, [], D0); r.on = I.alugada?.t; corre(2); r.on2 = I.alugada?.t; R.aluguel(['lago', fim, [], D0 - 7, 0], {}, [], fim); corre(2); T.shut(); R.aluguel(['lago', fim, [], D0 - 7, 0], {}, [], D0); corre(2); r.umaVez = [z.fur.lagom0, z.alu]; T.shut();
+      I.comecou({t: 'farol', d: 30, n: []}); T.shut(); R.aluguel(['lago', fim + 5, [], D0, 0], {}, [], D0); r.fica = z.alu.t;
+      // Voltar o relógio não faz o dia dos prêmios recomeçar.
+      const u = I.usa, pts = () => S.pts; S.pts = 100; u({id: 'bauP'}); T.shut(); const um = pts(); S.t += 864e5; u({id: 'bauP'}); T.shut(); const dois = pts(); S.t -= 864e5; u({id: 'bauP'}); T.shut(); S.t += 864e5; u({id: 'bauP'}); T.shut(); r.relogio = [um > 100, dois > um, pts() === dois]; return r;
+    });
+    assert.deepEqual(r, {casas: [true, true, true, true, true], semSaldo: null, pagou: 1000, t: 'lago', dentro: true, presente: 1, umSo: 1, umaFesta: false, umaDeCada: false, fim: [null, 1, 'A estadia acabou'], humor: true, on: 'lago', on2: 'lago', umaVez: [2, null], fica: 'farol', relogio: [true, true, true]}); return j;
+  },
+  async 'o dono sem servidor: a cobertura duplex, os atalhos, e nada disso para os outros'({abre}) {
+    const j = await abre({dono: true}); await j.cidade();
+    const r = await j.jogo(({P, T, S}) => {
+      const z = S.pz, f = [], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }; T.shut(); T.scene = null; z.cobV = 0; corre(2.5); const o = T.menu?.title; T.menu.opts[0][1](); T.menu.opts[0][1]();
+      const r = {o, cob: z.lar.cob, baixo: T.scene.KS.join(), piano: z.cs.sala.rm.some(m => m.i === 'cauda1')}; T.scene.troca(); r.cima = T.scene.KS.join(); T.scene = null;
+      // Todo atalho leva a algum lugar, sem erro e sem prender.
+      P.NOV.lista(); const g = T.menu.opts.length - 1; for (let i = 0; i < g; i++) { P.NOV.lista(); T.menu.opts[i][1](); const n = T.menu.opts.length - 1; for (let k = 0; k < n; k++) { T.shut(); T.scene = null; P.NOV.lista(); T.menu.opts[i][1](); const nome = T.menu.opts[k][0]; T.menu.opts[k][1](); corre(.2); if (!T.menu && !T.scene && !P.MUNDO.fora() && i > 2) f.push(nome); } }
+      T.shut(); T.scene = null; r.f = f; return r;
+    });
+    assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: []}); await j.fechar();
+    const k = await abreCidade(abre); assert.deepEqual(await k.jogo(({P, T}) => { T.shut(); P.NOV.lista(); T.menu.opts[0][1](); return [P.REDE.dono, T.menu.opts.some(o => o[0] === 'A cobertura duplex')]; }), [false, false]); return k;
+  },
+  async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {
+    const j = await abreCidade(abre);
+    const r = await j.jogo(({P, T, S}) => {
+      const z = S.pz, N = P.NOV, r = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, op = n => T.menu.opts.find(o => o[0] === n)[1](); T.shut(); T.scene = null; S.pts = 6000;
+      N.obras(); op('Sala de jogos'); op('Começar a obra'); T.shut(); r.pagou = S.pts <= 1000; corre(3); r.hoje = !!z.obras.jogos; T.shut(); S.t += 864e5; corre(2.5); r.amanha = [!!z.obras.jogos, T.menu?.title]; T.shut(); P.LAR.visit(); r.planta = T.scene.KS.includes('jogos') && z.cs.jogos.rm.length >= 6; T.scene = null;
+      for (const k of ['estufa', 'spa']) z.obras[k] = 1; P.CASA.meus(); r.cheias = ['jogos', 'estufa', 'spa'].map(k => z.cs[k].rm.length === P.CASA.KIT[k].rm.length);
+      const t0 = S.t, chaves = a => a.map(d => { S.t = Date.parse(d + 'T12:00Z'); return N.est().k; }); r.est = [new Set(chaves(['2026-11-21', '2026-12-01', '2027-01-31', '2027-02-19'])).size, new Set(chaves(['2027-02-20', '2027-02-21', '2027-05-20'])).size, new Set(chaves(['2026-12-25', '2027-12-25'])).size]; S.t = t0; z.est = {a: [], p: []};
+      let d = 0; while (N.est().a.length < 6 && d++ < 5) { for (const q of N.tres()) { T.shut(); T.place(T.my, ...q); corre(.1); } S.t += 864e5; T.shut(); } r.colecao = [N.est().a.length, new Set(N.est().a).size, z.fur[N.CE[N.est().s][2]], z.ins.includes('estacao'), d]; T.shut();
+      r.salas = Object.keys(N.SF).map(k => { N.sala(k); const n = T.scene.z?.cs?.sala.rm.length ?? 6; T.scene = null; return n >= 5; });
+      z.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 6, ga: 0}]; P.ECO.contrata(() => {}); op('Cuidador de bichos'); op('Contratar'); r.pet = z.bichos[0].fo === z.bichos[0].ca && z.bichos[0].fo > 0; T.shut(); return r;
+    });
+    assert.deepEqual(r, {pagou: true, hoje: false, amanha: [true, 'Obra pronta!'], planta: true, cheias: [true, true, true], est: [1, 1, 2], colecao: [6, 6, 1, true, 2], salas: Array(6).fill(true), pet: true}); return j;
   },
   async 'os textos do leste nos 8 idiomas'({abre}) {
     const j = await abreCidade(abre);
@@ -132,6 +193,6 @@ const casos = {
 const s = await ligar(), nav = await navegador(false); let ruim = 0;
 for (const [nome, f] of Object.entries(casos)) {
   if (process.env.SO && !nome.includes(process.env.SO)) continue; let j; const t = Date.now();
-  try { j = await f({abre: () => abrir(nav, s.url).then(q => (j = q))}); assert.deepEqual(j.erros, []); console.log(`ok   ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { ruim++; console.log(`RUIM ${nome}: ${e.message.slice(0, 1500)}\n`, j?.erros ?? []); } finally { await j?.fechar().catch(() => {}); }
+  try { j = await f({abre: o => abrir(nav, s.url, o).then(q => (j = q))}); assert.deepEqual(j.erros, []); console.log(`ok   ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { ruim++; console.log(`RUIM ${nome}: ${e.message.slice(0, 1500)}\n`, j?.erros ?? []); } finally { await j?.fechar().catch(() => {}); }
 }
 await nav.close(); await s.parar(); process.exit(ruim ? 1 : 0);

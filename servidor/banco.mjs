@@ -20,5 +20,8 @@ export async function abrirBanco(url) {
       console.log(`Migração ${nome} feita.`);
     }
   } finally { await c.query('SELECT pg_advisory_unlock(72001)').catch(() => {}); c.release(); }
-  return {q: async (sql, v) => (await pool.query(sql, v)).rows, fim: () => pool.end()};
+  return {q: async (sql, v) => (await pool.query(sql, v)).rows,
+    /** Tudo ou nada: `f` recebe o q da transação. O que ela joga desfaz tudo. */
+    async tx(f) { const t = await pool.connect(); try { await t.query('BEGIN'); const r = await f(async (sql, v) => (await t.query(sql, v)).rows); await t.query('COMMIT'); return r; } catch (e) { await t.query('ROLLBACK').catch(() => {}); throw e; } finally { t.release(); } },
+    fim: () => pool.end()};
 }

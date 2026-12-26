@@ -3,6 +3,9 @@
 import crypto from 'node:crypto';
 import {WebSocketServer} from 'ws';
 import * as R from './regras.mjs';
+import {criarCofre} from './cofre.mjs';
+import {criarFeira} from './feira.mjs';
+import {criarAluguel} from './aluguel.mjs';
 
 const ALFA = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';                      // sem letra que se confunde
 const sorteio = n => Array.from(crypto.randomBytes(n * 2)).filter(b => b < 240).slice(0, n).map(b => ALFA[b % 30]).join('').padEnd(n, 'X');
@@ -21,8 +24,8 @@ class PorRede {
   usa(k, q) { let b = this.m.get(k); if (!b) { if (this.m.size > 20_000) this.m.clear(); this.m.set(k, b = new Balde(this.por, this.folga)); } return b.usa(q); }
 }
 
-export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
-  const {q} = banco, sal = crypto.randomBytes(16);
+export function criarOnline(banco, {chat = false, dono: donoNome = '', sorteia} = {}) {
+  const {q, tx} = banco, sal = crypto.randomBytes(16);
   const rede = p => resumo(Buffer.concat([sal, Buffer.from(String(p.headers['x-forwarded-for'] ?? p.socket.remoteAddress).split(',').at(-1).trim())])).toString('base64url').slice(0, 16);
   const novas = new PorRede(20 / 3600, 20), codigos = new PorRede(10 / 3600, 10), envios = new PorRede(1 / 20, 15), falhas = new PorRede(1 / 10, 10), usos = new PorRede(1 / 10, 10), nomes = new PorRede(1, 40);
 
@@ -36,7 +39,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
   const erro = (st, m) => Object.assign(new Error(m), {st});
   async function quem(id, chave) {
     if (typeof id !== 'string' || typeof chave !== 'string' || id.length > 20 || chave.length > 80) return null;
-    const [c] = await q('SELECT id, chave, silencio_ate FROM conta WHERE id = $1', [id]);
+    const [c] = await q('SELECT id, chave, silencio_ate, adulto FROM conta WHERE id = $1', [id]);
     return c && igual(c.chave, resumo(chave)) ? c : null;
   }
   const dono = async p => { const [id, chave] = String(p.headers.authorization ?? '').replace(/^Bearer /, '').split('.'); const c = await quem(id, chave); if (!c) throw erro(401, 'conta'); return c.id; };
@@ -78,6 +81,14 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
       if (typeof jogo !== 'string' || jogo.length > R.LIMITE.jogo || jogo[0] !== '{') throw erro(400, 'jogo');
       await q('UPDATE conta SET jogo = $2, jogo_em = now(), vista = now() WHERE id = $1', [id, jogo.replaceAll('\u0000', '')]); return {ok: 1};
     },
+    // O aplicativo fechado pergunta de vez em quando o que chegou: só quantos, nunca de quem nem o texto.
+    'GET /api/novo': async p => {
+      const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar');
+      const [r] = await q(`SELECT (SELECT count(*) FROM carta WHERE para = $1 AND lida IS NULL)::int AS carta, (SELECT count(*) FROM amizade WHERE para = $1 AND NOT aceita)::int AS amigo,
+        (SELECT count(*) FROM negocio WHERE conta = $1 AND NOT avisou AND lado = 'vende' AND estado IN ('feito', 'fim') AND outro IS NOT NULL)::int AS venda,
+        (SELECT count(*) FROM fila WHERE conta = $1 AND chamado IS NOT NULL)::int AS vez`, [id]);
+      return r;
+    },
     'DELETE /api/conta': async p => { const id = await dono(p); porId.get(id)?.fecha(4002); await apaga(id); return {ok: 1}; },
     'POST /api/opiniao': async p => { if (!falhas.usa(rede(p), 3)) throw erro(429, 'devagar'); const o = await corpo(p, 8000), t = R.texto(o.texto, 1000); if (t.length < 3) throw erro(400, 'vazia'); await q('INSERT INTO opiniao (texto, versao, idioma) VALUES ($1, $2, $3)', [t, R.texto(o.versao, 20), R.texto(o.idioma, 5)]); return {ok: 1}; },
     'POST /api/falha': async p => {
@@ -95,7 +106,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
   };
   /** Apaga a conta; a casa que ela ainda não tinha aceitado volta para o dono. */
   async function apaga(id) {
-    const l = await q("UPDATE doacao SET estado = 'volta' WHERE para = $1 AND estado = 'espera' RETURNING de", [id]); await q('DELETE FROM conta WHERE id = $1', [id]); predio.esquece([id]);
+    const l = await q("UPDATE doacao SET estado = 'volta' WHERE para = $1 AND estado = 'espera' RETURNING de", [id]); await q('DELETE FROM conta WHERE id = $1', [id]); await aluguel.orfaos(); predio.esquece([id]);
     for (const {de} of l) if (on(de)) await mandaCorreio(on(de));
   }
   /** Reserva o nome do jogador e o do bichinho para a conta. Devolve o que não deu, {j, p}, ou null. PALU é o ainda sem nome. */
@@ -165,7 +176,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
     let andares = R.ANDARES, cob = null, fechou = false, fila = Promise.resolve();                       // cob: {id, eu, aberto}
     const emFila = f => { const r = fila.then(f); fila = r.catch(() => {}); return r; };
     const oculto = (o, id) => o.bloq.has(id) || o.bloqPor.has(id);
-    const cartao = (o, v) => oculto(o, v.id) ? null : [v.id, v.eu.j, v.eu.n, v.eu.f, v.eu.c, on(v.id) ? 1 : 0];
+    const cartao = (o, v) => oculto(o, v.id) ? null : [v.id, v.eu.j, v.eu.n, v.eu.f, v.eu.c, on(v.id) ? 1 : 0, v.eu.i ?? '', v.eu.p ?? '', v.eu.dp ?? ''];
     const conta0 = a => { let n = 0; for (let k = 1; k <= a; k++) for (let i = 0; i < R.PORTAS; i++) if (R.portaBoa(k, i, a)) n++; return n; };
     /** Lotou, nasce um andar; esvaziou, volta, mas nunca abaixo de quem mora no alto. */
     function mede() {
@@ -242,6 +253,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
   const paraCasa = (p, m) => { for (const o of dentro(p)) if (o !== p && ve(p, o)) o.manda(m); };
   function saiCasa(p) {
     const c = p.casa; if (!c) return;
+    // Na casa alugada não há anfitrião: quem fica continua lá.
+    if (c.alu) { p.casa = null; c.gente.delete(p); if (c.dono === p) { [c.dono] = c.gente; if (!c.dono) return; c.gente.delete(c.dono); } for (const o of [c.dono, ...c.gente]) o.manda(['casaFim', p.id]); return; }
     if (c.dono === p) { for (const o of c.gente) { o.casa = null; o.manda(['casaFim', p.id]); } p.casa = null; }
     else { c.gente.delete(p); p.casa = null; c.dono.manda(['casaFim', p.id]); for (const o of c.gente) o.manda(['casaFim', p.id]); if (!c.gente.size) c.dono.casa = null; }
   }
@@ -258,6 +271,9 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
   const amigos = (p, id) => p.amigos.get(id) === true;
   const avisaAmigos = (p, m) => { for (const [id, ok] of p.amigos) if (ok) { const o = on(id); if (o && ve(p, o)) o.manda(m); } };
 
+  const cofre = criarCofre({q, semTeto: id => predio.dono(id)});
+  const feira = criarFeira({q, tx, cofre, on, ve, sorteia, viuCasa: (p, id) => p.visitou.has(id)});
+  const aluguel = criarAluguel({q, tx, cofre, on, ve, amigos, convida: p => { p.pede.n = Math.max(p.pede.n, 1); fazer.convite(p, null, 4); }});
   const pesos = new Map();                                         // conta denunciada -> redes que pesam, com a hora; só na memória
   const fazer = {
     anda(p, x, y, m) {
@@ -280,14 +296,26 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
     async eu(p, o) {
       const b = R.bicho(o); if (!b) return; if (!p.veste.usa()) return depois(p, 'eu', () => fazer.eu(p, o), 2500);
       if (b.n !== p.eu.n || b.j !== p.eu.j) { if (!p.troca.usa()) return p.manda(['nao', 'calma']); const nao = await reserva(p.id, b); if (nao) { p.manda(['nomes', nao]); if (nao.j) b.j = p.eu.j; if (nao.p) b.n = p.eu.n; } }
-      const porta = ['j', 'n', 'f', 'c'].some(k => b[k] !== p.eu[k]); p.eu = b; paraPerto(p, ['eu', p.id, b]); if (porta) predio.mudou(p); await q('UPDATE conta SET eu = $2 WHERE id = $1', [p.id, b]); },
+      const porta = ['j', 'n', 'f', 'c', 'i', 'p', 'dp'].some(k => b[k] !== p.eu[k]); p.eu = b; paraPerto(p, ['eu', p.id, b]); if (porta) predio.mudou(p); await q('UPDATE conta SET eu = $2 WHERE id = $1', [p.id, b]); },
     frase(p, n) { if (calado(p)) return p.manda(['calado']); if (!Number.isInteger(n) || n < 0 || n >= R.FRASES || !p.fala.usa()) return; p.disse(`frase ${n}`); (p.casa ? paraCasa : paraPerto)(p, ['frase', p.id, n]); },
     cara(p, k) { if (calado(p) || !R.CARAS.includes(k) || !p.fala.usa()) return; (p.casa ? paraCasa : paraPerto)(p, ['cara', p.id, k]); },
+    /** Palavras próprias: só entre dois amigos, os dois com 18 anos ou mais. Na rua, só as frases prontas. */
     texto(p, s, id) {
-      if (!chat) return; if (calado(p)) return p.manda(['calado']); 
+      if (!chat) return; if (calado(p)) return p.manda(['calado']);
+      const o = on(id); if (!amigos(p, id) || !o || !ve(p, o)) return p.manda(['nao', 'longe']); if (!p.adulto || !o.adulto) return p.manda(['nao', 'idade']);
       const f = R.fala(s); if (f.nao) return p.manda(['nao', f.nao]); if (!p.fala.usa(1.5)) return p.manda(['nao', 'calma']);
-      p.disse(f.texto);
-      if (id != null) { const o = on(id); if (!amigos(p, id) || !o || !ve(p, o)) return p.manda(['nao', 'longe']); o.manda(['texto', p.id, f.texto, 1]); } else (p.casa ? paraCasa : paraPerto)(p, ['texto', p.id, f.texto, 0]);
+      p.disse(f.texto); viu(p, o); viu(o, p); o.manda(['texto', p.id, f.texto, 1]);
+    },
+    async idade(p, v) { p.adulto = v === 18; await q('UPDATE conta SET adulto = $2 WHERE id = $1', [p.id, p.adulto]); p.manda(['idade', p.adulto ? 1 : 0]); },
+    /** "Vem aqui!": para um amigo ou para todos os que estão na cidade. Quem aceita recebe o lugar. */
+    convite(p, id, n) {
+      if (calado(p) || !p.pede.usa()) return p.manda(['nao', 'calma']); if (!Number.isInteger(n) || n < 0 || n >= R.CONVITES || p.cena || !['rua', 'saguao', 'terraco'].includes(p.esp)) return p.manda(['nao', 'convite']);
+      const l = (id == null ? [...p.amigos.keys()] : [id]).filter(k => amigos(p, k)).map(on).filter(o => o && ve(p, o)); if (!l.length) return p.manda(['nao', 'longe']);
+      for (const o of l) { o.convites.set(p.id, Date.now()); o.manda(['convite', p.id, n]); } p.manda(['convidou', l.length]);
+    },
+    vou(p, id) {
+      const o = on(id), t = p.convites.get(id); p.convites.delete(id); if (!t || Date.now() - t > 120_000 || !amigos(p, id) || !o || !ve(p, o) || o.cena) return p.manda(['nao', 'longe']);
+      p.salto.n = Math.max(p.salto.n, 1); p.manda(['vai', id, o.esp, o.x, o.y]); o.manda(['vem', p.id]);
     },
     async amigo(p, acao, id) {
       if (typeof id !== 'string' || id === p.id || id.length > 20) return; const o = on(id);
@@ -305,18 +333,30 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
     porta(p, id, ok, casa) {
       const o = on(id), t = p.toc.get(id); p.toc.delete(id); if (!o || !t || Date.now() - t > 40_000 || !ve(p, o)) return;
       if (!ok) return o.manda(['nao', 'ocupado']);
-      const c = R.casa(casa); if (!c || p.casa && p.casa.dono !== p || p.casa?.gente.size >= 3 || p.casa && [...p.casa.gente].some(k => !ve(k, o))) return o.manda(['nao', 'ocupado']);
+      const c = feira.semRaro(R.casa(casa), p); if (!c || p.casa && (p.casa.dono !== p || p.casa.alu) || p.casa?.gente.size >= 3 || p.casa && [...p.casa.gente].some(k => !ve(k, o))) return o.manda(['nao', 'ocupado']);
       saiCasa(o); p.casa ??= {dono: p, gente: new Set()}; p.casa.gente.add(o); o.casa = p.casa; for (const k of dentro(o)) if (k !== o) { viu(o, k); viu(k, o); }
       o.manda(['entrou', p.id, p.eu, c, [...p.casa.gente].filter(k => k !== o).map(k => [k.id, k.eu])]); paraCasa(o, ['chegou', o.id, o.eu]); conta('visita').catch(() => {});
+      if (!o.visitou.has(p.id)) { o.visitou.add(p.id); for (const k of [o, p]) feira.soma(k.id, 'amizade', 3, 100).catch(() => {}); }
     },
     casa(p, x, y, f, a) { if (p.casa && Number.isInteger(x) && Number.isInteger(y) && x >= -20 && x < 1200 && y >= 0 && y < 200) paraCasa(p, ['casa', p.id, x, y, f ? 1 : 0, a ? 1 : 0]); },
     casaSai(p) { saiCasa(p); },
+    /** Entrou na casa que alugou: quem divide com ele e já está lá dentro aparece. */
+    async alu(p) {
+      const a = p.muda.usa() && await aluguel.dele(p.id); if (!a) return; saiCasa(p);
+      const o = [...porId.values()].find(k => k !== p && k.casa?.alu === a.id && k.casa.dono === k && [k, ...k.casa.gente].every(z => ve(p, z)));
+      if (!o) { p.casa = {dono: p, gente: new Set(), alu: a.id}; return p.manda(['aluCom', []]); }
+      o.casa.gente.add(p); p.casa = o.casa; const l = dentro(p).filter(k => k !== p); for (const k of l) { viu(p, k); viu(k, p); }
+      p.manda(['aluCom', l.map(k => [k.id, k.eu])]); paraCasa(p, ['chegou', p.id, p.eu]);
+    },
     async carta(p, id, frase, item) {
       if (calado(p)) return p.manda(['calado']); if (!amigos(p, id) || !Number.isInteger(frase) || frase < 0 || frase >= R.CARTAS) return p.manda(['nao', 'longe']); const o = on(id); if (p.bloq.has(id) || o && !ve(p, o)) return;
       const [n] = await q("SELECT count(*)::int AS hoje, count(*) FILTER (WHERE para = $2 AND presente IS NOT NULL)::int AS dados, count(*) FILTER (WHERE para = $2)::int AS dele FROM carta WHERE de = $1 AND criada > now() - interval '20 hours'", [p.id, id]);
       if (n.hoje >= 20 || n.dele >= 3) return p.manda(['nao', 'cartas']); const g = item == null ? null : R.presente(item); if (g && n.dados) return p.manda(['nao', 'presente']);
-      await q('INSERT INTO carta (de, para, frase, presente) VALUES ($1, $2, $3, $4)', [p.id, id, frase, g]); p.manda(['foi', id, g]); conta('carta').catch(() => {}); if (o) await mandaCorreio(o);
+      await q('INSERT INTO carta (de, para, frase, presente) VALUES ($1, $2, $3, $4)', [p.id, id, frase, g]); p.manda(['foi', id, g]); conta('carta').catch(() => {}); feira.soma(p.id, 'amizade', 1, 100).catch(() => {}); if (o) await mandaCorreio(o);
     },
+    ...feira.fazer,
+    ...aluguel.fazer,
+    cofre: (p, delta, num) => cofre.acerta(p, delta, num),
     async leu(p, id) { if (Number.isSafeInteger(id)) await q('UPDATE carta SET lida = now() WHERE id = $1 AND para = $2', [id, p.id]); },
     casar(p, id) { const o = on(id); if (calado(p) || !p.pede.usa()) return; if (!amigos(p, id) || !o || !ve(p, o)) return p.manda(['nao', 'longe']); if (!podeCasar(p, o)) return p.manda(['nao', 'casar']); p.noivo = {id, t: Date.now()}; o.manda(['pedido', p.id, p.eu]); },
     casarR(p, id, ok) {
@@ -325,9 +365,9 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
       p.eu.b = o.eu.b = true; p.manda(['casou', o.id, o.eu]); o.manda(['casou', p.id, p.eu]); conta('casamento').catch(() => {});
     },
     async doar(p, id, casa) {
-      const c = R.casa(casa); if (calado(p) || !c || !amigos(p, id) || p.bloq.has(id)) return p.manda(['nao', 'longe']);
+      const c = feira.semRaro(R.casa(casa)); if (calado(p) || !c || !amigos(p, id) || p.bloq.has(id)) return p.manda(['nao', 'longe']);
       const [n] = await q("SELECT 1 FROM doacao WHERE de = $1 AND (estado <> 'fechada' OR criada > now() - interval '7 days') LIMIT 1", [p.id]); if (n) return p.manda(['nao', 'doacao']);
-      const [d] = await q('INSERT INTO doacao (de, para, casa) VALUES ($1, $2, $3) RETURNING id', [p.id, id, c]); p.manda(['doou', Number(d.id)]); conta('doacao').catch(() => {}); if (on(id)) await mandaCorreio(on(id));
+      const [d] = await q('INSERT INTO doacao (de, para, casa) VALUES ($1, $2, $3) RETURNING id', [p.id, id, c]); p.manda(['doou', Number(d.id)]); await feira.raros(p); conta('doacao').catch(() => {}); if (on(id)) await mandaCorreio(on(id));
     },
     async doacao(p, id, ok) {
       if (!Number.isSafeInteger(id)) return; const [d] = await q("UPDATE doacao SET estado = $3 WHERE id = $1 AND para = $2 AND estado = 'espera' RETURNING de", [id, p.id, ok ? 'aceita' : 'volta']); if (!d) return;
@@ -370,7 +410,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
       if (binario || !ritmo.usa() || espera > 50) { if (ritmo.n < 1 && ++ws.abuso > 200) ws.close(4003); return; }
       let m; try { m = JSON.parse(d); } catch { return; }
       if (!Array.isArray(m) || typeof m[0] !== 'string') return;
-      espera++; fila = fila.then(async () => { if (!p) { if (m[0] === 'ola') p = await chega(ws, m[1]); return; } if (Object.hasOwn(fazer, m[0]) && porId.get(p.id) === p) await fazer[m[0]](p, ...m.slice(1, 6)); }).catch(e => console.error('online:', m[0], e.message)).finally(() => { espera--; });
+      espera++; fila = fila.then(async () => { if (!p) { if (m[0] === 'ola') p = await chega(ws, m[1]); return; } if (Object.hasOwn(fazer, m[0]) && porId.get(p.id) === p) await fazer[m[0]](p, ...m.slice(1, 7)); }).catch(e => console.error('online:', m[0], e.message)).finally(() => { espera--; });
     });
     ws.abuso = 0;
     ws.on('close', () => { clearTimeout(prazo); fila = fila.then(() => { if (!p) return; saiCasa(p); if (porId.get(p.id) !== p) return; some(p); porId.delete(p.id); predio.mudou(p); avisaAmigos(p, ['amigoOff', p.id]); return q('UPDATE conta SET vista = now() WHERE id = $1', [p.id]); }).catch(() => {}); });
@@ -382,7 +422,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
       if (lotada(c.id, eu.j)) return void ws.close(4005);
       const nao = await reserva(c.id, eu); if (nao) { ws.send(JSON.stringify(['nomes', nao])); return void ws.close(4004); }
       const p = {id: c.id, eu, x: o.x, y: o.y, m: 0, esp: 'rua', vejo: new Set(), cena: !!o.cena, mexeu: false, casa: null, noivo: null, rede: minhaRede, viu: new Set(), toc: new Map(), falas: [], silencio: +(c.silencio_ate ?? 0), amigos: new Map(), bloq: new Set(), bloqPor: new Set(), muda: new Balde(1 / 5, 6), abre: new Balde(1 / 3, 6), passo: new Balde(2, 8), veste: new Balde(1 / 2, 6), rua: [o.x, o.y], adia: {}, relogio: {},
-        fala: new Balde(.8, 4), pede: new Balde(1 / 6, 6), troca: new Balde(1 / 10, 12), salto: new Balde(1, 4), disse(s) { this.falas.push(s); if (this.falas.length > 20) this.falas.shift(); },
+        banco: new Balde(1 / 2, 6), negocia: new Balde(1 / 2, 8), olha: new Balde(2, 12), sorte: new Balde(1 / 5, 6), placar: new Balde(1 / 20, 4), adulto: !!c.adulto, raros: new Set(), visitou: new Set(), convites: new Map(), fala: new Balde(.8, 4), pede: new Balde(1 / 6, 6), troca: new Balde(1 / 10, 12), salto: new Balde(1, 4), disse(s) { this.falas.push(s); if (this.falas.length > 20) this.falas.shift(); },
         manda(m) { if (ws.readyState === 1 && ws.bufferedAmount < 500_000) ws.send(JSON.stringify(m)); }, fecha: k => ws.close(k)};
       // Primeiro tudo o que depende do banco; a troca de lugar, depois, é de uma vez só: a mesma conta nunca fica duas vezes na praça.
       p.bloq = new Set((await q('SELECT para FROM bloqueio WHERE de = $1', [p.id])).map(r => r.para)); p.bloqPor = new Set((await q('SELECT de FROM bloqueio WHERE para = $1', [p.id])).map(r => r.de)); p.amigos = new Map((await pares(p)).map(a => [a.id, a.aceita]));
@@ -390,8 +430,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
       clearTimeout(prazo); if (ws.readyState !== 1) return null;
       if (lotada(p.id, eu.j)) return void ws.close(4005);
       const velho = porId.get(p.id); if (velho) { saiCasa(velho); some(velho); velho.fecha(4001); }
-      porId.set(p.id, p); p.manda(['oi', {id: p.id, chat, gente: porId.size}]); predio.mudou(p); predio.conta(p); aparece(p); avisaAmigos(p, ['amigoOn', p.id, p.eu]); if (calado(p)) p.manda(['calado']);
-      Promise.all([mandaAmigos(p), mandaCorreio(p)]).catch(e => { console.error('chegada:', e.message); ws.close(1011); });
+      porId.set(p.id, p); p.manda(['oi', {id: p.id, chat, adulto: p.adulto ? 1 : 0, gente: porId.size}]); predio.mudou(p); predio.conta(p); aparece(p); avisaAmigos(p, ['amigoOn', p.id, p.eu]); if (calado(p)) p.manda(['calado']);
+      Promise.all([mandaAmigos(p), mandaCorreio(p), cofre.chega(p), feira.chega(p), aluguel.chega(p)]).catch(e => { console.error('chegada:', e.message); ws.close(1011); });
       return p;
     }
   }
@@ -401,7 +441,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = ''} = {}) {
   const faxina = async () => {
     await q("UPDATE doacao SET estado = 'volta' WHERE estado = 'espera' AND criada < now() - interval '14 days'"); await q("DELETE FROM doacao WHERE estado = 'fechada' AND criada < now() - interval '30 days'");
     await q("DELETE FROM carta WHERE lida < now() - interval '30 days' OR criada < now() - interval '180 days'"); await q("DELETE FROM denuncia WHERE criada < now() - interval '180 days'");
-    await q("DELETE FROM opiniao WHERE criada < now() - interval '1 year'"); await q("DELETE FROM falha WHERE ultima < now() - interval '90 days'"); await predio.limpa();
+    await q("DELETE FROM opiniao WHERE criada < now() - interval '1 year'"); await q("DELETE FROM falha WHERE ultima < now() - interval '90 days'"); await predio.limpa(); await cofre.limpa(); await feira.limpa(); await aluguel.limpa();
     predio.esquece((await q("DELETE FROM conta WHERE vista < now() - interval '18 months' AND id NOT IN (SELECT conta FROM cobertura) RETURNING id")).map(r => r.id));
   };
   const f0 = () => faxina().catch(e => console.error('faxina:', e.message)); setTimeout(f0, 60_000).unref(); setInterval(f0, 6 * 36e5).unref();
