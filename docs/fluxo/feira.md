@@ -38,7 +38,8 @@ flowchart LR
 ```
 
 São 16 desenhos: 3 com uma só no mundo, 5 com 10 e 8 com 50. O nome de quem achou fica na peça depois de vendida; quem apaga a conta some dela.
-Cada lenda resolvida dá uma chance em doze de achar uma, uma vez por lenda.
+Cada lenda resolvida dá uma chance em doze de achar uma, uma vez por lenda, uma
+lenda por dia e só com 3 dias de conta; as outras esperam a vez.
 Sem o servidor confirmar, a peça não aparece em casa nem na visita.
 
 ## O mês e a semana

@@ -2,7 +2,7 @@
 
 O jogo da pasta `jogo/` dentro de um aplicativo próprio, em `android/`: Kotlin puro, sem casca de terceiro. O jogo é copiado na
 montagem e servido de dentro do aplicativo por um endereço `https` fixo, por isso funciona sem internet e o jogo salvo não muda de
-lugar. As permissões são quatro: internet, só para o online, avisar, reagendar os avisos depois que o celular reinicia e vibrar.
+lugar. As permissões são cinco: internet e saber se há rede, só para o online, avisar, reagendar os avisos depois que o celular reinicia e vibrar.
 
 ## O que ele faz além da página
 

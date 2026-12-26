@@ -8,6 +8,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
@@ -99,8 +100,11 @@ class Longe : JobService() {
             val s = c.getSystemService(JobScheduler::class.java)
             if (!sim || BuildConfig.SERVIDOR.isEmpty() || !ajustes(c).contains("chave")) return s.cancel(TAREFA)
             if (s.getPendingJob(TAREFA) != null) return
-            s.schedule(JobInfo.Builder(TAREFA, ComponentName(c, Longe::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(HORA).setPersisted(true).build())
+            // Sem este aviso o jogo continua igual: um Android que recuse a tarefa não pode fechar o aplicativo.
+            try {
+                s.schedule(JobInfo.Builder(TAREFA, ComponentName(c, Longe::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setPeriodic(HORA).setPersisted(true).build())
+            } catch (e: RuntimeException) { Log.w("Longe", e) }
         }
 
         /** O jogo abriu: o que chegou já se vê lá dentro. */

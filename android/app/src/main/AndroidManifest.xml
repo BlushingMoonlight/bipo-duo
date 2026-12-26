@@ -4,6 +4,7 @@
 
     <!-- A internet é só para o online e os avisos dele, com o servidor do jogo: o jogo inteiro está dentro do aplicativo e abre sem ela. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />

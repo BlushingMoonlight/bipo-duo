@@ -13,7 +13,7 @@ flowchart TD
   anda -- só no aplicativo do dono --> salto[Chega de um salto]
 ```
 
-Quem joga só vê na lista os lugares do leste e do mar que já conheceu.
+Quem joga só vê na lista os lugares do leste e do mar que já conheceu. Para todos, a cobertura (do dono) e o terraço abrem direto, pelo elevador.
 
 ## O aplicativo do dono
 
@@ -30,7 +30,7 @@ flowchart LR
   jogos & estufa & spa -->|uma de cada vez| amanha[Pronta no dia seguinte, já com tudo dentro]
 ```
 
-A obra acompanha a casa: quem visita vê, e quem recebe a casa doada recebe junto.
+Com obra em andamento não dá para doar a casa. A obra acompanha a casa: quem visita vê, e quem recebe a casa doada recebe junto.
 
 ## A coleção da estação
 
@@ -53,5 +53,6 @@ flowchart TD
   pri -- não --> resto[200 moedas e insígnia]
 ```
 
-O lugar nunca vai para o aparelho: só a pista. Todos veem o nome de jogador de quem achou primeiro. Se as peças únicas acabarem, o primeiro ganha uma das
+O lugar nunca vai para o aparelho: só a pista. Só leva a peça quem tem conta há 3 dias ou mais; antes disso, achar
+vale as 200 moedas, e a peça continua lá para o próximo. Todos veem o nome de jogador de quem ficou com ela. Se as peças únicas acabarem, o primeiro ganha uma das
 que existem em dez.

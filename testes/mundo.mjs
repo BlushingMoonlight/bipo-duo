@@ -157,11 +157,12 @@ const casos = {
       const z = S.pz, N = P.NOV, r = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, op = n => T.menu.opts.find(o => o[0] === n)[1](); T.shut(); T.scene = null; S.pts = 6000;
       N.obras(); op('Sala de jogos'); op('Começar a obra'); T.shut(); r.pagou = S.pts <= 1000; corre(3); r.hoje = !!z.obras.jogos; T.shut(); S.t += 864e5; corre(2.5); r.amanha = [!!z.obras.jogos, T.menu?.title]; T.shut(); P.LAR.visit(); r.planta = T.scene.KS.includes('jogos') && z.cs.jogos.rm.length >= 6; T.scene = null;
       for (const k of ['estufa', 'spa']) z.obras[k] = 1; P.CASA.meus(); r.cheias = ['jogos', 'estufa', 'spa'].map(k => z.cs[k].rm.length === P.CASA.KIT[k].rm.length);
+      const t0 = S.t, chaves = a => a.map(d => { S.t = Date.parse(d + 'T12:00Z'); return N.est().k; }); r.est = [new Set(chaves(['2026-11-21', '2026-12-01', '2027-01-31', '2027-02-19'])).size, new Set(chaves(['2027-02-20', '2027-02-21', '2027-05-20'])).size, new Set(chaves(['2026-12-25', '2027-12-25'])).size]; S.t = t0; z.est = {a: [], p: []};
       let d = 0; while (N.est().a.length < 6 && d++ < 5) { for (const q of N.tres()) { T.shut(); T.place(T.my, ...q); corre(.1); } S.t += 864e5; T.shut(); } r.colecao = [N.est().a.length, new Set(N.est().a).size, z.fur[N.CE[N.est().s][2]], z.ins.includes('estacao'), d]; T.shut();
       r.salas = Object.keys(N.SF).map(k => { N.sala(k); const n = T.scene.z?.cs?.sala.rm.length ?? 6; T.scene = null; return n >= 5; });
       z.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 6, ga: 0}]; P.ECO.contrata(() => {}); op('Cuidador de bichos'); op('Contratar'); r.pet = z.bichos[0].fo === z.bichos[0].ca && z.bichos[0].fo > 0; T.shut(); return r;
     });
-    assert.deepEqual(r, {pagou: true, hoje: false, amanha: [true, 'Obra pronta!'], planta: true, cheias: [true, true, true], colecao: [6, 6, 1, true, 2], salas: Array(6).fill(true), pet: true}); return j;
+    assert.deepEqual(r, {pagou: true, hoje: false, amanha: [true, 'Obra pronta!'], planta: true, cheias: [true, true, true], est: [1, 1, 2], colecao: [6, 6, 1, true, 2], salas: Array(6).fill(true), pet: true}); return j;
   },
   async 'os textos do leste nos 8 idiomas'({abre}) {
     const j = await abreCidade(abre);

@@ -46,7 +46,7 @@ let cofOk=0,cofT=0,cofP=0;const cofre={chega(s,n){const z=Z(),c=z.cof||(z.cof={s
 const R={
  cofre(s,n){cofre.chega(s,n)},
  nomes(n){outroNome(n)},
- oi(o){st="on";total=o.gente||1;tenta=0;chat=!!o.chat;adulto=!!o.adulto;calado=false;conta1("online");if(!Z().codN){Z().codN=1;api.save();setTimeout(()=>X.on()&&toast("Seus nomes estão reservados! Guarde o código em Menu, Online, Minha conta.",7000),4500)}},
+ oi(o){st="on";total=o.gente||1;tenta=0;chat=!!o.chat;adulto=!!o.adulto;calado=false;conta1("online");setTimeout(()=>X.scene?.deAlu&&!sess&&manda("alu"),800);if(!Z().codN){Z().codN=1;api.save();setTimeout(()=>X.on()&&toast("Seus nomes estão reservados! Guarde o código em Menu, Online, Minha conta.",7000),4500)}},
  gente(n){total=n},idade(v){adulto=!!v;const f=depoisIdade;depoisIdade=null;if(adulto)f?.()},
  /* a partir daqui as posições são do espaço novo */
  lugar(e){espS=e;gente.clear()},
@@ -71,7 +71,7 @@ const R={
  chegou(id,e){if(sess&&conhece(e)){poeG(id,e);ultCasa="";if(sess.dono){api.tune(api.SOM.good);diary(`recebeu ${e.n} em casa`)}}},
  casaFim(id){if(!sess)return;const h0=sess.scene.gs.find(p=>p.r.id==="@"+id);if(!sess.dono&&h0?.host){const s=sess.scene;sess=null;if(X.scene===s)X.scene=null;return toast("A visita acabou.")}tiraG(id);if(sess.dono&&!sess.scene.gs.some(p=>p.r.j))sess=null},
  /* a casa alugada: quem divide e já está lá */
- aluCom(l){if(!X.scene?.alu)return;sess={scene:X.scene,dono:0};ultCasa="";for(const[i,e]of l)if(conhece(e))poeG(i,e);if(l.length)toast(l.length===1?`${l[0][1].n} já está aqui!`:"Os amigos já estão aqui!",4000)},
+ aluCom(l){if(!X.scene?.deAlu){if(!sess)manda("casaSai");return}sess={scene:X.scene,dono:0};ultCasa="";for(const[i,e]of l)if(conhece(e))poeG(i,e);if(l.length)toast(l.length===1?`${l[0][1].n} já está aqui!`:"Os amigos já estão aqui!",4000)},
  casa(id,x,y,f,a){const p=sess?.scene.gs.find(p=>p.r.id==="@"+id);if(p){if((p.an||0)!==a){p.an=a;p.x=x;p.y=y}p.alvo=[x,y];p.f=f}},
  doou(id){saiuCasa(id);open("Casa doada!",["A chave está a caminho.","Se a pessoa não quiser, a casa volta em até 14 dias.","A Cora dá outra casa, de graça."],[["Certo",V]])},
  doacaoR(e,ok){if(conhece(e))toast(ok?`${e.n} adorou a casa nova!`:`${e.n} não pôde ficar com a casa.`,5000)},denunciou(){toast("Obrigado por avisar. Você não vai mais ver essa pessoa.",5000)}};
@@ -100,7 +100,7 @@ const rosto=(e,y,x=256)=>{h.imageSmoothingEnabled=false;h.drawImage(sprite(e.f,"
 const pronto=()=>{const v=K.vis();return!!v.day&&!S().fam&&!S().P.sleep&&["adult","elder"].includes(K.fase())},combina=e=>pronto()&&e.d&&!e.b&&e.g!==S().P.g&&e.st===K.fase();
 function noivado(p){if(!combina(p.e)||X.scene&&!X.scene.own&&!sess)return manda("casarR",p.id,0);api.tune(api.SOM.call);open("Um pedido!",[`${p.e.n} quer casar com ele.`,"Vem um bebê e uma nova geração, uma em cada casa."],[["Ainda não",()=>{V();manda("casarR",p.id,0)}],["Sim, casar",()=>{V();manda("casarR",p.id,1)}]],{art:y=>{rosto({f:X.my.f,c:X.my.col},y,190);rosto(p.e,y,324)},ah:130})}
 /* ---------- a casa doada ---------- */
-function tiraCasa(){const z=Z();const vai=X.CASA.planta(),kit=z.kit||{};for(const k of vai)for(const m of z.cs[k]?.rm||[])if((z.fur[m.i]=(z.fur[m.i]||0)-1)<=0)delete z.fur[m.i];delete z.cs;z.kit=Object.fromEntries(Object.entries(kit).filter(([k])=>!vai.includes(k)));z.comodo=0;z.obras={};z.obra=null;z.casa=0;z.lar=null;diary("doou a casa para um amigo")}
+function tiraCasa(){const z=Z();const vai=X.CASA.planta(),kit=z.kit||{};for(const k of vai)for(const m of z.cs[k]?.rm||[])if((z.fur[m.i]=(z.fur[m.i]||0)-1)<=0)delete z.fur[m.i];delete z.cs;z.kit=Object.fromEntries(Object.entries(kit).filter(([k])=>!vai.includes(k)));z.comodo=0;z.obras={};if(z.obra)S().pts+=X.NOV.OB.find(o=>o[0]===z.obra.k)[2];z.obra=null;z.casa=0;z.lar=null;diary("doou a casa para um amigo")}
 function poeCasa(c){const k=arruma(c),z=Z();if(!k)return false;z.kit=z.kit||{};z.cs={};for(const q of k.ks){z.cs[q]=k.cs[q];z.kit[q]=1;for(const m of k.cs[q].rm)z.fur[m.i]=(z.fur[m.i]||0)+1}if(k.cs.estudio)z.comodo=1;for(const q of["jogos","estufa","spa"])if(k.cs[q])z.obras[q]=1;z.casa=1;z.lar={t:"casa"};X.CASA.meus();return true}
 const LAR0=()=>X.LAR.casa();
 /* chaves que chegaram: a casa aceita entra uma vez só, mesmo se a conexão cair no meio */
@@ -125,7 +125,7 @@ function perfil(id){const p=gente.get(id)||null,a=am(id),v=vizinho(id),e=p?.eu||
 /* palavras próprias: só entre amigos, os dois com 18 anos ou mais; quem confere é o servidor */
 function escreveLivre(id){const vai=()=>{V();api.digita("Só ele vai ler",60,s=>{manda("texto",s,id)})};if(adulto)return vai();open("Escrever para ele",["Só para maiores de 18 anos, e só entre amigos.","Seja gentil. Não conte onde mora nem quem você é."],[["Tenho 18 anos ou mais",()=>{V();depoisIdade=vai;manda("idade",18)}],["Voltar",()=>perfil(id)]])}
 function escreve(id){open("Escolha a frase",[],[...CARTA.map((s,i)=>[s,()=>{const l=Object.keys(Z().pan),vai=g=>{V();if(!on())return toast(NAO.longe);if(g&&C.P(g)){C.add(g,-1);env=g;api.save()}manda("carta",id,i,g)};if(!l.length)return vai(null);open("Mandar um presente?",["Vai junto com a carta."],[["Só a carta",()=>vai(null)],...l.map(k=>[k,()=>vai(k),0,"x"+Z().pan[k]]),VO(()=>escreve(id))])}]),VO(()=>am(id)?perfil(id):V())])}
-function doar(id,n){open("Doar a Casa da rua?",[`${n} ganha a casa com tudo o que está nela.`,"Ele fica sem casa. A Cora dá outra, de graça."],[["Não",()=>perfil(id)],["Doar de verdade",()=>{V();manda("doar",id,minhaCasa())}]])}
+function doar(id,n){if(Z().obra)return open("Doar a Casa da rua?",["Espere a obra ficar pronta, amanhã."],[["Voltar",()=>perfil(id)]]);open("Doar a Casa da rua?",[`${n} ganha a casa com tudo o que está nela.`,"Ele fica sem casa. A Cora dá outra, de graça."],[["Não",()=>perfil(id)],["Doar de verdade",()=>{V();manda("doar",id,minhaCasa())}]])}
 function carta(){const k=cartas[0];if(!k)return V();const[id,de,e,f,g]=k,pega=()=>{const z=Z();cartas=cartas.filter(c=>c!==k);if(!(z.cLi||[]).includes(id)){z.cLi=[...(z.cLi||[]),id].slice(-60);if(g&&PRES(g))C.add(g,1);api.save()}manda("leu",id);cartas.length?carta():V()};open(`Carta de ${e.n}`,[CARTA[f],...(g&&PRES(g)?[`Veio junto: ${g}.`]:[])],[["Guardar",pega],...(am(de)?.ok?[["Responder",()=>{pega();escreve(de)}]]:[])],{art:y=>rosto(e,y),ah:130})}
 const PRES=g=>C.presentes.includes(g)||!!X.mine?.(g);
 function menu(){const z=Z();if(ha===null){tem().then(()=>X.menu?.net&&menu());return open("Online",["Procurando o servidor…"],[["Voltar",()=>X.principal()]],{net:1})}if(!ha)return open("Online",["Agora não há conexão. O jogo segue normal."],[["Tentar de novo",()=>{perg=null;ha=null;menu()}],["Voltar",()=>X.principal()]]);

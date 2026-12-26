@@ -12,7 +12,7 @@ export const RAROS = {
 };
 /** A chance de cada tentativa, do mais raro para o menos raro. */
 export const CHANCE = [[1, 1 / 6000], [10, 1 / 450], [50, 1 / 60]];
-export const REGRA = {tentativas: 12, bancas: 8, pedidos: 4, novos: 20, dias: 7, diasPede: 3, taxa: .1, reserva: 10, votosTema: 5, gastoNovo: 1000, cavadas: 5, sorteLenda: 1 / 12};
+export const REGRA = {tentativas: 12, bancas: 8, pedidos: 4, novos: 20, dias: 7, diasPede: 3, taxa: .1, reserva: 10, votosTema: 5, gastoNovo: 1000, cavadas: 5, sorteLenda: 1 / 12, diasSorte: 3};
 export const TETO_DIA = {colecao: 20, pesca: 60, trabalho: 6};
 const PREMIO = [300, 200, 100], inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 /** O nível vem do aparelho; a idade da conta segura quem inventa um nível alto no primeiro dia. */
@@ -90,6 +90,13 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
     const s = await doMes(), [c] = await q('SELECT n, achou, dia = $3::date AS hoje FROM cavada WHERE mes = $1::date AND conta = $2', [mesDe() + '-01', p.id, hojeBR()]);
     p.manda(['misterio', s.achado ? s.j ?? '' : null, s.item ?? '', c?.achou ? 1 : 0, REGRA.cavadas - (c?.hoje ? c.n : 0)]);
   }
+  /** O aparelho diz que resolveu a lenda, e o servidor não tem como ver: por isso uma chance por dia, e só com a conta madura. As outras esperam. */
+  async function lendas(p) {
+    if (await idade(p.id) < REGRA.diasSorte) return;
+    const r = await q(`UPDATE feito SET tirada = $2::date WHERE conta = $1 AND chave = (SELECT chave FROM feito WHERE conta = $1 AND tirada IS NULL ORDER BY em, chave LIMIT 1)
+      AND NOT EXISTS (SELECT 1 FROM feito WHERE conta = $1 AND tirada = $2::date) RETURNING 1`, [p.id, hojeBR()]);
+    if (r.length && sorteia() < REGRA.sorteLenda) await entrega(p, 10);
+  }
   const fazer = {
     misterio: p => p.olha.usa() ? emFila(() => misterio(p)) : nao(p, 'calma'),
     /** Cava onde ele está: o lugar é o que o servidor viu, não o que o aparelho diz. */
@@ -101,15 +108,15 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
       const dx = s.x - p.x, dy = s.y - p.y, d = Math.max(Math.abs(dx), Math.abs(dy)), resta = REGRA.cavadas - c.n;
       if (d > 1) return p.manda(['cavou', d <= 5 ? 3 : d <= 14 ? 2 : d <= 32 ? 1 : 0, Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0, resta]);
       await q('UPDATE cavada SET achou = true WHERE mes = $1::date AND conta = $2', [m, p.id]);
-      // O primeiro do mês leva a peça única; acabaram as únicas, uma das dez.
-      const primeiro = !s.achado, item = primeiro ? await entrega(p, 1) ?? await entrega(p, 10) : null;
+      // O primeiro do mês, com a conta madura, leva a peça única; acabaram as únicas, uma das dez.
+      const primeiro = !s.achado && await idade(p.id) >= REGRA.diasSorte, item = primeiro ? await entrega(p, 1) ?? await entrega(p, 10) : null;
       if (primeiro) await q('UPDATE misterio SET conta = $2, item = $3, achado = now() WHERE mes = $1::date', [m, p.id, item]);
       await cofre.muda(p.id, 200, 'mistério'); p.manda(['desvendou', primeiro ? 1 : 0, item ?? '']); await cofre.mostra(p);
     }),
     /** Resolveu uma lenda: uma chance, uma vez só por lenda, de uma das dez. */
     lenda: (p, id) => emFila(async () => {
       if (!LENDAS.has(id) || !(await q('INSERT INTO feito (conta, chave) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [p.id, 'lenda:' + id])).length) return;
-      if (sorteia() < REGRA.sorteLenda) await entrega(p, 10);
+      await lendas(p);
     }),
     /** Achou alguma coisa no jogo: tenta a sorte. Quem sorteia é o servidor. */
     sorte: p => emFila(async () => {
@@ -247,7 +254,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
   /** Na casa que os outros veem, peça rara só aparece se for dele. */
   function semRaro(c, p) { if (c) for (const k in c.cs) c.cs[k].rm = c.cs[k].rm.filter(m => !Object.hasOwn(RAROS, m.i) || p?.raros?.has(m.i)); return c; }
   return {fazer, semRaro, soma, raros,
-    async chega(p) { await raros(p); await meus(p); await entregas(p); await novidades(p); await podios(p); },
+    async chega(p) { await raros(p); await meus(p); await entregas(p); await novidades(p); await podios(p); await emFila(() => lendas(p)); },
     async limpa() {
       await emFila(() => tx(f => volta(f, 'ate < now() AND (pego IS NULL OR pego < now() - $1 * interval \'1 minute\')', [REGRA.reserva])));
       await q("DELETE FROM negocio WHERE estado = 'fim' AND coalesce(feito, em) < now() - interval '60 days'"); await q("DELETE FROM placar WHERE mes < now() - interval '3 months'");

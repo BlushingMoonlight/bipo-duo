@@ -28,7 +28,7 @@ const interior=t=>({...monta(t,DEN[t],AL[t][5],AL[t][6]),bi:Z().bichos.filter(b=
 /* a casa alugada no online segue o dia do servidor; a de sem internet, o relógio do jogo */
 const hojeR=()=>Math.floor((Date.now()-108e5)/864e5),HJ=a=>a.on?hojeR()+(a.dif||0):day(),minha=()=>{const a=Z().alu;return a&&HJ(a)<a.ate?a:null};
 function entra(t){V();const a=minha(),z=Z(),ja=a.pre===HJ(a);if(!ja){a.pre=HJ(a);C.add(AL[t][2]);if(t==="vidro")C.add("Alga doce");const u=MU.MU();u.it[AL[t][2]]=(u.it[AL[t][2]]||0)+1;setTimeout(()=>{if(X.on())toast(`Na mesa, o presente do dia: ${AL[t][2]}!`,5000)},900);glad(1);api.save()}
- X.CASA.room({id:"@alu",n:tr(AL[t][0]),f:X.my.f,j:1,vazio:1,casa:interior(t)},null);if(a.on&&on())REDE.manda("alu")}
+ X.CASA.room({id:"@alu",n:tr(AL[t][0]),f:X.my.f,j:1,vazio:1,casa:interior(t)},null);if(a.on){X.scene.deAlu=1;if(on())REDE.manda("alu")}}
 function casaAlu(o){const t=o.id.slice(4),q=AL[t],a=minha();if(a?.t===t){const f=a.ate-HJ(a);return open(q[0],[f>1?`É sua por mais ${f} dias.`:"Hoje é o último dia.",...(a.n?.length?[`Com ${a.n.join(", ")}.`]:[])],[["Entrar",()=>entra(t)],...(a.fe?[]:[["Dar uma festa",()=>festa(t)]]),["Sair",shut]])}
  if(on()){espera=t;REDE.manda("aluguel");return open(q[0],["Só um instante…"],[["Voltar",shut]],{alu:1})}ficha(t)}
 let info=null,espera=null;
