@@ -22,16 +22,23 @@ export function criarAluguel({q, tx, cofre, on, ve, amigos, convida}) {
   }
   /** Abriu lugar: chama quem está há mais tempo na fila, que tem um dia para decidir. */
   async function chama(tipo) {
-    await q("DELETE FROM fila WHERE tipo = $1 AND chamado < now() - $2 * interval '1 hour'", [tipo, LIMITE.vez]);
-    const [a] = await q('SELECT $2 - (SELECT count(*) FROM aluguel WHERE tipo = $1 AND fim > $3)::int - (SELECT count(*) FROM fila WHERE tipo = $1 AND chamado IS NOT NULL)::int AS n', [tipo, LIMITE.casas, hoje()]);
-    if (a.n > 0) for (const r of await q('UPDATE fila SET chamado = now() WHERE tipo = $1 AND conta IN (SELECT conta FROM fila WHERE tipo = $1 AND chamado IS NULL ORDER BY em LIMIT $2) RETURNING conta', [tipo, a.n])) on(r.conta)?.manda(['vez', tipo]);
+    // Contar e chamar na mesma transação e na mesma fila do alugar: senão chamava mais gente do que há vaga.
+    const l = await uma(() => tx(async q => {
+      await q("DELETE FROM fila WHERE tipo = $1 AND chamado < now() - $2 * interval '1 hour'", [tipo, LIMITE.vez]);
+      const [a] = await q('SELECT $2 - (SELECT count(*) FROM aluguel WHERE tipo = $1 AND fim > $3)::int - (SELECT count(*) FROM fila WHERE tipo = $1 AND chamado IS NOT NULL)::int AS n', [tipo, LIMITE.casas, hoje()]);
+      return a.n > 0 ? await q('UPDATE fila SET chamado = now() WHERE tipo = $1 AND conta IN (SELECT conta FROM fila WHERE tipo = $1 AND chamado IS NULL ORDER BY em LIMIT $2) RETURNING conta', [tipo, a.n]) : [];
+    }));
+    for (const r of l) on(r.conta)?.manda(['vez', tipo]);
   }
   async function conta(p) {
     for (const t in CASAS) await chama(t);
     const a = await dele(p.id), c = {}; for (const t in CASAS) c[t] = await vagas(t, p.id);
     const fe = await q("SELECT h.conta, c.eu->>'j' AS j, a.tipo FROM aluguel a JOIN hospede h ON h.aluguel = a.id AND h.ordem = 0 JOIN conta c ON c.id = h.conta WHERE a.fim > $1 AND h.conta <> $2 ORDER BY a.id DESC LIMIT 12", [hoje(), p.id]);
     p.manda(['aluguel', a ? [a.tipo, a.fim, await nomes(a.id, p.id), a.inicio, a.festa ? 1 : 0] : null, c, fe.filter(r => !p.bloq.has(r.conta) && !p.bloqPor.has(r.conta)).slice(0, 5).map(r => [r.j, r.tipo]), hoje()]);
+    return c;
   }
+  /** Casa em que não sobrou ninguém (a conta foi apagada) fica livre. */
+  async function orfaos() { await q('DELETE FROM aluguel a WHERE NOT EXISTS (SELECT 1 FROM hospede h WHERE h.aluguel = a.id)'); }
   const parte = (o, n) => Math.ceil(CASAS[o.tipo] * o.dias / n);
   async function fecha(o) {
     if (!propostas.delete(o.id)) return; clearTimeout(o.relogio); const p = on(o.dono); if (!p) return;
@@ -52,7 +59,7 @@ export function criarAluguel({q, tx, cofre, on, ve, amigos, convida}) {
   return {
     hoje,
     fazer: {
-      aluguel: p => p.olha.usa() ? conta(p) : undefined,
+      aluguel: p => p.olha.usa() ? conta(p) : p.manda(['nao', 'calma']),
       async aluga(p, tipo, dias, ids) {
         if (!Object.hasOwn(CASAS, tipo) || !inteiro(dias, LIMITE.min, LIMITE.max) || !p.negocia.usa()) return p.manda(['nao', 'calma']);
         if ([...propostas.values()].some(o => o.dono === p.id)) return p.manda(['nao', 'calma']); if (await dele(p.id)) return p.manda(['nao', 'alugada']);
@@ -70,7 +77,9 @@ export function criarAluguel({q, tx, cofre, on, ve, amigos, convida}) {
       /** Uma festa por estadia: chama os amigos que estão na cidade. */
       async festa(p) { const a = await dele(p.id); if (a && (await q('UPDATE hospede SET festa = true WHERE aluguel = $1 AND conta = $2 AND NOT festa RETURNING 1', [a.id, p.id])).length) convida(p); }
     },
-    chega: conta,
-    async limpa() { for (const t in CASAS) await chama(t); await q('DELETE FROM aluguel WHERE fim < $1', [hoje() - 60]); }
+    /** Ao entrar: quem foi chamado na fila enquanto estava fora também fica sabendo. */
+    async chega(p) { const c = await conta(p); for (const t in c) if (c[t][2] === -1) p.manda(['vez', t]); },
+    orfaos,
+    async limpa() { await orfaos(); for (const t in CASAS) await chama(t); await q('DELETE FROM aluguel WHERE fim < $1', [hoje() - 60]); }
   };
 }

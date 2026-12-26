@@ -81,4 +81,4 @@ let tk=0;function tick(d){if((tk-=d)>0)return;tk=1;const z=Z(),a=z.alu,hj=day();
 const CF=["#e8485f","#ffd45c","#5fc06a","#5ab4f0","#ff9fc0"];function frente(){const R=X.R;if(fogo<X.t)return;const q=fogo-X.t;for(let i=0;i<46;i++){const u=(X.t*.55+hash(i,1,9))%1;R(hash(i,2,9)*160+Math.sin(X.t*2+i)*5,u*176,2,3,q<1&&i%2?"#0000":CF[i%5])}}
 /* quem está de férias, para o mural */
 const mural=()=>(info?.fe||[]).filter(f=>AL[f[1]]).slice(0,2).map(f=>`${f[0]} está de férias: ${AL[f[1]][0]}.`);
-return{usa,nome,longe,mapa,barca,tick,frente,R,dividir,mural,AL,ALK,interior,get alugada(){return minha()},comecou,ficha}};
+return{negou(){if(espera&&X.menu?.alu)V();espera=null},usa,nome,longe,mapa,barca,tick,frente,R,dividir,mural,AL,ALK,interior,get alugada(){return minha()},comecou,ficha}};

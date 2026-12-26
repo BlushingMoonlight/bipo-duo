@@ -43,7 +43,7 @@ await caso('visita: a campainha, a casa do outro e os dois se veem', async () =>
   await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(A, '()=>!__duo.PZ.T.scene.gs.some(g=>g.r.j)'); await A.jogo(({T}) => { T.scene = null; }); assert.match(await B.jogo(({T}) => T.scene.lug), /^a\d+$/, 'sai no corredor da casa que visitou'); await B.jogo(({T}) => { T.scene = null; });
 });
 await caso('gostou da casa, convite aceito e conversa só entre maiores', async () => {
-  await toca(B, 'Adorei!'); await ate(A, '()=>__duo.PZ.T.menu||true'); assert.equal((await banco.q("SELECT pontos FROM placar WHERE tipo = 'casa' AND conta = $1", [ida])).length, 1);
+  await toca(B, 'Adorei!'); for (let k = 0; k < 20 && !(await banco.q("SELECT 1 FROM placar WHERE tipo = 'casa' AND conta = $1", [ida])).length; k++) await A.pg.waitForTimeout(100); assert.equal((await banco.q("SELECT pontos FROM placar WHERE tipo = 'casa' AND conta = $1", [ida])).length, 1);
   await A.jogo(({T}) => { T.shut(); T.scene = null; T.place(T.my, 14, 9); }); await A.pg.waitForTimeout(700); await A.jogo(({P}, i) => P.FEI.convida(i, () => {}), idb); await toca(A, 'Vamos pescar juntos?'); await ate(B, '()=>__duo.PZ.T.menu?.title==="ANA"'); await B.foto('feira-convite'); await toca(B, 'Tô indo!'); await ate(B, '()=>{const m=__duo.PZ.T.my;return !__duo.PZ.T.scene&&Math.abs(m.x-14)<4&&Math.abs(m.y-9)<4}');
   await B.jogo(({P, T}, i) => { T.shut(); P.REDE.perfil(i); }, ida); await toca(B, 'Escrever para ele'); await B.foto('feira-idade'); await toca(B, 'Tenho 18 anos ou mais'); await B.pg.waitForSelector('#ty', {state: 'visible'}); await B.pg.fill('#ty', 'oi'); await B.pg.press('#ty', 'Enter');
   assert.deepEqual((await banco.q('SELECT adulto FROM conta WHERE id = ANY($1) ORDER BY adulto', [[ida, idb]])).map(r => r.adulto), [false, true]); await B.jogo(({T}) => T.shut());
@@ -105,6 +105,11 @@ await caso('a casa doada não se duplica se a conexão cai antes da resposta', a
   await A.jogo(({S, P}) => { S.pz.casa = 1; S.pz.lar = {t: 'casa'}; P.CASA.meus(); }); const tinha = await conta(A), postos = await A.jogo(({S}) => Object.values(S.pz.cs).reduce((n, c) => n + c.rm.length, 0));
   await A.jogo(({P}) => { P.REDE._.R.doou = () => {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Doar a minha casa'); await toca(A, 'Doar de verdade'); await ate(B, '()=>__duo.PZ.REDE._.doa.length===1'); assert.equal(await conta(A), tinha, 'a resposta se perdeu');
   await A.jogo(({P, T}) => { T.shut(); P.REDE.leave(); P.REDE.enter(); }); await ate(A, '()=>__duo.S.pz.lar===null'); assert.equal(await conta(A), tinha - postos); await B.jogo(({P}) => P.REDE.menu()); await toca(B, 'Uma casa de presente!'); await toca(B, 'Não, obrigado'); await ate(A, '()=>__duo.PZ.T.menu?.title==="A casa voltou!"'); assert.equal(await conta(A), tinha); await A.jogo(({T}) => T.shut()); await A.jogo(({S, P}) => { S.pz.lar = {t: 'ap', n: 2, i: 3}; P.CASA.meus(); });
+});
+await caso('uma venda com um acerto no ar não cria nem perde moeda', async () => {
+  // O acerto 6 (-500) ainda voa quando chega a venda (+90) com o número 5; depois vem a resposta do 6.
+  const r = await A.jogo(({P, S}) => { const R = P.REDE._.R, z = S.pz, antes = [S.pts, z.cof]; z.cof = {s: 3000, n: 5, p: {n: 6, d: -500}}; S.pts = 2500; R.cofre(3090, 5); const v = [S.pts, z.cof.p?.n]; R.cofre(2590, 6); v.push(S.pts, z.cof.p, z.cof.s); [S.pts, z.cof] = antes; return v; });
+  assert.deepEqual(r, [2590, 6, 2590, null, 2590]);
 });
 await caso('casamento entre os dois', async () => {
   await B.pg.waitForTimeout(2300); await B.jogo(({P}, i) => P.REDE.perfil(i), ida); await toca(B, 'Pedir em casamento'); await toca(B, 'Fazer o pedido'); await toca(A, 'Sim, casar'); await ate(A, '()=>!!__duo.S.fam'); await ate(B, '()=>!!__duo.S.fam'); await A.pg.waitForTimeout(5000); await A.foto('online-casamento');

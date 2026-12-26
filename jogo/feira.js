@@ -61,7 +61,7 @@ const R={
  vendeu(l){let s=0;for(const q of l)s+=q[1];api.tune(api.SOM.coin);toast(l.length>1?`Vendeu ${l.length} coisas na feira: +${s} moedas`:`Vendeu na feira: ${FUI[l[0][0]]?.n||l[0][0]}, +${s} moedas`,6500)},
  pegou,ajudou(id,ok,p){const z=Z(),a=z.fei.a;if(a?.id===id){z.fei.a=null;if(!ok)C.add(a.i,a.n);api.save()}if(ok){api.tune(api.SOM.good);X.glad(0);X.ECO.ganha(p);toast(p?`Obrigado pela ajuda! +${p} moedas`:"Obrigado pela ajuda!",4500)}else if(a)toast("Alguém ajudou antes. A coisa voltou para a mochila.",4500)},
  campeoes(t,l,pos,pts){camp={t,l:l.filter(q=>X.C[q[3]]),pos,pts}},
- podio(l,t,g){for(const[k,p]of l)if(LI[k])X.ECO.da("m_"+k);if(l.length)setTimeout(()=>X.on()&&toast(l[0][1]===1?`Campeão do mês: ${LI[l[0][0]]?.[1]||""}!`:`No pódio do mês: ${LI[l[0][0]]?.[1]||""}, ${l[0][1]}º lugar!`,7000),4000);if(t)X.ECO.da("m_tema");if(g)setTimeout(()=>X.on()&&toast(`${t}º lugar no tema da semana! +${g} moedas`,7000),9000)},
+ podio(l0,t,g){const vi=Z().podV||(Z().podV=[]);for(const[k]of l0)if(LI[k])X.ECO.da("m_"+k);/* o parabéns aparece uma vez só */const l=l0.filter(q=>LI[q[0]]&&!vi.includes(q[2]+q[0]));vi.push(...l.map(q=>q[2]+q[0]));vi.splice(0,vi.length-20);if(l.length)setTimeout(()=>X.on()&&toast(l[0][1]===1?`Campeão do mês: ${LI[l[0][0]]?.[1]||""}!`:`No pódio do mês: ${LI[l[0][0]]?.[1]||""}, ${l[0][1]}º lugar!`,7000),4000);if(t)X.ECO.da("m_tema");if(g)setTimeout(()=>X.on()&&toast(`${t}º lugar no tema da semana! +${g} moedas`,7000),9000)},
  votou(ok){toast(ok?"Voto contado!":"Esse voto já foi dado.",3000)},gostou(n){toast(`${n} adorou a sua casa!`,4500);emote(X.my,"heart",3)},
  tema(s,l,eu,vt,r){tm={s,l:l.filter(q=>X.C[q[3]]),eu,vt,r};if(espera==="tema"&&X.menu?.fei){espera=null;tema()}},
  vitrine(id,e,c){if(X.REDE.mostra(id,e,c))vis={id,n:e.n,s:X.scene,k:"tema"}},
@@ -69,7 +69,7 @@ const R={
  vai(id,e,x,y){X.LAR.salta(e,x,y)},vem(id){const a=X.REDE.nomeAmigo(id);if(a)toast(`${a} está vindo!`,4500)}};
 /* ---------- campeões do mês ---------- */
 let camp={t:"",l:[],pos:0,pts:0};
-function campeoes(){if(falta())return;let i=0;const pega=()=>{camp={t:"",l:[],pos:0,pts:0};manda("campeoes",LIGAS[i][0])};pega();
+function campeoes(){if(falta())return;let i=0;let tq=0;const pega=()=>{camp={t:"",l:[],pos:0,pts:0};clearTimeout(tq);tq=setTimeout(()=>manda("campeoes",LIGAS[i][0]),350)};pega();
  open("Campeões do mês",[],[["Voltar",menu]],{ficha:1,tela(){const{caixa,letra,placa}=X.PAINEL,L=LIGAS[i],u=camp.t===L[0];caixa(0,0,640,HP,"#f4f6fc");caixa(0,0,640,72,"#1b2550");h.imageSmoothingEnabled=false;h.drawImage(icon(L[2],"#ffd45c"),26,14,44,44);letra(L[1],86,37,{z:36,c:"#fff",w:430,p:600});letra(`${i+1}/5`,612,37,{z:28,w:80,al:"right",c:"#ffd45c"});
   letra(L[3],320,98,{z:24,w:600,al:"center",c:"#5b678c"});if(!u)letra("Só um instante…",320,320,{z:30,w:500,al:"center"});else if(!camp.l.length)letra("Ninguém ainda este mês. O primeiro lugar está livre!",320,320,{z:28,w:600,al:"center"});
   if(u)camp.l.forEach((q,k)=>{const y=122+k*47;placa(28,y,584,44,q[6]?"#fff1c9":"#fff",k<3?["#e5b21c","#aab4cf","#c98d55"][k]:"#d5dcee");letra(`${q[0]}º`,66,y+23,{z:26,w:50,al:"center",p:600});h.drawImage(sprite(q[3],"ok",0,0,q[4]||colOf(q[3])),98,y+3,38,38);letra(q[1],148,y+23,{z:28,w:220,p:600});letra(q[2],470,y+23,{z:23,w:150,al:"right",c:"#5b678c"});letra(String(q[5]),600,y+23,{z:28,w:110,al:"right",p:600})});
@@ -91,4 +91,6 @@ function menu(){if(falta())return;const v=abertas.length;open("Feira dos jogador
 const soma=o=>Object.values(o||{}).reduce((a,b)=>a+(typeof b==="number"?b:0),0),feitos=()=>{const z=Z();return soma(z.tal)+soma(z.shN)+soma(z.mu?.it)+soma(z.car)+soma(z.rel)},pesca=()=>soma(Z().fishN),descob=()=>C.colecao().reduce((a,q)=>a+q[1],0),turnos=()=>soma(Z().car);
 let tk=0,a0=null,tp=0;function tick(d){if(vis&&X.scene!==vis.s){if(!X.menu&&(!X.scene||X.scene.walking&&!X.scene.own))saiu()}if((tk-=d)>0)return;tk=2;if(!on()){a0=null;return}const n=[feitos(),descob(),pesca(),turnos()];if(!a0){a0=[...n];return}
  if(n[0]>a0[0]){a0[0]=n[0];manda("sorte")}else a0[0]=n[0];if((tp-=2)<0&&(n[1]>a0[1]||n[2]>a0[2]||n[3]>a0[3])){tp=22;const o={};if(n[1]>a0[1])o.colecao=n[1]-a0[1];if(n[2]>a0[2])o.pesca=n[2]-a0[2];if(n[3]>a0[3])o.trabalho=(n[3]-a0[3])*3;a0=[a0[0],n[1],n[2],n[3]];manda("placar",o)}}
-return{R,menu,tick,convida,chamado,visitou,CONV,TEMAS,LIGAS,nomeTema,solta(){acertou=0;abertas=[];espera=null;a0=null},get raros(){return raros},campeoes,tema:pedeTema,quadro}};
+/* o servidor recusou: a tela de espera não fica aberta */
+const negou=()=>{if(espera&&X.menu?.fei)V();espera=null};
+return{R,menu,negou,tick,convida,chamado,visitou,CONV,TEMAS,LIGAS,nomeTema,solta(){acertou=0;abertas=[];espera=null;a0=null},get raros(){return raros},campeoes,tema:pedeTema,quadro}};

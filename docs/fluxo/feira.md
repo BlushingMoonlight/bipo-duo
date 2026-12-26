@@ -15,7 +15,8 @@ flowchart TD
 ```
 
 O nome procurado casa no idioma de quem procura. A oferta mostra as últimas cinco vendas. São até 8 bancas abertas e 20 anúncios novos por dia.
-O limite de preço cresce com o nível, e conta nova não alcança preço alto. O servidor não sabe se um móvel comum foi mesmo comprado na loja: por
+O limite de preço cresce com o nível, e conta nova não alcança preço alto. Na primeira semana a conta gasta aos poucos: 1000 moedas no primeiro dia e mais
+1000 a cada dia. O servidor não sabe se um móvel comum foi mesmo comprado na loja: por
 isso só a peça rara tem garantia de ser única.
 
 ## Pedir e dar ajuda
@@ -26,7 +27,7 @@ isso só a peça rara tem garantia de ser única.
 | Faxina na casa | Um turno de jardim e limpeza | Casa sem pó o dia inteiro |
 | Cuidar da horta | O mesmo turno | Tudo regado |
 
-As moedas saem de quem pede e ficam guardadas. Quem escolhe ajudar tem dez minutos de reserva e recebe na hora. Sem ninguém em 3 dias, elas voltam.
+As moedas saem de quem pede e ficam guardadas. Quem escolhe ajudar tem dez minutos de reserva, uma ajuda de cada vez, e recebe na hora. Sem ninguém em 3 dias, elas voltam.
 
 ## Peças raras
 
@@ -50,6 +51,7 @@ Sem o servidor confirmar, a peça não aparece em casa nem na visita.
 | Melhor companhia | Visitas, cartas e ajudas | A mesma |
 | Tema da semana | A casa inscrita, com até cinco votos por pessoa | 300, 200 e 100 moedas e insígnia |
 
+Quem ficou fora recebe quando volta: o pódio do mês espera três meses, e o do tema, quatro semanas.
 O mês vira no dia 1º e a semana na segunda-feira, à meia-noite de Brasília.
 
 ## Convites e conversa escrita

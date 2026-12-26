@@ -98,7 +98,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', sorteia} 
   };
   /** Apaga a conta; a casa que ela ainda não tinha aceitado volta para o dono. */
   async function apaga(id) {
-    const l = await q("UPDATE doacao SET estado = 'volta' WHERE para = $1 AND estado = 'espera' RETURNING de", [id]); await q('DELETE FROM conta WHERE id = $1', [id]); predio.esquece([id]);
+    const l = await q("UPDATE doacao SET estado = 'volta' WHERE para = $1 AND estado = 'espera' RETURNING de", [id]); await q('DELETE FROM conta WHERE id = $1', [id]); await aluguel.orfaos(); predio.esquece([id]);
     for (const {de} of l) if (on(de)) await mandaCorreio(on(de));
   }
   /** Reserva o nome do jogador e o do bichinho para a conta. Devolve o que não deu, {j, p}, ou null. PALU é o ainda sem nome. */
