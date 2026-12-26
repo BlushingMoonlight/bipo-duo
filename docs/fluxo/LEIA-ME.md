@@ -22,6 +22,7 @@ flowchart TD
   cidade -->|Start| menu[Menu]
   cidade -->|Select, ou o A quando ele precisa e não há nada por perto| cuidados[Cuidar dele] --> ficha[Ficha dele]
   menu --> ficha
+  menu --> fazer[O que fazer: leva a cada coisa]
   menu --> hoje[Hoje: tarefas, trabalho, conta e insígnias]
   menu --> amigos[Amigos: moradores e jogadores]
   aparelho -->|caderno, FRIEND| amigos
@@ -73,6 +74,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Economia (`economia.js`, `trabalho.js`): [`economia.md`](economia.md) | Menu › Hoje, o mural, a casa | O que ele já pescou, colheu, conversou e trabalhou; os cômodos e aparelhos | Moedas, nível, insígnias, turnos, conta e poeira | O lugar da tarefa ou do turno |
 | Bichos, país, porta e festas (`bichos.js`, `paises.js`, `datas.js`): [`casa.md`](casa.md) | A Casa dos bichos, o Menu, a porta, o mural | O dia, o país, os cuidados | Bichos, carimbos, enfeites, achados da festa | A casa, a rua ou a porta |
 | Feira, ajuda, raros, campeões, tema e convites (`feira.js`): [`feira.md`](feira.md) | As bancas ao pé do prédio, Menu › Online, o mural, a ficha do amigo | O que o servidor guarda | Móveis, mochila, moedas, votos | Onde ele estava, ou onde o amigo está |
+| O que fazer, obras, coleção da estação, salas da chave e mistério (`novidades.js`): [`novidades.md`](novidades.md) | Menu › O que fazer | O que ele já conhece, o dia, a estação, o nível nos empregos, o servidor | Obras, coleção, presentes das salas, moedas | A tela ou o lugar escolhido |
 | Som da cidade (`som.js`, `musica.js`) | Andar pela cidade; Opções › Som | Lugar, hora, clima, chão e os três volumes | Os volumes de música, natureza e efeitos | Nada |
 | Orla (`praca.js`) | O cinema, a sorveteria e o hotel, acima do calçadão | O filme do dia, os pontos | O filme visto, a comida comprada | Rua |
 | Menu e ficha (`painel.js`) | Start; Select, pelos Cuidados | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |
@@ -161,7 +163,10 @@ flowchart TD
   hora -- não --> manha[Espera as 8h; o do sono é descartado] --> toca
 ```
 
-Os avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular". O botão Voltar fecha a folha; depois é o B
+Com o online ligado, o aplicativo também pergunta ao servidor, mais ou menos de hora em hora e com o jogo fechado, se chegou carta, pedido de
+amizade, venda ou a vez dele numa casa de aluguel. São até três avisos desses por dia, também nunca das 22h às 8h, e o texto não diz de quem.
+
+Os outros avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular". O botão Voltar fecha a folha; depois é o B
 na cidade e o C no aparelho; sem nada para fechar, avisa, e o segundo toque sai. Em pausa, antes de nascer e depois da despedida não há
 aviso.
 
@@ -175,7 +180,7 @@ Sozinho: só os números de uso e as falhas, sem dizer de quem (dá para desliga
 sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no endereço do jogo isso não existe, e a
 parte "Conectar dois aparelhos" fica escondida.
 
-No aplicativo é igual: ele só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
+No aplicativo é igual, e a pergunta com o jogo fechado leva só a chave da conta: ele só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
 próprio Android, na conta de quem joga, se a pessoa usa esse backup. Ela vai sem a chave da conta do online e volta com o online
 desligado; o código de recuperação traz a conta.
 

@@ -3,7 +3,15 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR do `saas-standards` vence a DEC.
 
-Próximo número livre: **DEC-029**.
+Próximo número livre: **DEC-030**.
+
+## DEC-029 — Tudo à vista: a lista do que fazer e o aplicativo do dono
+
+26/12/2026. Pedido do Jean, que não achava no jogo o que já estava pronto. O Menu ganhou "O que fazer", que leva a cada coisa, e existe um aplicativo só do dono,
+que abre a cobertura e os atalhos sem depender do servidor; a marca vem da montagem, e o servidor a ignora. Na mesma versão saíram as obras,
+a coleção da estação, as salas da chave, o mistério do mês, quem divide o aluguel se vendo lá dentro e os avisos da cidade com o jogo fechado.
+Estes são o Android perguntando ao servidor do jogo, de hora em hora: nenhum serviço de terceiro entra. Muda a DEC-027 no que ela diz do aviso de
+fora: o convite continua só com o jogo aberto, porque de hora em hora chegaria tarde.
 
 ## DEC-028 — Um mar ao sul, com barca de graça, e casas de aluguel contadas
 

@@ -23,7 +23,9 @@ function tower(at){C.inner({lug:"saguao",luz:()=>[[18,92,46,"#ffe0a6",.9],[80,30
   look(m){if(m.y>146&&m.x>50&&m.x<94)return["Sair",rua];if(m.y<62&&m.x>54&&m.x<92)return["Elevador",()=>panel(0)];if(m.x<62&&m.y>60&&m.y<108)return["Falar com a Cora",()=>X.LAR.cora()];if(m.x<40&&m.y<62)return["Caixas de correio",()=>toast("Cada caixinha tem um nome.")];return null},
   tick(d,m,pad){if(pad&&pad[1]>0&&m.y>=154&&m.x>50&&m.x<94)rua()}})}
 /* ---------- elevador: 0 é o térreo, 98 a cobertura e 99 o terraço ---------- */
-const nota=n=>{const l=Z().lar;if(l?.t==="ap"&&!l.cob&&l.n===n)return"Sua casa";const a=linha(n).find(p=>p.j&&X.REDE.amigo(p.j.id));if(a)return a.j.j;const q=gente(n);return q?q===1?"1 morador":`${q} moradores`:"vazio"};
+/* de quantos países são os vizinhos do andar */
+const paisesNo=n=>new Set(linha(n).map(p=>p.t==="npc"?window.Paises.DELES[p.r.id]:p.t==="jog"?p.j.p:p.t==="eu"?Z().pais:"").filter(Boolean)).size;
+const nota=n=>{const l=Z().lar;if(l?.t==="ap"&&!l.cob&&l.n===n)return"Sua casa";const a=linha(n).find(p=>p.j&&X.REDE.amigo(p.j.id));if(a)return a.j.j;const q=gente(n),c=paisesNo(n);return q?c>1?`${q} moradores, ${c} países`:q===1?"1 morador":`${q} moradores`:"vazio"};
 const paraTerraco=cur=>X.REDE.terraco||X.REDE.dono?ride(cur,99):toast("O terraço está fechado agora.");
 const casa=cur=>Z().lar.cob?ride(cur,98):Z().lar.n===cur?hall(cur,emFrente(Z().lar.i)):ride(cur,Z().lar.n,emFrente(Z().lar.i));
 function panel(cur){const l=Z().lar,c=X.REDE.cobertura;open("Elevador",[],[

@@ -39,6 +39,8 @@ android {
         versionName = ajuste("versao")
         resValue("string", "nome", ajuste("nome"))
         // O endereço do servidor do online, sem barra no fim. Não fica no repositório; sem ele, o aplicativo é só o jogo sozinho.
+        // dono=1 no assinatura.properties monta o aplicativo do dono do jogo, com a cobertura e os atalhos abertos mesmo sem servidor.
+        buildConfigField("boolean", "DONO", (segredo("dono") == "1").toString())
         buildConfigField("String", "SERVIDOR", "\"${segredo("servidor").orEmpty().trimEnd('/')}\"")
     }
     signingConfigs {

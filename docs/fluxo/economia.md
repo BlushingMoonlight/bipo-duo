@@ -28,7 +28,8 @@ flowchart TD
 | Casa das Lembranças | Vila Velha | Achar a peça igual na estante |
 
 Um turno dura menos de um minuto e paga conforme o acerto, até 120 moedas no nível 1; o segundo do dia paga 60%. Quem erra quase tudo não gasta o
-turno. São cinco níveis (0, 3, 8, 16 e 30 turnos), cada um com 12% a mais; no segundo vem o uniforme. Bebê e criança não trabalham.
+turno. São cinco níveis (0, 3, 8, 16 e 30 turnos), cada um com 12% a mais; no segundo vem o uniforme
+e, no terceiro, a chave de uma sala ([`novidades.md`](novidades.md)). Bebê e criança não trabalham.
 
 ## Casa
 
@@ -39,6 +40,7 @@ flowchart LR
   venc -- não --> fraca[Luz fraca e aparelhos desligados] -->|paga| volta[Volta na hora]
   po[A poeira sobe um pouco por dia] --> varre[Chegar perto e apertar A] 
   ajuda[Contratar um morador por um dia] --> varre
+  ajuda --> pet[Os bichos comem e ganham carinho]
   solar[Painel solar] -->|metade, para sempre| chega
 ```
 

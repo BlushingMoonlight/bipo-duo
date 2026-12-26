@@ -139,6 +139,30 @@ const casos = {
     });
     assert.deepEqual(r, {casas: [true, true, true, true, true], semSaldo: null, pagou: 1000, t: 'lago', dentro: true, presente: 1, umSo: 1, umaFesta: false, umaDeCada: false, fim: [null, 1, 'A estadia acabou'], humor: true, on: 'lago', on2: 'lago', umaVez: [2, null], fica: 'farol', relogio: [true, true, true]}); return j;
   },
+  async 'o dono sem servidor: a cobertura duplex, os atalhos, e nada disso para os outros'({abre}) {
+    const j = await abre({dono: true}); await j.cidade();
+    const r = await j.jogo(({P, T, S}) => {
+      const z = S.pz, f = [], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }; T.shut(); T.scene = null; z.cobV = 0; corre(2.5); const o = T.menu?.title; T.menu.opts[0][1](); T.menu.opts[0][1]();
+      const r = {o, cob: z.lar.cob, baixo: T.scene.KS.join(), piano: z.cs.sala.rm.some(m => m.i === 'cauda1')}; T.scene.troca(); r.cima = T.scene.KS.join(); T.scene = null;
+      // Todo atalho leva a algum lugar, sem erro e sem prender.
+      P.NOV.lista(); const g = T.menu.opts.length - 1; for (let i = 0; i < g; i++) { P.NOV.lista(); T.menu.opts[i][1](); const n = T.menu.opts.length - 1; for (let k = 0; k < n; k++) { T.shut(); T.scene = null; P.NOV.lista(); T.menu.opts[i][1](); const nome = T.menu.opts[k][0]; T.menu.opts[k][1](); corre(.2); if (!T.menu && !T.scene && !P.MUNDO.fora() && i > 2) f.push(nome); } }
+      T.shut(); T.scene = null; r.f = f; return r;
+    });
+    assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: []}); await j.fechar();
+    const k = await abreCidade(abre); assert.deepEqual(await k.jogo(({P, T}) => { T.shut(); P.NOV.lista(); T.menu.opts[0][1](); return [P.REDE.dono, T.menu.opts.some(o => o[0] === 'A cobertura duplex')]; }), [false, false]); return k;
+  },
+  async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {
+    const j = await abreCidade(abre);
+    const r = await j.jogo(({P, T, S}) => {
+      const z = S.pz, N = P.NOV, r = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, op = n => T.menu.opts.find(o => o[0] === n)[1](); T.shut(); T.scene = null; S.pts = 6000;
+      N.obras(); op('Sala de jogos'); op('Começar a obra'); T.shut(); r.pagou = S.pts <= 1000; corre(3); r.hoje = !!z.obras.jogos; T.shut(); S.t += 864e5; corre(2.5); r.amanha = [!!z.obras.jogos, T.menu?.title]; T.shut(); P.LAR.visit(); r.planta = T.scene.KS.includes('jogos') && z.cs.jogos.rm.length >= 6; T.scene = null;
+      for (const k of ['estufa', 'spa']) z.obras[k] = 1; P.CASA.meus(); r.cheias = ['jogos', 'estufa', 'spa'].map(k => z.cs[k].rm.length === P.CASA.KIT[k].rm.length);
+      let d = 0; while (N.est().a.length < 6 && d++ < 5) { for (const q of N.tres()) { T.shut(); T.place(T.my, ...q); corre(.1); } S.t += 864e5; T.shut(); } r.colecao = [N.est().a.length, new Set(N.est().a).size, z.fur[N.CE[N.est().s][2]], z.ins.includes('estacao'), d]; T.shut();
+      r.salas = Object.keys(N.SF).map(k => { N.sala(k); const n = T.scene.z?.cs?.sala.rm.length ?? 6; T.scene = null; return n >= 5; });
+      z.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 6, ga: 0}]; P.ECO.contrata(() => {}); op('Cuidador de bichos'); op('Contratar'); r.pet = z.bichos[0].fo === z.bichos[0].ca && z.bichos[0].fo > 0; T.shut(); return r;
+    });
+    assert.deepEqual(r, {pagou: true, hoje: false, amanha: [true, 'Obra pronta!'], planta: true, cheias: [true, true, true], colecao: [6, 6, 1, true, 2], salas: Array(6).fill(true), pet: true}); return j;
+  },
   async 'os textos do leste nos 8 idiomas'({abre}) {
     const j = await abreCidade(abre);
     for (const l of ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) {
@@ -168,6 +192,6 @@ const casos = {
 const s = await ligar(), nav = await navegador(false); let ruim = 0;
 for (const [nome, f] of Object.entries(casos)) {
   if (process.env.SO && !nome.includes(process.env.SO)) continue; let j; const t = Date.now();
-  try { j = await f({abre: () => abrir(nav, s.url).then(q => (j = q))}); assert.deepEqual(j.erros, []); console.log(`ok   ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { ruim++; console.log(`RUIM ${nome}: ${e.message.slice(0, 1500)}\n`, j?.erros ?? []); } finally { await j?.fechar().catch(() => {}); }
+  try { j = await f({abre: o => abrir(nav, s.url, o).then(q => (j = q))}); assert.deepEqual(j.erros, []); console.log(`ok   ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { ruim++; console.log(`RUIM ${nome}: ${e.message.slice(0, 1500)}\n`, j?.erros ?? []); } finally { await j?.fechar().catch(() => {}); }
 }
 await nav.close(); await s.parar(); process.exit(ruim ? 1 : 0);

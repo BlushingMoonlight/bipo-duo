@@ -10,6 +10,7 @@ lugar. As permissões são quatro: internet, só para o online, avisar, reagenda
 | --- | --- |
 | Jogo salvo | Fica no armazenamento da página, como no navegador. Ao sair e a cada minuto, vai também para um arquivo do aplicativo, que entra no backup do Android e só volta se o armazenamento da página sumir |
 | Avisos | Ao sair, o jogo simula as próximas 48 horas numa cópia e entrega até 3 avisos, com 45 minutos entre um e outro. O Android agenda, cancela ao abrir e não toca das 22h às 8h |
+| Avisos da cidade | Com o online ligado e o jogo fechado, uma tarefa do Android pergunta em `GET /api/novo` quantas cartas, pedidos de amizade, vendas e vagas há (`Longe.kt`). O Android escolhe a hora, de 60 em 60 minutos ou mais; até 3 avisos por dia, e nunca das 22h às 8h |
 | Botão Voltar | É o B na cidade e o C no aparelho. Sem nada para fechar, avisa e sai no segundo toque |
 | Tela | O céu e o morro vão até as bordas; o jogo fica no espaço livre das barras, do recorte da câmera e do teclado |
 | Queda da página | Se o Android matar a página por falta de memória, ela abre de novo do ponto salvo |
@@ -47,6 +48,12 @@ pessoa com conta no GitHub pode baixar: rode só na hora de publicar.
 O online precisa saber onde está o servidor. O endereço não entra no repositório: vai na linha `servidor` do `android/assinatura.properties`
 ou na variável `MOPALU_SERVIDOR` (no GitHub, o segredo de mesmo nome), com `https://` e sem barra no fim. Sem ele, o Menu não mostra o Online e o
 resto funciona igual. O aplicativo só fala com esse endereço.
+
+## O aplicativo do dono
+
+Com a linha `dono=1` no `android/assinatura.properties` (ou `MOPALU_DONO=1` no ambiente), sai o aplicativo do dono do jogo: a cobertura abre mesmo sem servidor
+e Menu › O que fazer leva a qualquer lugar de um salto ([`fluxo/novidades.md`](fluxo/novidades.md)). É só para o celular do Jean: o arquivo para os
+outros se monta sem essa linha. No servidor ele não dá poder nenhum.
 
 ## Instalar no celular
 

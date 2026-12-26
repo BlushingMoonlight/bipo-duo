@@ -57,7 +57,7 @@ export const portaBoa = (n, i, andares) => inteiro(n, 1, andares) && inteiro(i, 
 export const espaco = (e, andares) => e === 'rua' || e === 'saguao' || e === 'terraco' || typeof e === 'string' && /^a[1-9]\d{0,2}$/.test(e) && +e.slice(1) <= andares;
 export const ponto = (x, y) => inteiro(x, -10, 500) && inteiro(y, 0, 200);
 
-const COMODOS = ['quarto', 'quarto2', 'estudio', 'banho', 'sala', 'fora', 'escada', 'escada2', 'banho2', 'fora2'];
+const COMODOS = ['quarto', 'quarto2', 'estudio', 'jogos', 'estufa', 'spa', 'banho', 'sala', 'fora', 'escada', 'escada2', 'banho2', 'fora2'];
 /** A casa por dentro: os cômodos e os móveis no lugar. */
 export function casa(o) {
   if (!o || typeof o !== 'object' || typeof o.cs !== 'object' || !o.cs) return null;

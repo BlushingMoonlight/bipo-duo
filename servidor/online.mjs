@@ -81,6 +81,14 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', sorteia} 
       if (typeof jogo !== 'string' || jogo.length > R.LIMITE.jogo || jogo[0] !== '{') throw erro(400, 'jogo');
       await q('UPDATE conta SET jogo = $2, jogo_em = now(), vista = now() WHERE id = $1', [id, jogo.replaceAll('\u0000', '')]); return {ok: 1};
     },
+    // O aplicativo fechado pergunta de vez em quando o que chegou: só quantos, nunca de quem nem o texto.
+    'GET /api/novo': async p => {
+      const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar');
+      const [r] = await q(`SELECT (SELECT count(*) FROM carta WHERE para = $1 AND lida IS NULL)::int AS carta, (SELECT count(*) FROM amizade WHERE para = $1 AND NOT aceita)::int AS amigo,
+        (SELECT count(*) FROM negocio WHERE conta = $1 AND NOT avisou AND lado = 'vende' AND estado IN ('feito', 'fim') AND outro IS NOT NULL)::int AS venda,
+        (SELECT count(*) FROM fila WHERE conta = $1 AND chamado IS NOT NULL)::int AS vez`, [id]);
+      return r;
+    },
     'DELETE /api/conta': async p => { const id = await dono(p); porId.get(id)?.fecha(4002); await apaga(id); return {ok: 1}; },
     'POST /api/opiniao': async p => { if (!falhas.usa(rede(p), 3)) throw erro(429, 'devagar'); const o = await corpo(p, 8000), t = R.texto(o.texto, 1000); if (t.length < 3) throw erro(400, 'vazia'); await q('INSERT INTO opiniao (texto, versao, idioma) VALUES ($1, $2, $3)', [t, R.texto(o.versao, 20), R.texto(o.idioma, 5)]); return {ok: 1}; },
     'POST /api/falha': async p => {
@@ -245,6 +253,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', sorteia} 
   const paraCasa = (p, m) => { for (const o of dentro(p)) if (o !== p && ve(p, o)) o.manda(m); };
   function saiCasa(p) {
     const c = p.casa; if (!c) return;
+    // Na casa alugada não há anfitrião: quem fica continua lá.
+    if (c.alu) { p.casa = null; c.gente.delete(p); if (c.dono === p) { [c.dono] = c.gente; if (!c.dono) return; c.gente.delete(c.dono); } for (const o of [c.dono, ...c.gente]) o.manda(['casaFim', p.id]); return; }
     if (c.dono === p) { for (const o of c.gente) { o.casa = null; o.manda(['casaFim', p.id]); } p.casa = null; }
     else { c.gente.delete(p); p.casa = null; c.dono.manda(['casaFim', p.id]); for (const o of c.gente) o.manda(['casaFim', p.id]); if (!c.gente.size) c.dono.casa = null; }
   }
@@ -323,13 +333,21 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', sorteia} 
     porta(p, id, ok, casa) {
       const o = on(id), t = p.toc.get(id); p.toc.delete(id); if (!o || !t || Date.now() - t > 40_000 || !ve(p, o)) return;
       if (!ok) return o.manda(['nao', 'ocupado']);
-      const c = feira.semRaro(R.casa(casa), p); if (!c || p.casa && p.casa.dono !== p || p.casa?.gente.size >= 3 || p.casa && [...p.casa.gente].some(k => !ve(k, o))) return o.manda(['nao', 'ocupado']);
+      const c = feira.semRaro(R.casa(casa), p); if (!c || p.casa && (p.casa.dono !== p || p.casa.alu) || p.casa?.gente.size >= 3 || p.casa && [...p.casa.gente].some(k => !ve(k, o))) return o.manda(['nao', 'ocupado']);
       saiCasa(o); p.casa ??= {dono: p, gente: new Set()}; p.casa.gente.add(o); o.casa = p.casa; for (const k of dentro(o)) if (k !== o) { viu(o, k); viu(k, o); }
       o.manda(['entrou', p.id, p.eu, c, [...p.casa.gente].filter(k => k !== o).map(k => [k.id, k.eu])]); paraCasa(o, ['chegou', o.id, o.eu]); conta('visita').catch(() => {});
       if (!o.visitou.has(p.id)) { o.visitou.add(p.id); for (const k of [o, p]) feira.soma(k.id, 'amizade', 3, 100).catch(() => {}); }
     },
     casa(p, x, y, f, a) { if (p.casa && Number.isInteger(x) && Number.isInteger(y) && x >= -20 && x < 1200 && y >= 0 && y < 200) paraCasa(p, ['casa', p.id, x, y, f ? 1 : 0, a ? 1 : 0]); },
     casaSai(p) { saiCasa(p); },
+    /** Entrou na casa que alugou: quem divide com ele e já está lá dentro aparece. */
+    async alu(p) {
+      const a = p.muda.usa() && await aluguel.dele(p.id); if (!a) return; saiCasa(p);
+      const o = [...porId.values()].find(k => k !== p && k.casa?.alu === a.id && k.casa.dono === k && [k, ...k.casa.gente].every(z => ve(p, z)));
+      if (!o) { p.casa = {dono: p, gente: new Set(), alu: a.id}; return p.manda(['aluCom', []]); }
+      o.casa.gente.add(p); p.casa = o.casa; const l = dentro(p).filter(k => k !== p); for (const k of l) { viu(p, k); viu(k, p); }
+      p.manda(['aluCom', l.map(k => [k.id, k.eu])]); paraCasa(p, ['chegou', p.id, p.eu]);
+    },
     async carta(p, id, frase, item) {
       if (calado(p)) return p.manda(['calado']); if (!amigos(p, id) || !Number.isInteger(frase) || frase < 0 || frase >= R.CARTAS) return p.manda(['nao', 'longe']); const o = on(id); if (p.bloq.has(id) || o && !ve(p, o)) return;
       const [n] = await q("SELECT count(*)::int AS hoje, count(*) FILTER (WHERE para = $2 AND presente IS NOT NULL)::int AS dados, count(*) FILTER (WHERE para = $2)::int AS dele FROM carta WHERE de = $1 AND criada > now() - interval '20 hours'", [p.id, id]);

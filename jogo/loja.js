@@ -16,7 +16,7 @@ function vitrine(t,l,back,o={}){if(!l.length)return open(t,o.vazio?[o.vazio]:[],
 /* ---------- móveis ---------- */
 const mem={};
 const medida=f=>f.l===1?"Vai na parede":f.l===2?"Vai no chão, dá para pisar":f.d>1?"Peça grande":f.w>1?"Peça larga":"Peça pequena";
-const info=f=>[TAG[f.u]||(f.u||USE[f.id]?"Dá para usar":"Enfeite"),medida(f)];
+const info=f=>[...(X.api.S().pz?.lemD?.[f.id]?[`Lembrança de ${X.DAT.DM(X.api.S().pz.lemD[f.id])}`]:[]),TAG[f.u]||(f.u||USE[f.id]?"Dá para usar":"Enfeite"),medida(f)];
 function catalogo(back){back=typeof back==="function"?back:shut;const cont=k=>FU.filter(f=>k==="base"?!f.novo:f.cat===k&&!f.c).length;open("Catálogo de móveis",[],[["base","Essenciais","key"],...M.CAT].map(([k,n,ic])=>[n,()=>pagina(k,n,back),0,`${cont(k)} peças`,X.T8[ic]?ic:"",M.LINHAS[k]?k:0]).concat([["Voltar",back,0,"","shell"]]),{grade:1});X.menu.cur=mem.cat||0}
 function pagina(k,n,back){mem.cat=[["base"],...M.CAT].findIndex(q=>q[0]===k);const l=FU.filter(f=>k==="base"?!f.novo:f.cat===k&&!f.c);vitrine(n,l.map((f,i)=>({n:f.n,p:f.p+" ●",i:[...info(f),f.ncor>1?`${f.ncor} cores`:"Uma cor"],d:(x,y,s)=>peca(f.id,x,y-alto(f)*s,f.w>2&&s>2?2.4:s),a:()=>{mem[k]=i;ver(f,()=>pagina(k,n,back),back)}})),()=>catalogo(back),{cur:mem[k]||0})}
 /* uma peça só, num cômodo de mentira, com o bichinho ao lado para comparar o tamanho */

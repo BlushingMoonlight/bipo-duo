@@ -60,7 +60,7 @@ poe("altar",69,59,1,1,{id:"a_pant",e:2});poe("sapo",66,54,1,1,{id:"sapo"});poe("
 /* lago */
 poe("altar",92,18,1,1,{id:"a_lago",e:3});poe("barquinho",109,16,2,1,{id:"barquinho"});
 /* ruínas */
-poe("rochedo",123,33,2,1,{id:"g_ruina",g:"picareta"});for(const[x,y]of[[118,28],[131,28],[120,17],[129,17],[117,21],[133,21]])poe("coluna",x,y);for(const[i,x,y]of[[0,121,21],[1,128,21],[2,121,26],[3,128,26]])poe("estatua",x,y,1,1,{id:"est"+i,i});poe("altar",124,18,1,1,{id:"a_ruina",e:4});poe("mural",125,15,2,1,{id:"mural2"});poe("escada",117,17,2,2,{id:"desce",g:"lanterna"});poe("alcapao",132,17,2,2,{id:"alcapao",s:0});
+poe("pontec",94,36,9,2,{s:0});poe("rochedo",123,33,2,1,{id:"g_ruina",g:"picareta"});for(const[x,y]of[[118,28],[131,28],[120,17],[129,17],[117,21],[133,21]])poe("coluna",x,y);for(const[i,x,y]of[[0,121,21],[1,128,21],[2,121,26],[3,128,26]])poe("estatua",x,y,1,1,{id:"est"+i,i});poe("altar",124,18,1,1,{id:"a_ruina",e:4});poe("mural",125,15,2,1,{id:"mural2"});poe("escada",117,17,2,2,{id:"desce",g:"lanterna"});poe("alcapao",132,17,2,2,{id:"alcapao",s:0});
 /* cânion */
 poe("ossada",150,13,5,2,{id:"ossada"});poe("gigante",163,3,8,5,{id:"gigante"});poe("arco",156,23,3,2,{id:"arco",sh:1,s:0});poe("tenda2",146,33,3,2,{id:"tenda2"});poe("altar",168,34,1,1,{id:"a_canion",e:5});poe("eco2",171,14,1,1,{id:"eco2"});for(let i=0;i<46;i++){const x=142+Math.floor(hash(i,1,55)*31),y=5+Math.floor(hash(i,2,55)*39);if(at(x,y)===23&&(y<23||y>26)&&vago(x,y,1))poe(hash(i,3,55)<.55?"cacto":"pedraV",x,y)}
 /* costa e porto */

@@ -17,7 +17,7 @@ flowchart TD
   ajuda --> cavalo[Cavalo: monta ao ar livre no leste]
 ```
 
-Um de cada tipo. Nenhum adoece, foge ou morre. Quem visita a casa vê os bichos dela, menos o cavalo.
+Um de cada tipo, com acessório. Nenhum adoece, foge ou morre. Quem visita a casa vê os bichos dela, menos o cavalo.
 
 ## A horta da parede
 

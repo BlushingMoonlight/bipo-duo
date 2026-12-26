@@ -2,6 +2,7 @@
 // Regra de tudo aqui: a coisa e a moeda mudam de dono na mesma transação, ou nada muda (docs/fluxo/feira.md).
 import crypto from 'node:crypto';
 import * as R from './regras.mjs';
+import {CANTOS, LENDAS} from './cantos.mjs';
 
 /** As peças raras e quantas existem no mundo. A arte está no jogo/moveis.js, com o mesmo nome. */
 export const RAROS = {
@@ -11,7 +12,7 @@ export const RAROS = {
 };
 /** A chance de cada tentativa, do mais raro para o menos raro. */
 export const CHANCE = [[1, 1 / 6000], [10, 1 / 450], [50, 1 / 60]];
-export const REGRA = {tentativas: 12, bancas: 8, pedidos: 4, novos: 20, dias: 7, diasPede: 3, taxa: .1, reserva: 10, votosTema: 5, gastoNovo: 1000};
+export const REGRA = {tentativas: 12, bancas: 8, pedidos: 4, novos: 20, dias: 7, diasPede: 3, taxa: .1, reserva: 10, votosTema: 5, gastoNovo: 1000, cavadas: 5, sorteLenda: 1 / 12};
 export const TETO_DIA = {colecao: 20, pesca: 60, trabalho: 6};
 const PREMIO = [300, 200, 100], inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 /** O nível vem do aparelho; a idade da conta segura quem inventa um nível alto no primeiro dia. */
@@ -49,14 +50,15 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
   async function podios(p) {
     const l = await q("SELECT tipo, pos::int, to_char(mes, 'YYYY-MM') AS mes FROM (SELECT mes, tipo, conta, row_number() OVER (PARTITION BY mes, tipo ORDER BY pontos DESC, em) AS pos FROM placar WHERE mes < $1::date AND pontos > 0) t WHERE conta = $2 AND pos <= 3 ORDER BY mes DESC", [mesDe() + '-01', p.id]);
     const ts = await q("SELECT semana, pos::int, pago FROM (SELECT t.semana, t.conta, t.pago, row_number() OVER (PARTITION BY t.semana ORDER BY count(v.de) DESC, t.em) AS pos, count(v.de) AS n FROM tema t LEFT JOIN voto v ON v.para = t.conta AND v.chave = 'tema:' || t.semana WHERE t.semana < $1 AND t.semana IN (SELECT semana FROM tema WHERE conta = $2) GROUP BY t.semana, t.conta, t.pago, t.em) x WHERE conta = $2 AND pos <= 3 AND n > 0 ORDER BY pos", [semanaDe(), p.id]);
-    let ganhou = 0;
+    let ganhou = 0, primeiro = false;
     for (const t of ts) if (!t.pago) await tx(async f => {
       if (!(await f('UPDATE tema SET pago = true WHERE semana = $1 AND conta = $2 AND NOT pago RETURNING 1', [t.semana, p.id])).length) return;
       if (!await cofre.muda(p.id, PREMIO[t.pos - 1], 'tema', f)) throw new Error('sem cofre');       // desfaz: paga quando ele tiver cofre
-      ganhou += PREMIO[t.pos - 1];
+      ganhou += PREMIO[t.pos - 1]; if (t.pos === 1) primeiro = true;
     }).catch(e => { if (e.message !== 'sem cofre') throw e; });
     if (l.length || ts.length) p.manda(['podio', l.map(r => [r.tipo, r.pos, r.mes]), ts[0]?.pos ?? 0, ganhou]);
     if (ganhou) await cofre.mostra(p);
+    if (primeiro) await emFila(() => entrega(p, 10));                          // o primeiro lugar do tema também leva uma das dez
   }
   /** Soma no placar do mês, com o teto do dia. */
   async function soma(id, tipo, n, teto) {
@@ -67,7 +69,48 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
   const some = (p, o) => p.bloq.has(o) || p.bloqPor.has(o);
   const nao = (p, m) => p.manda(['nao', m]);
 
+  /** Dá uma peça rara do tipo pedido. Só dentro da fila, para dois não ficarem com o mesmo número. */
+  async function entrega(p, qual) {
+    // Do tipo sorteado, só o que ainda tem número livre; acabou, não vem outro no lugar: raro é raro.
+    const usados = new Map((await q('SELECT item, array_agg(num) AS l FROM peca WHERE dono IS NOT NULL GROUP BY item')).map(r => [r.item, new Set(r.l)]));
+    const l = Object.keys(RAROS).filter(i => RAROS[i] === qual && (usados.get(i)?.size ?? 0) < qual); if (!l.length) return null;
+    const item = l[Math.floor(sorteia() * l.length)], u = usados.get(item) ?? new Set(); let num = 1; while (u.has(num)) num++;
+    const [k] = await q('INSERT INTO peca AS k (item, num, achou, dono) VALUES ($1, $2, $3, $3) ON CONFLICT (item, num) DO UPDATE SET achou = $3, dono = $3, em = now() WHERE k.dono IS NULL RETURNING id', [item, num, p.id]);
+    if (!k) return null;
+    p.manda(['achou', item, num, qual]); await raros(p); return item;
+  }
+  // O mistério do mês: um lugar escondido, sorteado aqui. Quem cava ouve se está perto e para que lado é.
+  const doMes = async () => {
+    const m = mesDe() + '-01', [x, y] = CANTOS[crypto.randomInt(CANTOS.length)];
+    await q('INSERT INTO misterio (mes, x, y) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [m, x, y]);
+    return (await q("SELECT m.x, m.y, m.item, m.achado, c.eu->>'j' AS j FROM misterio m LEFT JOIN conta c ON c.id = m.conta WHERE m.mes = $1::date", [m]))[0];
+  };
+  const hojeBR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+  async function misterio(p) {
+    const s = await doMes(), [c] = await q('SELECT n, achou, dia = $3::date AS hoje FROM cavada WHERE mes = $1::date AND conta = $2', [mesDe() + '-01', p.id, hojeBR()]);
+    p.manda(['misterio', s.achado ? s.j ?? '' : null, s.item ?? '', c?.achou ? 1 : 0, REGRA.cavadas - (c?.hoje ? c.n : 0)]);
+  }
   const fazer = {
+    misterio: p => p.olha.usa() ? emFila(() => misterio(p)) : nao(p, 'calma'),
+    /** Cava onde ele está: o lugar é o que o servidor viu, não o que o aparelho diz. */
+    cava: p => emFila(async () => {
+      if (!p.negocia.usa() || p.cena || p.esp !== 'rua') return nao(p, 'calma');
+      const m = mesDe() + '-01', dia = hojeBR(), s = await doMes();
+      const [c] = await q('INSERT INTO cavada AS c (mes, conta, dia, n) VALUES ($1::date, $2, $3::date, 1) ON CONFLICT (mes, conta) DO UPDATE SET n = CASE WHEN c.dia = $3::date THEN c.n + 1 ELSE 1 END, dia = $3::date WHERE NOT c.achou AND (c.dia <> $3::date OR c.n < $4) RETURNING n', [m, p.id, dia, REGRA.cavadas]);
+      if (!c) return misterio(p);
+      const dx = s.x - p.x, dy = s.y - p.y, d = Math.max(Math.abs(dx), Math.abs(dy)), resta = REGRA.cavadas - c.n;
+      if (d > 1) return p.manda(['cavou', d <= 5 ? 3 : d <= 14 ? 2 : d <= 32 ? 1 : 0, Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0, resta]);
+      await q('UPDATE cavada SET achou = true WHERE mes = $1::date AND conta = $2', [m, p.id]);
+      // O primeiro do mês leva a peça única; acabaram as únicas, uma das dez.
+      const primeiro = !s.achado, item = primeiro ? await entrega(p, 1) ?? await entrega(p, 10) : null;
+      if (primeiro) await q('UPDATE misterio SET conta = $2, item = $3, achado = now() WHERE mes = $1::date', [m, p.id, item]);
+      await cofre.muda(p.id, 200, 'mistério'); p.manda(['desvendou', primeiro ? 1 : 0, item ?? '']); await cofre.mostra(p);
+    }),
+    /** Resolveu uma lenda: uma chance, uma vez só por lenda, de uma das dez. */
+    lenda: (p, id) => emFila(async () => {
+      if (!LENDAS.has(id) || !(await q('INSERT INTO feito (conta, chave) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [p.id, 'lenda:' + id])).length) return;
+      if (sorteia() < REGRA.sorteLenda) await entrega(p, 10);
+    }),
     /** Achou alguma coisa no jogo: tenta a sorte. Quem sorteia é o servidor. */
     sorte: p => emFila(async () => {
       if (!p.sorte.usa()) return;
@@ -75,12 +118,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
       const [s] = await q('INSERT INTO sorte AS s (conta, dia, n) VALUES ($1, $2::date, 1) ON CONFLICT (conta) DO UPDATE SET dia = $2::date, n = CASE WHEN s.dia = $2::date THEN s.n + 1 ELSE 1 END RETURNING n', [p.id, dia]);
       if (s.n > REGRA.tentativas) return;
       let v = sorteia(), qual = 0; for (const [n, c] of CHANCE) { if (v < c) { qual = n; break; } v -= c; } if (!qual) return;
-      // Do tipo sorteado, só o que ainda tem número livre; acabou, não vem outro no lugar: raro é raro.
-      const usados = new Map((await q('SELECT item, array_agg(num) AS l FROM peca WHERE dono IS NOT NULL GROUP BY item')).map(r => [r.item, new Set(r.l)]));
-      const l = Object.keys(RAROS).filter(i => RAROS[i] === qual && (usados.get(i)?.size ?? 0) < qual); if (!l.length) return;
-      const item = l[Math.floor(sorteia() * l.length)], u = usados.get(item) ?? new Set(); let num = 1; while (u.has(num)) num++;
-      const [k] = await q('INSERT INTO peca AS k (item, num, achou, dono) VALUES ($1, $2, $3, $3) ON CONFLICT (item, num) DO UPDATE SET achou = $3, dono = $3, em = now() WHERE k.dono IS NULL RETURNING id', [item, num, p.id]);
-      if (k) { p.manda(['achou', item, num, qual]); await raros(p); }
+      await entrega(p, qual);
     }),
     /** Abre uma banca. O item comum já saiu da mochila do aparelho; a peça rara é daqui. */
     async vende(p, num, tipo, item, preco) {
@@ -213,6 +251,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
     async limpa() {
       await emFila(() => tx(f => volta(f, 'ate < now() AND (pego IS NULL OR pego < now() - $1 * interval \'1 minute\')', [REGRA.reserva])));
       await q("DELETE FROM negocio WHERE estado = 'fim' AND coalesce(feito, em) < now() - interval '60 days'"); await q("DELETE FROM placar WHERE mes < now() - interval '3 months'");
+      await q("DELETE FROM misterio WHERE mes < now() - interval '13 months'"); await q("DELETE FROM cavada WHERE mes < now() - interval '2 months'");
       await q('DELETE FROM tema WHERE semana < $1', [semanaDe() - 4]); await q("DELETE FROM voto WHERE em < now() - interval '3 months'"); await q("DELETE FROM sorte WHERE dia < now() - interval '3 days'");
     }
   };

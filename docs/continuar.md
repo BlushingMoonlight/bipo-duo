@@ -33,7 +33,7 @@ Nasce em português no código. O `verificar.mjs` diz o que falta; ponha no fim 
 
 1. Suba a versão em `package.json`, `package-lock.json` (duas vezes), no `VER` do `jogo/rede.js` e nas duas linhas do `android/gradle.properties`.
 2. PR em português, revisor independente, CI verde (`conferir`, `testar` e, se mexeu em `android/`, `montar`), Merge.
-3. Monte o APK assinado, como no [`aplicativo.md`](aplicativo.md). Confira com o `apksigner verify --print-certs` se a impressão da chave
+3. Monte o APK assinado, como no [`aplicativo.md`](aplicativo.md): com `dono=1` o do Jean, sem ela o dos outros. Confira com o `apksigner verify --print-certs` se a impressão da chave
    (SHA-256) começa por `f28f4251`. Com outra chave, o celular recusa a atualização e o Jean perderia o jogo salvo.
 
 Na nuvem do Claude, o SDK do Android se instala com o `sdkmanager` (`platforms;android-36`, `build-tools;36.0.0`). Se o Maven Central for

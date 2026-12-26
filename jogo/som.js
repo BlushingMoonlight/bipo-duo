@@ -39,10 +39,12 @@ function comecaTema(k){const a=AC();if(!a)return;const{n,len}=compoe(k),T=a.curr
 /* as notas entram aos poucos: só as do próximo segundo e meio viram som */
 function rega(){const a=AC();if(!a||!tema)return;while(tema.i<tema.n.length&&tema.T+tema.n[tema.i][1]<a.currentTime+1.5){const[f,q,d,v]=tema.n[tema.i++],o=a.createOscillator(),g=a.createGain(),t=Math.max(a.currentTime,tema.T+q);o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g);g.connect(saida);o.start(t);o.stop(t+d+.05);tema.os.push(o);o.onended=()=>{const l=tema?.os,i=l?l.indexOf(o):-1;if(i>=0)l.splice(i,1)}}if(a.currentTime>tema.fim){saida=tema=null;espera=X.t+14+R()*16}}
 /* ---------- o laço ---------- */
-let on=false,tb=0,tc=0,lg="";
+let on=false,tb=0,tc=0,tp=6,lg="";
 function tick(d){if(!AC())return;on=true;const l=lugar(),n=night(),dorme=S().P?.sleep;if(l!==lg){lg=l;tc=0}
  if((tc-=d)<=0){tc=.5;const q=nivel("nat"),c={...LU[l][0]},f=X.TEMPO.forte()?X.TEMPO.q:null;if(f&&!["casa","dentro","jogo","fundo"].includes(l))c.vento=(c.vento||0)+(["furacao","areia","neve"].includes(f)?.13:.05);if(rain()&&!["casa","dentro"].includes(l))delete c.folha;for(const k in CA)camada(k,(c[k]||0)*q)}
  const quer=LU[l][n>.6?2:1];if(quer&&(tb-=d)<=0){tb=quer==="passaro"?2.5+R()*6:quer==="grilo"?1.6+R()*3:6+R()*12;if(!(rain()&&quer!=="sapo"&&quer!=="gota")&&!(quer==="passaro"&&season()===2&&R()<.6))BI[quer]()}
+ /* no prédio: os passos, e a música baixinha de alguma porta */
+ if(l==="dentro"&&X.scene?.me){const m=X.scene.me,v=Math.hypot(m.x-lx,m.y-ly);if(v<9&&(pe+=v/16)>=1){pe=0;canta([[190,0,.04,120]],.012,"triangle")}lx=m.x;ly=m.y;if((tp-=d)<=0){tp=9+R()*14;const b=[262,294,330,392,440][Math.floor(R()*5)];canta([0,1,2,3,4,5].map(i=>[b*[1,1.25,1.5,1.25,1.12,1][i],i*.34,.3]),.0045,"triangle")}}
  if(!X.scene&&!X.my.bike&&!X.my.boat){const m=X.my,v=Math.hypot(m.px-lx,m.py-ly);if(v<2&&(pe+=v)>=1){pe=0;passo()}lx=m.px;ly=m.py}
  const k=l==="jogo"||X.TER.tocando()||X.TEMPO.forte()?null:l!=="casa"&&l!=="fundo"&&n>.8?"noite":DE[l]||l;
  if(tema&&(tema.k!==k)){calaTema();espera=X.t+4}if(!tema&&k&&X.t>espera&&nivel("mus")&&!dorme)comecaTema(k);if(tema)rega()}

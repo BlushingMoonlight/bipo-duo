@@ -22,12 +22,13 @@ const DEN={lago:{sala:["pedral0","reli0","sofafl","flpoltrona2","flsofa2","flcen
  farol:{sala:["mosofa0","mocentro0","telesc0","moestante0","globom0","naviom0","mopoltrona1","mope3"],quarto:["mocama0","mocriado0","farolm0","mocomoda0"],banho:["vaso","pia","banheira"],fora:["sombra0","telesc1","flamingo0"]},
  vidro:{sala:["prsofa7","aquagig0","prcentro7","prestante7","prpoltrona7","vidrom0","prpe3","tapeten"],quarto:["prcama7","prcriado7","vidrom0","prpufe4"],banho:["vaso","pia","banheira"],fora:["piscina0","sombra1","rede3"]}};
 /* arruma os móveis onde couberem: a mesma casa sempre fica igual */
-const feitas={};function interior(t){if(feitas[t])return{...feitas[t],bi:Z().bichos.filter(b=>b.k!=="cavalo"&&!X.BIC.fora3(b))};const ks=["banho","quarto","sala","fora"],cs={};for(const k of ks){const c=cs[k]={wall:AL[t][5]%C.I.WALL.length,floor:AL[t][6]%C.I.FLO.length,rm:[]},w=X.CASA.LG[k];for(const id of DEN[t][k]){if(!C.FUI[id])continue;const f=C.FUI[id];let ok=false;for(const y of f.l===1?[-1]:f.l===2?[3,2,4]:[0,1,3,4,2])for(let x=0;x<w&&!ok;x++)if(X.CASA.cabe(k,c.rm,id,x,y,X.CASA.pos(ks,k))&&(f.l||X.CASA.solto(k,[...c.rm,{i:id,x,y}],X.CASA.pos(ks,k)))){c.rm.push({i:id,x,y});ok=true}}}
- feitas[t]={ks,cs,mem:[],fishN:{},bugN:{},ap:false,nv:0,cob:false};return interior(t)}
+const feitas={};function monta(q,den,wall,floor){if(feitas[q])return feitas[q];const ks=["banho","quarto","sala","fora"].filter(k=>den[k]),cs={};for(const k of ks){const c=cs[k]={wall:wall%C.I.WALL.length,floor:floor%C.I.FLO.length,rm:[]},w=X.CASA.LG[k];for(const id of den[k]){if(!C.FUI[id])continue;const f=C.FUI[id];let ok=false;for(const y of f.l===1?[-1]:f.l===2?[3,2,4]:[0,1,3,4,2])for(let x=0;x<w&&!ok;x++)if(X.CASA.cabe(k,c.rm,id,x,y,X.CASA.pos(ks,k))&&(f.l||X.CASA.solto(k,[...c.rm,{i:id,x,y}],X.CASA.pos(ks,k)))){c.rm.push({i:id,x,y});ok=true}}}
+ return feitas[q]={ks,cs,mem:[],fishN:{},bugN:{},ap:false,nv:0,cob:false}}
+const interior=t=>({...monta(t,DEN[t],AL[t][5],AL[t][6]),bi:Z().bichos.filter(b=>b.k!=="cavalo"&&!X.BIC.fora3(b))});
 /* a casa alugada no online segue o dia do servidor; a de sem internet, o relógio do jogo */
 const hojeR=()=>Math.floor((Date.now()-108e5)/864e5),HJ=a=>a.on?hojeR()+(a.dif||0):day(),minha=()=>{const a=Z().alu;return a&&HJ(a)<a.ate?a:null};
-function entra(t){V();const a=minha(),z=Z(),ja=a.pre===HJ(a);if(!ja){a.pre=HJ(a);C.add(AL[t][2]);const u=MU.MU();u.it[AL[t][2]]=(u.it[AL[t][2]]||0)+1;setTimeout(()=>{if(X.on())toast(`Na mesa, o presente do dia: ${AL[t][2]}!`,5000)},900);glad(1);api.save()}
- X.CASA.room({id:"@alu",n:tr(AL[t][0]),f:X.my.f,j:1,vazio:1,casa:interior(t)},null)}
+function entra(t){V();const a=minha(),z=Z(),ja=a.pre===HJ(a);if(!ja){a.pre=HJ(a);C.add(AL[t][2]);if(t==="vidro")C.add("Alga doce");const u=MU.MU();u.it[AL[t][2]]=(u.it[AL[t][2]]||0)+1;setTimeout(()=>{if(X.on())toast(`Na mesa, o presente do dia: ${AL[t][2]}!`,5000)},900);glad(1);api.save()}
+ X.CASA.room({id:"@alu",n:tr(AL[t][0]),f:X.my.f,j:1,vazio:1,casa:interior(t)},null);if(a.on&&on())REDE.manda("alu")}
 function casaAlu(o){const t=o.id.slice(4),q=AL[t],a=minha();if(a?.t===t){const f=a.ate-HJ(a);return open(q[0],[f>1?`É sua por mais ${f} dias.`:"Hoje é o último dia.",...(a.n?.length?[`Com ${a.n.join(", ")}.`]:[])],[["Entrar",()=>entra(t)],...(a.fe?[]:[["Dar uma festa",()=>festa(t)]]),["Sair",shut]])}
  if(on()){espera=t;REDE.manda("aluguel");return open(q[0],["Só um instante…"],[["Voltar",shut]],{alu:1})}ficha(t)}
 let info=null,espera=null;
@@ -76,9 +77,9 @@ function usa(o){const id=o.id||"";if(id.startsWith("barca_"))return barca(o),1;i
  case"pala74":case"pala81":case"pala88":diz("Palafita",one(["Cheiro de tinta e peixe frito.","Alguém consertando rede e assobiando.","Botas na porta, areia no tapete."]));break;
  default:return 0}return 1}
 /* ---------- o laço: o fim da estadia, a semana de bom humor e o confete ---------- */
-let tk=0;function tick(d){if((tk-=d)>0)return;tk=1;const z=Z(),a=z.alu,hj=day();if(a&&HJ(a)>=a.ate&&!X.menu&&(!X.scene||X.scene.walking)){const q=AL[a.t];z.alu=null;if(a.on)z.aluF=a.t+a.ate;z.hum=hj+7;MU.ganhaMovel(q[3]);z.lem[q[3]]=hj;diary(`voltou das férias: ${q[0]}`);api.tune(api.SOM.evo);if(X.scene?.room&&!X.scene.own)X.scene=null;open("A estadia acabou",[`${q[0]}: que saudade boa.`,`Ganhou uma lembrança: ${C.FUI[q[3]].n}`,"E uma semana inteira de bom humor."],[["Até a próxima!",shut]],{art:y=>X.LOJA.peca(q[3],320,y+130,3),ah:150});api.save()}
+let tk=0;function tick(d){if((tk-=d)>0)return;tk=1;const z=Z(),a=z.alu,hj=day();if(a&&HJ(a)>=a.ate&&!X.menu&&(!X.scene||X.scene.walking)){const q=AL[a.t];z.lemD[AL[a.t][3]]=hj;z.alu=null;if(a.on)z.aluF=a.t+a.ate;z.hum=hj+7;MU.ganhaMovel(q[3]);z.lem[q[3]]=hj;diary(`voltou das férias: ${q[0]}`);api.tune(api.SOM.evo);if(X.scene?.room&&!X.scene.own)X.scene=null;open("A estadia acabou",[`${q[0]}: que saudade boa.`,`Ganhou uma lembrança: ${C.FUI[q[3]].n}`,"E uma semana inteira de bom humor."],[["Até a próxima!",shut]],{art:y=>X.LOJA.peca(q[3],320,y+130,3),ah:150});api.save()}
  if(z.hum>hj&&z.humD!==hj&&!X.menu){z.humD=hj;glad(2);emote(X.my,"sun",4);toast("Ele ainda está de bom humor das férias!",4000);api.save()}}
 const CF=["#e8485f","#ffd45c","#5fc06a","#5ab4f0","#ff9fc0"];function frente(){const R=X.R;if(fogo<X.t)return;const q=fogo-X.t;for(let i=0;i<46;i++){const u=(X.t*.55+hash(i,1,9))%1;R(hash(i,2,9)*160+Math.sin(X.t*2+i)*5,u*176,2,3,q<1&&i%2?"#0000":CF[i%5])}}
 /* quem está de férias, para o mural */
 const mural=()=>(info?.fe||[]).filter(f=>AL[f[1]]).slice(0,2).map(f=>`${f[0]} está de férias: ${AL[f[1]][0]}.`);
-return{negou(){if(espera&&X.menu?.alu)V();espera=null},usa,nome,longe,mapa,barca,tick,frente,R,dividir,mural,AL,ALK,interior,get alugada(){return minha()},comecou,ficha}};
+return{monta,AL,PORTO:PORTO[1],esteve:ESTEVE,negou(){if(espera&&X.menu?.alu)V();espera=null},usa,nome,longe,mapa,barca,tick,frente,R,dividir,mural,AL,ALK,interior,get alugada(){return minha()},comecou,ficha}};

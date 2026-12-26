@@ -55,5 +55,8 @@ flowchart TD
 ```
 
 São quatro casas de cada tipo e uma por pessoa de cada vez. Se um amigo recusa, quem alugou cobre a diferença; quem aceitou nunca paga mais do que viu.
-O mural mostra quem está de férias. Cada um vê a casa por dentro no próprio aparelho: quem divide não se encontra lá dentro. Sem internet dá para
+O mural mostra quem está de férias. Quem divide a casa se vê e conversa lá dentro. Sem internet dá para
 alugar também, sem fila e sem dividir.
+
+Com o presente de cada casa dá para cozinhar uma receita que só existe assim, e a lembrança guarda a data da estadia. A Casa sobre o mar dá também uma
+Alga doce por dia.

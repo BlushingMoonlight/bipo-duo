@@ -106,6 +106,21 @@ await caso('o que a revisão achou: folga fracionada, uma ajuda por vez, vez gua
   await o.faxina(); assert.equal((await banco.q('SELECT count(*)::int AS n FROM aluguel'))[0].n, 0, 'casa sem ninguém fica livre'); await banco.q('DELETE FROM fila');
   const s = semanaDe() - 3; await banco.q("DELETE FROM voto WHERE chave LIKE 'tema:%'"); await banco.q('DELETE FROM tema'); await banco.q("INSERT INTO tema (semana, conta, casa) VALUES ($1, $2, '{}')", [s, A.id]); await banco.q('INSERT INTO voto (chave, de, para) VALUES ($1, $2, $3)', ['tema:' + s, B.id, A.id]); await dorme(60); const a0 = await A.saldo(); await religa(A, 'ANA'); assert.equal(await A.saldo(), a0 + 300, 'voltou três semanas depois e recebeu');
 });
+await caso('mistério do mês: o servidor diz se está perto, cinco por dia, e o primeiro leva a única', async () => {
+  const mes = (await banco.q("SELECT to_char(now() - interval '3 hours', 'YYYY-MM-01') AS m"))[0].m; await banco.q('INSERT INTO misterio (mes, x, y) VALUES ($1, 24, 44) ON CONFLICT (mes) DO UPDATE SET x = 24, y = 44, conta = NULL, item = NULL, achado = NULL', [mes]);
+  A.limpa(); B.limpa(); A.manda('misterio'); assert.deepEqual(await A.espera('misterio'), ['misterio', null, '', 0, 5]);
+  await calmo(); A.manda('cava'); const c = await A.espera('cavou'); assert.deepEqual([c[1], c[2], c[3]], [1, 2, 4], 'vinte para baixo: morno');
+  await banco.q('UPDATE misterio SET x = 22, y = 25'); sorte = [0, 0]; await calmo(); A.manda('cava'); assert.deepEqual((await A.espera('desvendou')).slice(0, 2), ['desvendou', 1]); A.manda('cava'); assert.equal((await A.espera('misterio'))[3], 1, 'já achou');
+  await calmo(); B.manda('cava'); assert.deepEqual(await B.espera('desvendou'), ['desvendou', 0, ''], 'o segundo não leva a peça'); await banco.q('DELETE FROM cavada'); await banco.q('UPDATE misterio SET x = 160, y = 80');
+  for (let i = 0; i < 6; i++) { await calmo(); B.manda('cava'); await dorme(700); } assert.equal((await banco.q('SELECT n FROM cavada WHERE conta = $1', [B.id]))[0].n, 5, 'cinco por dia');
+  sorte = [0, 0]; A.limpa(); A.manda('lenda', 'chute'); A.manda('lenda', 'capitao'); await A.espera('achou'); A.manda('lenda', 'capitao'); await dorme(150); assert.equal(A.tem('achou').length, 0, 'uma chance por lenda');
+});
+await caso('quem divide o aluguel se vê lá dentro, e o aviso com o jogo fechado só conta', async () => {
+  const {hoje} = await import('../servidor/aluguel.mjs'); await banco.q('DELETE FROM aluguel'); const [a] = await banco.q("INSERT INTO aluguel (tipo, dias, inicio, fim) VALUES ('lago', 10, $1, $1 + 10) RETURNING id", [hoje()]); await banco.q('INSERT INTO hospede (aluguel, conta, ordem, pagou) VALUES ($1, $2, 0, 0), ($1, $3, 1, 0)', [a.id, A.id, B.id]);
+  A.limpa(); B.limpa(); A.manda('alu'); assert.deepEqual(await A.espera('aluCom'), ['aluCom', []]); B.manda('alu'); assert.equal((await B.espera('aluCom'))[1][0][0], A.id); assert.equal((await A.espera('chegou'))[1], B.id); B.manda('casa', 50, 100, 0, 0); assert.equal((await A.espera('casa'))[1], B.id);
+  A.manda('casaSai'); assert.equal((await B.espera('casaFim'))[1], A.id); A.limpa(); A.manda('alu'); assert.equal((await A.espera('aluCom'))[1][0][0], B.id, 'quem ficou continua lá'); A.manda('casaSai'); B.manda('casaSai');
+  await banco.q('INSERT INTO carta (de, para, frase) VALUES ($1, $2, 1)', [A.id, B.id]); const r = await fetch(`http://127.0.0.1:${porta}/api/novo`, {headers: {Authorization: `Bearer ${B.c.id}.${B.c.chave}`}}), o1 = await r.json(); assert.deepEqual([o1.carta >= 1, Object.keys(o1).sort().join()], [true, 'amigo,carta,venda,vez']); assert.equal((await fetch(`http://127.0.0.1:${porta}/api/novo`)).status, 401);
+});
 await caso('apagar a conta solta a peça rara para o mundo', async () => {
   const [k] = await banco.q('SELECT item, dono FROM peca WHERE num = 1 AND item = $1', [Object.keys(RAROS)[0]]); await banco.q('DELETE FROM conta WHERE id = $1', [k.dono]); const [d] = await banco.q('SELECT dono FROM peca WHERE item = $1', [k.item]); assert.equal(d.dono, null);
   sorte = [0, 0]; A.manda('sorte'); assert.equal((await A.espera('achou'))[1], k.item);

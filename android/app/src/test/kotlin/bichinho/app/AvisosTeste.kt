@@ -32,6 +32,17 @@ class AvisosTeste {
     }
 }
 
+class LongeTeste {
+    private fun n(vararg p: Pair<String, Int>) = JSONObject(p.toMap())
+
+    @Test fun `so avisa o que aumentou, e a vez na fila vem primeiro`() {
+        assertEquals("carta", Longe.novidade(null, n("carta" to 1, "amigo" to 2)))
+        assertNull(Longe.novidade(null, n("amigo" to 2)))
+        assertEquals("vez", Longe.novidade(n("carta" to 1), n("carta" to 2, "vez" to 1)))
+        assertNull(Longe.novidade(n("carta" to 2, "venda" to 1), n("carta" to 1, "venda" to 1)))
+    }
+}
+
 class CopiaTeste {
     @Test fun `so guarda o que e do jogo, e so com jogo salvo dentro`() {
         val d = JSONObject().put("mopalu-v1-1", "{}").put("mopalu-lang", "pt").put("outro", "x").put("mopalu-n", 3)

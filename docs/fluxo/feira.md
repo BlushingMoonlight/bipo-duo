@@ -14,7 +14,7 @@ flowchart TD
   banca --> achar[Procurar pelo nome, pelo vendedor, só raras ou mais baratos]
 ```
 
-O nome procurado casa no idioma de quem procura. A oferta mostra as últimas cinco vendas. São até 8 bancas abertas e 20 anúncios novos por dia.
+O nome procurado casa no idioma de quem procura. Escolher o vendedor mostra só a banca dele. A oferta mostra as últimas cinco vendas. São até 8 bancas abertas e 20 anúncios novos por dia.
 O limite de preço cresce com o nível, e conta nova não alcança preço alto. Na primeira semana a conta gasta aos poucos: 1000 moedas no primeiro dia e mais
 1000 a cada dia. O servidor não sabe se um móvel comum foi mesmo comprado na loja: por
 isso só a peça rara tem garantia de ser única.
@@ -38,6 +38,7 @@ flowchart LR
 ```
 
 São 16 desenhos: 3 com uma só no mundo, 5 com 10 e 8 com 50. O nome de quem achou fica na peça depois de vendida; quem apaga a conta some dela.
+Cada lenda resolvida dá uma chance em doze de achar uma, uma vez por lenda.
 Sem o servidor confirmar, a peça não aparece em casa nem na visita.
 
 ## O mês e a semana
@@ -49,7 +50,8 @@ Sem o servidor confirmar, a peça não aparece em casa nem na visita.
 | Mestre da pesca | Peixes, até 60 por dia | A mesma |
 | Melhor ajudante | Turnos de trabalho, 3 pontos cada | A mesma |
 | Melhor companhia | Visitas, cartas e ajudas | A mesma |
-| Tema da semana | A casa inscrita, com até cinco votos por pessoa | 300, 200 e 100 moedas e insígnia |
+| Tema da semana | A casa inscrita, com até cinco votos por pessoa | 300, 200 e 100 moedas e insígnia; o primeiro leva uma peça das que existem em dez |
+| Mistério do mês ([`novidades.md`](novidades.md)) | Cavar nas terras do leste, cinco vezes por dia | 200 moedas e insígnia; o primeiro leva uma peça única |
 
 Quem ficou fora recebe quando volta: o pódio do mês espera três meses, e o do tema, quatro semanas.
 O mês vira no dia 1º e a semana na segunda-feira, à meia-noite de Brasília.
@@ -64,5 +66,5 @@ flowchart LR
   dois -- não --> frases[Só as frases prontas]
 ```
 
-O convite só chega a quem está com o jogo aberto na cidade. Ele não leva a um lugar que o convidado ainda não conhece no leste. Na rua ninguém
+O convite só chega a quem está com o jogo aberto na cidade; a carta, a amizade, a venda e a vez na fila avisam também com ele fechado. Ele não leva a um lugar que o convidado ainda não conhece no leste. Na rua ninguém
 escreve: são sempre as frases prontas. A denúncia leva as últimas falas, também as escritas.

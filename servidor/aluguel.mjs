@@ -79,7 +79,7 @@ export function criarAluguel({q, tx, cofre, on, ve, amigos, convida}) {
     },
     /** Ao entrar: quem foi chamado na fila enquanto estava fora também fica sabendo. */
     async chega(p) { const c = await conta(p); for (const t in c) if (c[t][2] === -1) p.manda(['vez', t]); },
-    orfaos,
+    orfaos, dele,
     async limpa() { await orfaos(); for (const t in CASAS) await chama(t); await q('DELETE FROM aluguel WHERE fim < $1', [hoje() - 60]); }
   };
 }
